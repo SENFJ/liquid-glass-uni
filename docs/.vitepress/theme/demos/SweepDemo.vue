@@ -36,14 +36,19 @@
 
     <template #controls>
       <div class="lg-ctrl-item">
-        <label>{{ isEn ? 'Origin (from)' : '扩散起点 from' }}</label>
-        <select v-model="from">
-          <option value="bottom">bottom</option>
-          <option value="top">top</option>
-          <option value="left">left</option>
-          <option value="right">right</option>
-          <option value="center">center</option>
-        </select>
+        <label>{{ isEn ? 'Origin' : '扩散起点' }}</label>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="f in (['bottom', 'top', 'left', 'right', 'center'] as const)"
+            :key="f"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': from === f }"
+            @click="from = f"
+          >
+            {{ f }}
+          </button>
+        </div>
       </div>
     </template>
   </DemoStage>

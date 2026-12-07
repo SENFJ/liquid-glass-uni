@@ -6,6 +6,17 @@
 
 <SwitchDemo />
 
+<UseWhen
+  :use="[
+    '拨动后立即生效的系统偏好设置：消息通知、深色模式、引擎开关。',
+    '移动端和桌面端同时支持轻点切换与横向拖拽拨动。',
+  ]"
+  :avoid="[
+    '需要点击表单「保存 / 提交」后才生效的多选项：请使用 GlassCheckbox。',
+    '超过两种状态的切换：请使用 GlassTabs 或 GlassSelect。',
+  ]"
+/>
+
 ## 基础用法
 
 ```vue
@@ -36,3 +47,8 @@ const enabled = ref(true)
 
 - **Events**: `@update:modelValue(value: boolean)`、`@change(value: boolean)`
 - **别名导出**：同时导出 `Switch` 别名与上游命名保持一致
+
+## 无障碍（Accessibility）
+
+- 遵循 `role="switch"` 与 `aria-checked`，支持 `Space` / `Enter` 切换。
+- 传入 `name` 后会在 H5/Web 同步渲染隐藏表单域，直接参与原生表单提交。

@@ -17,6 +17,7 @@ export default defineConfig({
           { text: '指南', link: '/guide/getting-started' },
           { text: '组件与演示', link: '/components/button' },
           { text: '多端适配', link: '/platforms/matrix' },
+          { text: '更新日志', link: '/changelog' },
           { text: 'H5 移动端演示', link: 'https://senfj.github.io/liquid-glass-uni/playground/' },
           { text: 'Agent Skill', link: '/guide/agent-skill' },
         ],
@@ -113,6 +114,7 @@ export default defineConfig({
           { text: 'Guide', link: '/en/guide/getting-started' },
           { text: 'Components', link: '/en/components/button' },
           { text: 'Platforms', link: '/en/platforms/matrix' },
+          { text: 'Changelog', link: '/en/changelog' },
           { text: 'H5 Playground', link: 'https://senfj.github.io/liquid-glass-uni/playground/' },
         ],
         sidebar: {

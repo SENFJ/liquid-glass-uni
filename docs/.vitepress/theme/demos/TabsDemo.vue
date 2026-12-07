@@ -51,22 +51,40 @@
 
     <template #controls>
       <div class="lg-ctrl-item">
-        <label>尺寸</label>
-        <select v-model="size">
-          <option value="sm">sm</option>
-          <option value="md">md</option>
-          <option value="lg">lg</option>
-        </select>
+        <label>{{ isEn ? 'Size' : '尺寸' }}</label>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="s in (['sm', 'md', 'lg'] as const)"
+            :key="s"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': size === s }"
+            @click="size = s"
+          >
+            {{ s }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
-        <label>布局</label>
-        <select v-model="layout">
-          <option value="auto">auto</option>
-          <option value="equal">equal</option>
-        </select>
+        <label>{{ isEn ? 'Layout' : '布局' }}</label>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="l in (['auto', 'equal'] as const)"
+            :key="l"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': layout === l }"
+            @click="layout = l"
+          >
+            {{ l }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
-        <label><input v-model="forceDark" type="checkbox" /> 暗色轨道 (dark)</label>
+        <label>
+          <input v-model="forceDark" type="checkbox" />
+          {{ isEn ? 'Dark track' : '暗色轨道' }}
+        </label>
       </div>
     </template>
   </DemoStage>

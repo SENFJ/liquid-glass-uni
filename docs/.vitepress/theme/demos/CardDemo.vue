@@ -105,10 +105,16 @@
         <span class="lg-ctrl-val">{{ radius }}px</span>
       </div>
       <div class="lg-ctrl-item">
-        <label><input v-model="live" type="checkbox" /> live 实时采样</label>
+        <label>
+          <input v-model="live" type="checkbox" />
+          {{ isEn ? 'Live sampling' : '实时采样' }}
+        </label>
       </div>
       <div class="lg-ctrl-item">
-        <label><input v-model="paused" type="checkbox" /> 暂停彩条</label>
+        <label>
+          <input v-model="paused" type="checkbox" />
+          {{ isEn ? 'Pause ribbons' : '暂停彩条' }}
+        </label>
       </div>
     </template>
   </DemoStage>

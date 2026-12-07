@@ -43,11 +43,19 @@
 
     <template #controls>
       <div class="lg-ctrl-item">
-        <label>{{ isEn ? 'Tempo' : '动效节奏' }}</label>
-        <select v-model="tempo">
-          <option value="default">default</option>
-          <option value="quick">quick</option>
-        </select>
+        <label>{{ isEn ? 'Tempo' : '节奏' }}</label>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="t in (['default', 'quick'] as const)"
+            :key="t"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': tempo === t }"
+            @click="tempo = t"
+          >
+            {{ t }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Bud delay' : '水滴弹出延迟' }}</label>

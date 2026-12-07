@@ -548,6 +548,29 @@ useGlassAndroidBack()
 - **页面切换回收**：`bindAppView` 会通过 `MutationObserver` 自动监听视图层挂载与卸载，及时释放 WebGL 句柄与动画帧，防止长列表或频繁跳转导致的内存泄漏。
 
 ---
+<!-- Source: docs/changelog.md -->
+
+# 更新日志
+
+记录 `liquid-glass-uni` 每个版本的核心光学特性、多端适配进展与文档体验升级。
+
+## v0.1.0 — 2026-12-07
+
+### 新增特性
+- **全套 21 个液态玻璃组件家族**：完整移植并同步上游 `bilalgursen/liquid-glass`（MIT），覆盖核心交互（`GlassButton`、`GlassActionButton`、`GlassTabs`、`GlassBadge`、`GlassSlideToConfirm`、`GlassCard`、`GlassButtonGroup`、`GlassLens`）、物理控件与表单（`GlassSwitch`、`GlassCheckbox`、`GlassRangeSlider`、`GlassInput`、`GlassSearch`、`GlassSelect`）以及浮层与反馈（`GlassDialog`、`GlassPopover`、`GlassDropdownMenu`、`GlassMenu`、`GlassAccordion`、`GlassToast`、`GlassSweep`）。
+- **同步上游最新 `v3.1.5` 细节**：`GlassInput` 恢复 `tint: 0.74` + `blur: 3.5` 磨砂光学玻璃与 `start`/`end` 插槽，支持 `GlassInputError` 弹性抖动与浮动报错胶囊；`GlassDialog` 支持 `modal` / `alert` 与 `destructive` 语义态。
+- **一套代码全端覆盖**：原生支持 uni-app H5（WebGL2）、iOS / Android App（`renderjs` + `useGlassAndroidBack`）、微信小程序（离屏 WebGL2 / Canvas2D 降级 + `useGlassBackdrop` + 原生 `wxcomponents/glass-tabs`），以及零 uni-app 依赖的纯 Vue 3 Web 产物（`liquid-glass-uni/web`）。
+- **CLI 与 Agent Skill**：内置 `npx liquid-glass-uni init` / `doctor` 与标准 `SKILL.md`，自动完成多端配置诊断。
+
+### 文档与视觉体验升级
+- **清透画廊重设计**：全新极简首屏（内置可滑动触发水波转场的 `GlassSlideToConfirm`）、统一纯净同色系画布预设（清透瓷白 / 极简细格 / 晴空冰蓝 / 静海暮蓝 / 墨夜纯黑）与全站昼夜切换 **`GlassSweep` 光学水波转场**。
+- **开发者体验增强**：每个文档页顶部集成「复制本页 / `llms.txt` / 源码」快捷入口，核心组件补齐「适用场景 / 不适用场景」选型对照卡与无障碍交互规范。
+
+### 问题修复
+- 修复切换深色画布预设时透明玻璃未即时重新采样表面亮度的问题。
+- 修复 `GlassCheckbox` 默认态对齐 `defaultChecked: false` 与纯 Vue 3 SSR / SSG 全局对象安全守卫。
+
+---
 <!-- Source: docs/components/accordion.md -->
 
 # GlassAccordion 手风琴
@@ -618,6 +641,23 @@ const items = [
 
 <ActionButtonDemo />
 
+<UseWhen
+  :use="[
+    '需要原位反馈加载中、成功或失败重试的异步提交操作（如发布、保存、同步）。',
+    '异步完成后需要连贯触发全屏水波转场（sweep）的场景。',
+  ]"
+  :avoid="[
+    '普通同步点击或页面跳转链接：请直接使用 GlassButton。',
+    '高危不可逆操作（如删除账户、大额支付）：请使用 GlassSlideToConfirm。',
+  ]"
+/>
+
+## 联动全屏水波转场（`sweep`）
+
+传入 `:sweep="{ change, from }"` 后，异步操作完成瞬间会自动从按钮位置掀起一道全屏光学水波，平滑翻转页面或视图状态：
+
+<ActionButtonSweepDemo />
+
 ## 基础用法
 
 ```vue
@@ -666,6 +706,12 @@ const onError = (err: unknown) => console.error(err)
 - `Expose`: `{ state, reset }`
 - `#icon`：替换空闲态右侧水滴内的默认箭头图标
 
+## 无障碍（Accessibility）
+
+- 异步进行中自动设置 `aria-busy="true"` 与 `aria-disabled="true"`，防止重复点击。
+- 文案容器标记 `aria-live="polite"`，状态由「处理中 → 已完成 / 重试」变化时自动向读屏软件播报。
+- 开启系统 `prefers-reduced-motion` 后，水滴与文案切换自动降级为静态无眩晕切换。
+
 ---
 <!-- Source: docs/components/badge.md -->
 
@@ -676,6 +722,21 @@ const onError = (err: unknown) => console.error(err)
 ## 在线演示
 
 <BadgeDemo />
+
+<UseWhen
+  :use="[
+    '贴在卡片角落、应用图标或导航标签旁的简短提示词：New、Beta、Live、Pro。',
+    '需要用轻微流动光感吸引目光、但不阻断主流程的轻量标记。',
+  ]"
+  :avoid="[
+    '需要一眼精确读出的未读数字或状态计数：文字持续流动不利于快速读数。',
+    '超过 8 个字符的长句子：请改用普通标签或说明文案。',
+  ]"
+/>
+
+## 多场景应用（图标角标、行内混排与透光阶梯）
+
+<BadgeScenesDemo />
 
 ## 基础用法
 
@@ -700,6 +761,11 @@ import { GlassBadge } from 'liquid-glass-uni'
 | `speed` | `number` | `0.4` | 滚动速度倍率 |
 | `tint` | `number` | `0.82` | 玻璃表面着色强度（`0–1`） |
 
+## 无障碍（Accessibility）
+
+- 根节点携带 `aria-label="label"`，循环滚动的内部轨道全部标记 `aria-hidden="true"`，避免屏幕阅读器重复念出多遍文字。
+- 开启 `prefers-reduced-motion` 时自动暂停文字滚动，保持静态可读。
+
 ---
 <!-- Source: docs/components/button-group.md -->
 
@@ -710,6 +776,21 @@ import { GlassBadge } from 'liquid-glass-uni'
 ## 在线演示
 
 <ButtonGroupDemo />
+
+<UseWhen
+  :use="[
+    '一组关系紧密的编辑工具或视图切换操作，共享同一块连续玻璃胶囊减少视觉碎裂。',
+    '需要横向/纵向工具栏，或悬停平滑展开图标说明文案（reveal）的场景。',
+  ]"
+  :avoid="[
+    '需要连续光学透镜滑行追踪选中项的分段导航：请使用 GlassTabs。',
+    '孤立的单一主操作按钮：请直接使用 GlassButton。',
+  ]"
+/>
+
+## 分离工具栏（Split）与纵向排布（Vertical）
+
+<ButtonGroupVariantsDemo />
 
 ## 数组快捷用法
 
@@ -776,6 +857,11 @@ const items = [
 | `GlassButtonGroupSeparator` | `vertical?` (`boolean \| null`, 默认自动跟随父组方向) | — | 按钮组内部分割线 |
 | `GlassButtonGroupText` | `text?` (`string`) | `#default` | 按钮组内只读标签或静态信息段 |
 
+## 无障碍（Accessibility）
+
+- 顶层容器自动提供 `role="toolbar"`，嵌套子组提供 `role="group"`，支持方向键在项间循环移动焦点（`loop`）。
+- 仅图标模式（`iconOnly`）会自动将 `label` 写入 `aria-label` 与悬浮提示。
+
 ---
 <!-- Source: docs/components/button.md -->
 
@@ -788,6 +874,18 @@ const items = [
 将默认 `tint: 0.35` 的透明玻璃置于柔和冰川光带与微距光栅上方，点击「播放 / 暂停」体验 `GlassSwap` 逐字模糊切换，并在下方即时调节材质、尺寸与透光度：
 
 <ButtonDemo />
+
+<UseWhen
+  :use="[
+    '页面主操作（CTA）、工具栏独立按钮或视觉形态为按钮的跳转入口。',
+    '叠加在图片、渐变光带或精细纹理上方，凸显玻璃边缘折射质感。',
+  ]"
+  :avoid="[
+    '需要展示异步提交进度与完成态的操作：请使用 GlassActionButton。',
+    '在多个互斥选项之间切换视图：请使用 GlassTabs。',
+    '密集表单里的每一个次要按钮：保留液态玻璃给真正重要的关键操作。',
+  ]"
+/>
 
 ## 材质、透光度与尺寸规范
 
@@ -864,6 +962,12 @@ const onTap = () => console.log('clicked')
 
 - `@click(event)`：非禁用状态下触发
 - `#start` / `#default` / `#end`：自定义前置图标、内容与后置图标
+
+## 无障碍（Accessibility）
+
+- 使用原生 `<button>` 语义与 `role="button"`，支持 `Tab` 聚焦及 `Enter` / `Space` 激活。
+- WebGL2 玻璃画布默认标记 `aria-hidden="true"`，屏幕阅读器仅播报按钮文案。
+- 使用 `round` 纯图标按钮时，请务必传入 `aria-label` 或 `label` 说明动作含义。
 
 ---
 <!-- Source: docs/components/card.md -->
@@ -968,6 +1072,21 @@ const agreed = ref(false)
 
 <DialogDemo />
 
+<UseWhen
+  :use="[
+    '必须打断当前流程并获得用户确认的重要决策或表单弹窗。',
+    '使用 variant=&quot;alert&quot; + destructive 锁定遮罩，防止误关关键危险提示。',
+  ]"
+  :avoid="[
+    '附着在某个按钮旁的轻量说明或快捷操作：请使用 GlassPopover。',
+    '操作完成后的非阻塞结果通知：请使用 GlassToast。',
+  ]"
+/>
+
+## 强制确认 Alert 与自定义表单插槽
+
+<DialogVariantsDemo />
+
 ## 基础用法
 
 ```vue
@@ -1019,6 +1138,12 @@ const onCancel = () => console.log('cancel')
 | `GlassDialogDescription` | `text?` (`string`) | `#default` | 对话框正文描述（自动绑定 `aria-describedby`） |
 | `GlassDialogFooter` | `stack?` (`boolean \| null`, 默认自动按按钮数量判断) | `#default` | 底部操作区，3 个及以上按钮或 `stack=true` 时自动纵向堆叠 |
 | `GlassDialogClose` | `label?` (`string`), `variant?` (`'quiet' \| 'solid' \| 'destructive'`, 默认 `'quiet'`), `action?` (`'confirm' \| 'cancel' \| (() => unknown)`, 默认 `'cancel'`), `onAction?` (`() => unknown`), `disabled?` (`boolean`) | `#default` | 操作/关闭按钮；传入异步函数时在 Promise 结束前保持弹窗开启 |
+
+## 无障碍（Accessibility）
+
+- 打开时自动锁定背景滚动、将焦点移入弹窗并建立 `Tab` 焦点陷阱；关闭后精准还原至触发按钮。
+- 面板自动绑定 `role="dialog"` / `role="alertdialog"`、`aria-labelledby` 与 `aria-describedby`。
+- `modal` 模式支持按 `Esc` 或点击遮罩关闭；Android App 端接入 `useGlassAndroidBack()` 自动响应硬件返回键。
 
 ---
 <!-- Source: docs/components/dropdown-menu.md -->
@@ -1085,7 +1210,24 @@ const onSelect = (item: GlassMenuEntry) => console.log(item.value)
 
 玻璃胶囊输入框。输入文字后右侧平滑分裂出独立液态清除水滴，支持自定义校验函数与错误抖动反馈。
 
-## 在线演示
+## 清透订阅表单（上游 `v3.1.5` 风格）
+
+默认采用与 `GlassSearch` 一致的磨砂场玻璃（`tint: 0.74`、`blur: 3.5`），保证复杂背景上的文字清晰度；在紧邻提交按钮的单栏表单里设置 `:clearable="false"` 让主操作唯一突出：
+
+<InputSubscribeDemo />
+
+<UseWhen
+  :use="[
+    '邮箱订阅、域名配置、密码输入等需要高可读性磨砂玻璃外壳的单行输入。',
+    '需要内联校验抖动、浮动报错胶囊与液态清除水滴反馈的表单项。',
+  ]"
+  :avoid="[
+    '带多层级分组联想与即时筛选的全局检索：请使用 GlassSearch。',
+    '从预设枚举里单选一项：请使用 GlassSelect。',
+  ]"
+/>
+
+## 清除水滴与内联抖动校验
 
 <InputDemo />
 
@@ -1144,6 +1286,11 @@ const email = ref('')
 | `triggerKey` | `number` | `0` | 递增后可在相同错误信息下重新触发弹出提示 |
 
 - **Events**: `@shown-change(shown: boolean)`
+
+## 无障碍（Accessibility）
+
+- 内部基于原生 `<input>`，自动关联 `label` 点击聚焦、`aria-invalid` 与报错胶囊 `aria-describedby`。
+- 清除水滴在无内容时自动设置 `tabindex="-1"` 与 `aria-hidden="true"`，避免空态下占用键盘焦点。
 
 ---
 <!-- Source: docs/components/lens.md -->
@@ -1424,6 +1571,17 @@ const options = [
 
 <SlideToConfirmDemo />
 
+<UseWhen
+  :use="[
+    '不能被误触的慎重操作：支付结算、生产发布、清空缓存、闹钟关闭。',
+    '首屏或引导页里富有仪式感的探索入口（可搭配 sweep 触发全屏水波转场）。',
+  ]"
+  :avoid="[
+    '可轻易撤销的常规按钮操作：请使用 GlassButton 或 GlassActionButton。',
+    '需要选择连续数值的场景：请使用 GlassRangeSlider。',
+  ]"
+/>
+
 ## 基础用法
 
 ```vue
@@ -1470,6 +1628,11 @@ const onError = (e: unknown) => console.error(e)
 - `@confirm` / `@error(err)`
 - `Expose`: `{ state, reset }`
 - `#icon`：自定义滑块内箭头图标
+
+## 无障碍（Accessibility）
+
+- 轨道使用 `role="slider"` 语义并实时同步 `aria-valuenow`、`aria-valuetext` 与 `aria-busy`。
+- 支持键盘方向键与 `End` / `Enter` 快捷完成确认，兼顾非拖拽设备用户。
 
 ---
 <!-- Source: docs/components/slider.md -->
@@ -1588,6 +1751,17 @@ await glassSweep(triggerRef.value, asyncWork, () => {
 
 <SwitchDemo />
 
+<UseWhen
+  :use="[
+    '拨动后立即生效的系统偏好设置：消息通知、深色模式、引擎开关。',
+    '移动端和桌面端同时支持轻点切换与横向拖拽拨动。',
+  ]"
+  :avoid="[
+    '需要点击表单「保存 / 提交」后才生效的多选项：请使用 GlassCheckbox。',
+    '超过两种状态的切换：请使用 GlassTabs 或 GlassSelect。',
+  ]"
+/>
+
 ## 基础用法
 
 ```vue
@@ -1619,6 +1793,11 @@ const enabled = ref(true)
 - **Events**: `@update:modelValue(value: boolean)`、`@change(value: boolean)`
 - **别名导出**：同时导出 `Switch` 别名与上游命名保持一致
 
+## 无障碍（Accessibility）
+
+- 遵循 `role="switch"` 与 `aria-checked`，支持 `Space` / `Enter` 切换。
+- 传入 `name` 后会在 H5/Web 同步渲染隐藏表单域，直接参与原生表单提交。
+
 ---
 <!-- Source: docs/components/tabs.md -->
 
@@ -1631,6 +1810,17 @@ const enabled = ref(true)
 点击任意选项，或直接按住高亮透镜左右拖拽滑过文字，即可实时观察液态玻璃透镜对下方文字的折射、放大与弹性回弹：
 
 <TabsDemo />
+
+<UseWhen
+  :use="[
+    '2–5 个平级视图或筛选维度之间的快速切换，高亮玻璃透镜可点击也可按住滑行。',
+    '移动端底部悬浮胶囊导航栏（layout=&quot;equal&quot;）或可横向滚动的多分类栏（layout=&quot;scroll&quot;）。',
+  ]"
+  :avoid="[
+    '彼此独立的命令型工具按钮（如加粗、斜体、撤销）：请使用 GlassButtonGroup。',
+    '需要单选提交的大列表选项：请使用 GlassSelect。',
+  ]"
+/>
 
 ## 图标与独立侧边操作（`icon` + `action`）
 
@@ -1690,6 +1880,11 @@ const options = [
 
 - `@update:modelValue(value: string)`
 - `@action(value: string)`
+
+## 无障碍（Accessibility）
+
+- 基于 `role="radiogroup"` 与 `role="radio"`，支持左右方向键切换选项并同步 `aria-checked`。
+- 始终需要传入 `label` 作为分组无障碍名称（`aria-label`）。
 
 ---
 <!-- Source: docs/components/toast.md -->
@@ -1788,6 +1983,29 @@ await toast.promise(uploadPhotos, {
 - **`GlassToastOptions` 字段**：`id?`、`description?`、`kind?`（`'default' | 'info' | 'success' | 'warning' | 'error' | 'loading' | 'pending'`）、`duration?`（`0` 不自动消失）、`data?`（自定义插槽负载）、`action?: { label, onAction?, run? }`、`cancel?: { label, onCancel? }`
 
 ---
+<!-- Source: docs/en/changelog.md -->
+
+# Changelog
+
+Notable updates across the `liquid-glass-uni` library, cross-platform adapters, and interactive documentation.
+
+## v0.1.0 — 2026-12-07
+
+### Added
+- **21 Liquid Glass component families**: Complete Vue 3 & uni-app port synced with upstream `bilalgursen/liquid-glass` (MIT), covering core interactive verbs, physics controls, forms, popups, dialogs, toasts, and optical page sweeps.
+- **Upstream `v3.1.5` optical parity**: Frosted `GlassInput` optics (`tint: 0.74`, `blur: 3.5`), `GlassInputError` Lué Studio shake & floating pill, `GlassDialog` `alert` / `destructive` modes, `GlassSlideToConfirm` `mirror` lens mode, and `GlassToaster` frosted stack bar.
+- **True multi-platform reach**: Runs on uni-app H5, iOS/Android App (`renderjs`), WeChat Mini Program (offscreen WebGL2 / Canvas2D fallback + `wxcomponents/glass-tabs`), plus zero-dependency tree-shakeable `liquid-glass-uni/web`.
+- **CLI & Agent Skill**: Ships with `npx liquid-glass-uni init` / `doctor` and bundled `SKILL.md` references.
+
+### Documentation & Visual Polish
+- **Crystal gallery redesign**: Minimalist interactive landing page with a `GlassSlideToConfirm` hero, unified pure tonal stage backdrops (Porcelain / Grid / Glacier / Deep Blue / Obsidian), and full-page **`GlassSweep` optical wave theme switching**.
+- **Developer ergonomics**: Added per-page Copy / `llms.txt` / Source quick bar, `Use it for / Not for` decision cards, and Accessibility notes.
+
+### Fixed
+- Instant WebGL2 backdrop & tone re-sampling when switching demo stages between light and dark wallpapers.
+- Unified `GlassCheckbox` `defaultChecked: false` default and SSR-safe browser global guards.
+
+---
 <!-- Source: docs/en/components/button.md -->
 
 # GlassButton (Press)
@@ -1797,6 +2015,18 @@ Clear or tinted refracting glass button that swells under contact, bends light a
 ## Crystal Refraction & Live Controls
 
 <ButtonDemo />
+
+<UseWhen
+  :use="[
+    'One primary action: a call to action, a standalone toolbar button, or a button-styled link.',
+    'Clear glass over photography, soft gradients, or hairlines where edge refraction shines.',
+  ]"
+  :avoid="[
+    'An async action whose pending/success state belongs on the button: use GlassActionButton.',
+    'Switching between mutually exclusive views: use GlassTabs.',
+    'Every secondary button in a dense form: reserve liquid glass for actions that matter.',
+  ]"
+/>
 
 ## Material, Tint Scale & Sizes
 
@@ -1846,6 +2076,12 @@ const onTap = () => console.log('clicked')
 
 - **Events**: `@click(event)`
 - **Slots**: `#start`, `#default`, `#end`
+
+## Accessibility
+
+- Uses native `<button>` semantics with keyboard focus, `Enter`, and `Space` activation.
+- The WebGL2 glass canvas is marked `aria-hidden="true"`, so screen readers announce only the label.
+- Always provide an `aria-label` (or `label`) on icon-only `round` buttons.
 
 ---
 <!-- Source: docs/en/components/card.md -->

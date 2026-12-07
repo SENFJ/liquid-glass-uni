@@ -6,6 +6,21 @@
 
 <DialogDemo />
 
+<UseWhen
+  :use="[
+    '必须打断当前流程并获得用户确认的重要决策或表单弹窗。',
+    '使用 variant=&quot;alert&quot; + destructive 锁定遮罩，防止误关关键危险提示。',
+  ]"
+  :avoid="[
+    '附着在某个按钮旁的轻量说明或快捷操作：请使用 GlassPopover。',
+    '操作完成后的非阻塞结果通知：请使用 GlassToast。',
+  ]"
+/>
+
+## 强制确认 Alert 与自定义表单插槽
+
+<DialogVariantsDemo />
+
 ## 基础用法
 
 ```vue
@@ -57,3 +72,9 @@ const onCancel = () => console.log('cancel')
 | `GlassDialogDescription` | `text?` (`string`) | `#default` | 对话框正文描述（自动绑定 `aria-describedby`） |
 | `GlassDialogFooter` | `stack?` (`boolean \| null`, 默认自动按按钮数量判断) | `#default` | 底部操作区，3 个及以上按钮或 `stack=true` 时自动纵向堆叠 |
 | `GlassDialogClose` | `label?` (`string`), `variant?` (`'quiet' \| 'solid' \| 'destructive'`, 默认 `'quiet'`), `action?` (`'confirm' \| 'cancel' \| (() => unknown)`, 默认 `'cancel'`), `onAction?` (`() => unknown`), `disabled?` (`boolean`) | `#default` | 操作/关闭按钮；传入异步函数时在 Promise 结束前保持弹窗开启 |
+
+## 无障碍（Accessibility）
+
+- 打开时自动锁定背景滚动、将焦点移入弹窗并建立 `Tab` 焦点陷阱；关闭后精准还原至触发按钮。
+- 面板自动绑定 `role="dialog"` / `role="alertdialog"`、`aria-labelledby` 与 `aria-describedby`。
+- `modal` 模式支持按 `Esc` 或点击遮罩关闭；Android App 端接入 `useGlassAndroidBack()` 自动响应硬件返回键。

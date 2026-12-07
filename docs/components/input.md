@@ -2,7 +2,24 @@
 
 玻璃胶囊输入框。输入文字后右侧平滑分裂出独立液态清除水滴，支持自定义校验函数与错误抖动反馈。
 
-## 在线演示
+## 清透订阅表单（上游 `v3.1.5` 风格）
+
+默认采用与 `GlassSearch` 一致的磨砂场玻璃（`tint: 0.74`、`blur: 3.5`），保证复杂背景上的文字清晰度；在紧邻提交按钮的单栏表单里设置 `:clearable="false"` 让主操作唯一突出：
+
+<InputSubscribeDemo />
+
+<UseWhen
+  :use="[
+    '邮箱订阅、域名配置、密码输入等需要高可读性磨砂玻璃外壳的单行输入。',
+    '需要内联校验抖动、浮动报错胶囊与液态清除水滴反馈的表单项。',
+  ]"
+  :avoid="[
+    '带多层级分组联想与即时筛选的全局检索：请使用 GlassSearch。',
+    '从预设枚举里单选一项：请使用 GlassSelect。',
+  ]"
+/>
+
+## 清除水滴与内联抖动校验
 
 <InputDemo />
 
@@ -61,3 +78,8 @@ const email = ref('')
 | `triggerKey` | `number` | `0` | 递增后可在相同错误信息下重新触发弹出提示 |
 
 - **Events**: `@shown-change(shown: boolean)`
+
+## 无障碍（Accessibility）
+
+- 内部基于原生 `<input>`，自动关联 `label` 点击聚焦、`aria-invalid` 与报错胶囊 `aria-describedby`。
+- 清除水滴在无内容时自动设置 `tabindex="-1"` 与 `aria-hidden="true"`，避免空态下占用键盘焦点。

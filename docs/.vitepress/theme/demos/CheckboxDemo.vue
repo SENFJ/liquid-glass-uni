@@ -68,25 +68,43 @@
     <template #controls>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Shape' : '形状' }}</label>
-        <select v-model="shape">
-          <option value="rounded">rounded</option>
-          <option value="circle">circle</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="sh in (['rounded', 'circle'] as const)"
+            :key="sh"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': shape === sh }"
+            @click="shape = sh"
+          >
+            {{ sh }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Size' : '尺寸' }}</label>
-        <select v-model="size">
-          <option value="sm">sm</option>
-          <option value="md">md</option>
-          <option value="lg">lg</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="s in (['sm', 'md', 'lg'] as const)"
+            :key="s"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': size === s }"
+            @click="size = s"
+          >
+            {{ s }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
-        <label>{{ isEn ? 'Color' : '主题色' }}</label>
+        <label>{{ isEn ? 'Color' : '色调' }}</label>
         <input v-model="color" type="color" />
       </div>
       <div class="lg-ctrl-item">
-        <label><input v-model="disabled" type="checkbox" /> {{ isEn ? 'Disabled' : '禁用首项' }}</label>
+        <label>
+          <input v-model="disabled" type="checkbox" />
+          {{ isEn ? 'Disabled' : '禁用首项' }}
+        </label>
       </div>
     </template>
   </DemoStage>

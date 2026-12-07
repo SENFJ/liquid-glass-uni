@@ -61,12 +61,18 @@
     <template #controls>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Size' : '尺寸' }}</label>
-        <select v-model="size">
-          <option value="sm">sm</option>
-          <option value="md">md</option>
-          <option value="lg">lg</option>
-          <option value="xl">xl</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="s in (['sm', 'md', 'lg', 'xl'] as const)"
+            :key="s"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': size === s }"
+            @click="size = s"
+          >
+            {{ s }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Refraction' : '折射率' }}</label>
@@ -74,11 +80,14 @@
         <span class="lg-ctrl-val">{{ refraction.toFixed(1) }}</span>
       </div>
       <div class="lg-ctrl-item">
-        <label>{{ isEn ? 'Color' : '主题色' }}</label>
+        <label>{{ isEn ? 'Color' : '色调' }}</label>
         <input v-model="color" type="color" />
       </div>
       <div class="lg-ctrl-item">
-        <label><input v-model="showValue" type="checkbox" /> {{ isEn ? 'Show value' : '显示数值' }}</label>
+        <label>
+          <input v-model="showValue" type="checkbox" />
+          {{ isEn ? 'Show value' : '显示数值' }}
+        </label>
       </div>
     </template>
   </DemoStage>

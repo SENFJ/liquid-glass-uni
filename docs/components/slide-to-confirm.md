@@ -6,6 +6,17 @@
 
 <SlideToConfirmDemo />
 
+<UseWhen
+  :use="[
+    '不能被误触的慎重操作：支付结算、生产发布、清空缓存、闹钟关闭。',
+    '首屏或引导页里富有仪式感的探索入口（可搭配 sweep 触发全屏水波转场）。',
+  ]"
+  :avoid="[
+    '可轻易撤销的常规按钮操作：请使用 GlassButton 或 GlassActionButton。',
+    '需要选择连续数值的场景：请使用 GlassRangeSlider。',
+  ]"
+/>
+
 ## 基础用法
 
 ```vue
@@ -52,3 +63,8 @@ const onError = (e: unknown) => console.error(e)
 - `@confirm` / `@error(err)`
 - `Expose`: `{ state, reset }`
 - `#icon`：自定义滑块内箭头图标
+
+## 无障碍（Accessibility）
+
+- 轨道使用 `role="slider"` 语义并实时同步 `aria-valuenow`、`aria-valuetext` 与 `aria-busy`。
+- 支持键盘方向键与 `End` / `Enter` 快捷完成确认，兼顾非拖拽设备用户。

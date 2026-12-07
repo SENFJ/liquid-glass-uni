@@ -1,16 +1,16 @@
 <template>
   <div class="home-showcase">
-    <DemoStage default-wallpaper="aurora" :min-height="360" show-tempo>
+    <DemoStage default-wallpaper="aurora" :min-height="340" show-tempo>
       <template #default="{ dark }">
         <div class="showcase-grid">
-          <GlassCard :tint="dark ? 0.56 : 0.78" :blur="6" class="showcase-card">
+          <GlassCard :tint="dark ? 0.54 : 0.72" :blur="6" class="showcase-card">
             <div class="showcase-card__inner">
               <div class="showcase-head">
-                <GlassBadge label="WEBGL2" color="#2563eb" />
+                <GlassBadge label="WebGL2" color="#0071e3" />
                 <GlassTabs
                   v-model="tab"
                   :options="tabs"
-                  label="示例切换"
+                  :label="isEn ? 'Interactive preview' : '示例切换'"
                   size="sm"
                   :dark="dark"
                 />
@@ -18,53 +18,73 @@
 
               <div v-if="tab === 'interact'" class="showcase-stack">
                 <div class="lg-demo-row">
-                  <GlassButton label="透明玻璃按钮" @click="toast.show('按压膨胀 + 边缘实时折射')" />
                   <GlassButton
-                    label="着色玻璃"
+                    :label="isEn ? 'Clear Glass' : '透明玻璃按钮'"
+                    :tint="0.35"
+                    @click="toast.show(isEn ? 'Press swell + live edge refraction' : '按压膨胀 + 边缘实时折射')"
+                  />
+                  <GlassButton
+                    :label="isEn ? 'Tinted Glass' : '着色玻璃'"
                     material="tinted"
-                    color="#2563eb"
-                    @click="toast.success('已触发着色玻璃点击')"
+                    color="#0071e3"
+                    @click="toast.success(isEn ? 'Triggered tinted glass press' : '已触发着色玻璃点击')"
                   />
                   <GlassActionButton
-                    label="水滴融合"
+                    :label="isEn ? 'Merge Action' : '水滴融合'"
                     :action="simulateWork"
                     :reset-after="1600"
-                    @success="toast.success('异步动作执行完成')"
+                    @success="toast.success(isEn ? 'Async action completed' : '异步动作执行完成')"
                   />
                 </div>
                 <GlassSlideToConfirm
-                  label="拖动液态滑块以确认"
+                  :label="isEn ? 'Slide glass thumb to confirm' : '拖动液态滑块以确认'"
                   :action="simulateWork"
                   :reset-after="1800"
-                  @confirm="toast.success('滑动确认成功')"
+                  @confirm="toast.success(isEn ? 'Confirmed' : '滑动确认成功')"
                 />
               </div>
 
               <div v-else-if="tab === 'controls'" class="showcase-stack">
-                <GlassRangeSlider v-model="refraction" label="光学折射强度" :min="0" :max="100" />
+                <GlassRangeSlider
+                  v-model="refraction"
+                  :label="isEn ? 'Refraction intensity' : '光学折射强度'"
+                  :min="0"
+                  :max="100"
+                />
                 <div class="showcase-inline">
-                  <GlassSwitch v-model="enabled" label="共享 WebGL2 管线" description="静止时自动休眠" />
-                  <GlassCheckbox v-model="checked" label="开启弹性物理" />
+                  <GlassSwitch
+                    v-model="enabled"
+                    :label="isEn ? 'Shared WebGL2 pipeline' : '共享 WebGL2 管线'"
+                    :description="isEn ? 'Zero idle GPU cost' : '静止时自动休眠'"
+                  />
+                  <GlassCheckbox
+                    v-model="checked"
+                    :label="isEn ? 'Spring physics' : '开启弹性物理'"
+                  />
                 </div>
               </div>
 
               <div v-else class="showcase-stack">
                 <GlassInput
                   v-model="query"
-                  label="输入校验示例"
-                  placeholder="输入内容体验液态清除水滴…"
+                  :label="isEn ? 'Frosted input' : '输入校验示例'"
+                  :placeholder="isEn ? 'Type to split the clear droplet…' : '输入内容体验液态清除水滴…'"
                 />
                 <div class="lg-demo-row">
                   <GlassDropdownMenu
-                    label="多端目标"
+                    :label="isEn ? 'Target platforms' : '多端目标'"
                     :items="targets"
-                    @select="(item) => toast.show(`已选平台：${item.label}`)"
+                    @select="(item) => toast.show(`${isEn ? 'Selected' : '已选平台'}：${item.label}`)"
                   />
                   <GlassDialog
-                    title="跨端一致的光学体验"
-                    description="一套组件源码同时覆盖 uni-app（H5 / iOS / Android / 微信小程序）与纯 Vue 3 Web。"
-                    trigger-label="打开弹窗"
-                    @confirm="toast.success('已确认')"
+                    :title="isEn ? 'Unified optical glass' : '跨端一致的光学体验'"
+                    :description="
+                      isEn
+                        ? 'One Vue 3 codebase covering uni-app (H5 / App / WeChat Mini Program) and standalone Vue 3 Web.'
+                        : '一套组件源码同时覆盖 uni-app（H5 / iOS / Android / 微信小程序）与纯 Vue 3 Web。'
+                    "
+                    :trigger-label="isEn ? 'Open dialog' : '打开弹窗'"
+                    @confirm="toast.success(isEn ? 'Confirmed' : '已确认')"
                   />
                 </div>
               </div>
@@ -77,7 +97,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useData } from 'vitepress'
 import {
   GlassActionButton,
   GlassBadge,
@@ -96,33 +117,35 @@ import {
 } from 'liquid-glass-uni/web'
 import DemoStage from './DemoStage.vue'
 
+const { lang } = useData()
+const isEn = computed(() => lang.value.startsWith('en'))
+
 const tab = ref<string | null>('interact')
-const tabs = [
-  { value: 'interact', label: '核心动效' },
-  { value: 'controls', label: '物理控件' },
-  { value: 'overlays', label: '表单与浮层' },
-]
+const tabs = computed(() => [
+  { value: 'interact', label: isEn.value ? 'Interactions' : '核心动效' },
+  { value: 'controls', label: isEn.value ? 'Controls' : '物理控件' },
+  { value: 'overlays', label: isEn.value ? 'Overlays' : '表单与浮层' },
+])
 
 const refraction = ref(72)
 const enabled = ref(true)
 const checked = ref(true)
 const query = ref('liquid-glass-uni')
 
-const targets: GlassMenuEntry[] = [
-  { value: 'h5', label: 'H5 浏览器', shortcut: 'WebGL2' },
-  { value: 'wx', label: '微信小程序', shortcut: 'Offscreen' },
+const targets = computed<GlassMenuEntry[]>(() => [
+  { value: 'h5', label: isEn.value ? 'H5 Browser' : 'H5 浏览器', shortcut: 'WebGL2' },
+  { value: 'wx', label: isEn.value ? 'WeChat Mini Program' : '微信小程序', shortcut: 'Offscreen' },
   { value: 'app', label: 'iOS / Android App', shortcut: 'renderjs' },
-  { value: 'vue', label: '纯 Vue 3 Web', shortcut: 'ESM' },
-]
+  { value: 'vue', label: isEn.value ? 'Pure Vue 3 Web' : '纯 Vue 3 Web', shortcut: 'ESM' },
+])
 
 const simulateWork = () => new Promise((resolve) => setTimeout(resolve, 900))
 </script>
 
 <style scoped>
 .home-showcase {
-  max-width: 960px;
-  margin: 0 auto 32px;
-  padding: 0 24px;
+  width: 100%;
+  margin: 0 auto;
 }
 .showcase-grid {
   width: 100%;

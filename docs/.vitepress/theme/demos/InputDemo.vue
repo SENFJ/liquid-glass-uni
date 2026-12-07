@@ -1,21 +1,25 @@
 <template>
   <DemoStage
     default-wallpaper="studio"
-    :min-height="330"
+    bleed
+    :min-height="292"
     filename="glass-input-workspace.vue"
     :code="snippet"
   >
-    <div class="inp-studio">
-      <!-- 实时域名地址栏预览 -->
-      <div class="inp-preview">
-        <span class="inp-preview__dot" :class="{ 'inp-preview__dot--err': hasSpace }" />
-        <code class="inp-preview__url">https://{{ domain || 'liquid-glass' }}.dev</code>
-        <button type="button" class="inp-sample-btn" @click="fillInvalid">
-          {{ isEn ? 'Test invalid' : '触发抖动校验' }}
-        </button>
-      </div>
+    <div class="inp-stage">
+      <div class="inp-grid" aria-hidden="true" />
 
-      <div class="inp-box">
+      <div class="inp-studio">
+        <div class="inp-meta">
+          <span class="inp-url">
+            <span class="inp-dot" :class="{ 'inp-dot--err': hasSpace }" />
+            <code>https://{{ domain || 'liquid-glass' }}.dev</code>
+          </span>
+          <button type="button" class="inp-trigger" @click="fillInvalid">
+            {{ isEn ? 'Test invalid' : '触发抖动校验' }}
+          </button>
+        </div>
+
         <GlassInput
           ref="inputRef"
           v-model="domain"
@@ -28,41 +32,62 @@
           :clearable="clearable"
           :password="password"
           :check="validateDomain"
-          @error-shown-change="errorShown = $event"
           @confirm="(v) => toast.success(isEn ? `Bound https://${v}.dev` : `已绑定域名：https://${v}.dev`)"
         />
       </div>
-
-      <p class="inp-note" :class="{ 'inp-note--shifted': errorShown }">
-        {{
-          isEn
-            ? 'Type text to pinch off the clear droplet; click "Test invalid" to trigger the Lué Studio shake and floating spring error pill.'
-            : '输入文字观察右侧清除水滴分离；点击「触发抖动校验」体验 Lué Studio 弹性抖动与浮动模糊报错胶囊。'
-        }}
-      </p>
     </div>
 
     <template #controls>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Size' : '尺寸' }}</label>
-        <select v-model="size">
-          <option value="sm">sm</option>
-          <option value="md">md</option>
-          <option value="lg">lg</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="s in sizes"
+            :key="s"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': size === s }"
+            @click="size = s"
+          >
+            {{ s }}
+          </button>
+        </div>
       </div>
+
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Material' : '材质' }}</label>
-        <select v-model="material">
-          <option value="clear">clear</option>
-          <option value="tinted">tinted</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': material === 'clear' }"
+            @click="material = 'clear'"
+          >
+            clear
+          </button>
+          <button
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': material === 'tinted' }"
+            @click="material = 'tinted'"
+          >
+            tinted
+          </button>
+        </div>
       </div>
+
       <div class="lg-ctrl-item">
-        <label><input v-model="clearable" type="checkbox" /> {{ isEn ? 'Clearable' : '可清除' }}</label>
+        <label>
+          <input v-model="clearable" type="checkbox" />
+          {{ isEn ? 'Clearable' : '清除水滴' }}
+        </label>
       </div>
+
       <div class="lg-ctrl-item">
-        <label><input v-model="password" type="checkbox" /> {{ isEn ? 'Password' : '密码模式' }}</label>
+        <label>
+          <input v-model="password" type="checkbox" />
+          {{ isEn ? 'Password' : '密码模式' }}
+        </label>
       </div>
     </template>
   </DemoStage>
@@ -77,10 +102,10 @@ import DemoStage from '../components/DemoStage.vue'
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
 
+const sizes = ['sm', 'md', 'lg'] as const
 const inputRef = ref<{ validate: () => boolean } | null>(null)
-const errorShown = ref(false)
 const domain = ref('')
-const size = ref<'sm' | 'md' | 'lg'>('lg')
+const size = ref<(typeof sizes)[number]>('lg')
 const material = ref<'clear' | 'tinted'>('clear')
 const clearable = ref(true)
 const password = ref(false)
@@ -110,112 +135,103 @@ const snippet = computed(
   size="${size.value}"
   material="${material.value}"
   :clearable="${clearable.value}"${password.value ? '\n  password' : ''}
-  :check="(v) => (v.includes(' ') ? '${isEn.value ? 'No spaces allowed' : '域名不能包含空格'}' : undefined)"
+  :check="(v) => (v.includes(' ') ? '${isEn.value ? 'No spaces allowed' : '域名中不能包含空格'}' : undefined)"
 />`,
 )
 </script>
 
 <style scoped>
-.inp-studio {
+.inp-stage {
+  position: relative;
+  isolation: isolate;
   width: 100%;
-  max-width: 480px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.inp-preview {
+  height: 272px;
+  padding: 0 24px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 12px 9px 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  background: rgba(255, 255, 255, 0.76);
+  justify-content: center;
+  overflow: hidden;
 }
 
-.inp-preview__dot {
-  width: 8px;
-  height: 8px;
+.inp-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse 62% 72% at center, #000 30%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 62% 72% at center, #000 30%, transparent 82%);
+}
+
+.inp-studio {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inp-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.inp-url {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.inp-url code {
+  font-family: var(--vp-font-family-mono);
+  font-size: 11.5px;
+  color: var(--vp-c-text-3);
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.inp-dot {
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
   background: #10b981;
   flex-shrink: 0;
 }
 
-.inp-preview__dot--err {
-  background: #ef4444;
+.inp-dot--err {
+  background: #e11d48;
 }
 
-.inp-preview__url {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--vp-font-family-mono);
-  font-size: 12px;
-  color: #1e293b;
-  background: transparent;
-  padding: 0;
-}
-
-.inp-sample-btn {
-  border: 1px solid rgba(15, 23, 42, 0.12);
-  background: #ffffff;
-  color: #475569;
-  border-radius: 8px;
-  padding: 3px 9px;
+.inp-trigger {
+  border: 1px solid var(--lg-stage-control-border);
+  background: var(--lg-stage-control-bg);
+  color: var(--vp-c-text-2);
+  border-radius: 7px;
+  height: 24px;
+  padding: 0 9px;
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    border-color 0.15s ease,
-    color 0.15s ease;
+  transition: all 0.15s ease;
 }
 
-.inp-sample-btn:hover {
-  border-color: #2563eb;
-  color: #2563eb;
+.inp-trigger:hover {
+  border-color: rgba(0, 113, 227, 0.35);
+  color: var(--vp-c-brand-1);
 }
 
-.inp-box {
-  width: 100%;
-}
-
-.inp-note {
-  margin: 0;
-  text-align: center;
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: #64748b;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.inp-note--shifted {
-  transform: translateY(28px);
-}
-
-:global(.lg-theme-dark .inp-preview),
-:global(.dark .inp-preview) {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-:global(.lg-theme-dark .inp-preview__url),
-:global(.dark .inp-preview__url) {
-  color: #e2e8f0;
-}
-
-:global(.lg-theme-dark .inp-sample-btn),
-:global(.dark .inp-sample-btn) {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #cbd5e1;
-}
-
-:global(.lg-theme-dark .inp-note),
-:global(.dark .inp-note) {
-  color: rgba(248, 250, 252, 0.64);
+:global(.lg-theme-dark .inp-grid),
+:global(.dark .inp-grid) {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
 }
 </style>

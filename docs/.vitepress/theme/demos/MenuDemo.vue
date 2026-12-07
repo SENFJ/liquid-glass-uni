@@ -90,11 +90,18 @@
     <template #controls>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Align' : '对齐' }}</label>
-        <select v-model="align">
-          <option value="start">start</option>
-          <option value="center">center</option>
-          <option value="end">end</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="a in (['start', 'center', 'end'] as const)"
+            :key="a"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': align === a }"
+            @click="align = a"
+          >
+            {{ a }}
+          </button>
+        </div>
       </div>
     </template>
   </DemoStage>

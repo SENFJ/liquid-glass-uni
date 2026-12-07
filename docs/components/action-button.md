@@ -6,6 +6,23 @@
 
 <ActionButtonDemo />
 
+<UseWhen
+  :use="[
+    '需要原位反馈加载中、成功或失败重试的异步提交操作（如发布、保存、同步）。',
+    '异步完成后需要连贯触发全屏水波转场（sweep）的场景。',
+  ]"
+  :avoid="[
+    '普通同步点击或页面跳转链接：请直接使用 GlassButton。',
+    '高危不可逆操作（如删除账户、大额支付）：请使用 GlassSlideToConfirm。',
+  ]"
+/>
+
+## 联动全屏水波转场（`sweep`）
+
+传入 `:sweep="{ change, from }"` 后，异步操作完成瞬间会自动从按钮位置掀起一道全屏光学水波，平滑翻转页面或视图状态：
+
+<ActionButtonSweepDemo />
+
 ## 基础用法
 
 ```vue
@@ -53,3 +70,9 @@ const onError = (err: unknown) => console.error(err)
 - `@success` / `@error(error)`
 - `Expose`: `{ state, reset }`
 - `#icon`：替换空闲态右侧水滴内的默认箭头图标
+
+## 无障碍（Accessibility）
+
+- 异步进行中自动设置 `aria-busy="true"` 与 `aria-disabled="true"`，防止重复点击。
+- 文案容器标记 `aria-live="polite"`，状态由「处理中 → 已完成 / 重试」变化时自动向读屏软件播报。
+- 开启系统 `prefers-reduced-motion` 后，水滴与文案切换自动降级为静态无眩晕切换。

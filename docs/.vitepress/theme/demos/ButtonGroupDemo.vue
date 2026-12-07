@@ -74,31 +74,60 @@
     <template #controls>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Size' : '尺寸' }}</label>
-        <select v-model="size">
-          <option value="sm">sm</option>
-          <option value="md">md</option>
-          <option value="lg">lg</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="s in (['sm', 'md', 'lg'] as const)"
+            :key="s"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': size === s }"
+            @click="size = s"
+          >
+            {{ s }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Material' : '材质' }}</label>
-        <select v-model="material">
-          <option value="tinted">tinted</option>
-          <option value="clear">clear</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="m in (['tinted', 'clear'] as const)"
+            :key="m"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': material === m }"
+            @click="material = m"
+          >
+            {{ m }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Orientation' : '方向' }}</label>
-        <select v-model="orientation">
-          <option value="horizontal">horizontal</option>
-          <option value="vertical">vertical</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="o in (['horizontal', 'vertical'] as const)"
+            :key="o"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': orientation === o }"
+            @click="orientation = o"
+          >
+            {{ o === 'horizontal' ? (isEn ? 'row' : '横向') : isEn ? 'col' : '纵向' }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
-        <label><input v-model="iconOnly" type="checkbox" /> {{ isEn ? 'Icon only' : '仅图标' }}</label>
+        <label>
+          <input v-model="iconOnly" type="checkbox" />
+          {{ isEn ? 'Icon only' : '仅图标' }}
+        </label>
       </div>
       <div class="lg-ctrl-item">
-        <label><input v-model="selectable" type="checkbox" /> {{ isEn ? 'Selectable' : '保持选中态' }}</label>
+        <label>
+          <input v-model="selectable" type="checkbox" />
+          {{ isEn ? 'Selectable' : '保持选中' }}
+        </label>
       </div>
     </template>
   </DemoStage>

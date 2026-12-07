@@ -6,6 +6,21 @@
 
 <ButtonGroupDemo />
 
+<UseWhen
+  :use="[
+    '一组关系紧密的编辑工具或视图切换操作，共享同一块连续玻璃胶囊减少视觉碎裂。',
+    '需要横向/纵向工具栏，或悬停平滑展开图标说明文案（reveal）的场景。',
+  ]"
+  :avoid="[
+    '需要连续光学透镜滑行追踪选中项的分段导航：请使用 GlassTabs。',
+    '孤立的单一主操作按钮：请直接使用 GlassButton。',
+  ]"
+/>
+
+## 分离工具栏（Split）与纵向排布（Vertical）
+
+<ButtonGroupVariantsDemo />
+
 ## 数组快捷用法
 
 ```vue
@@ -70,3 +85,8 @@ const items = [
 | `GlassButtonGroupItem` | `label?` (`string`), `icon?` (`IconName`), `iconOnly?` (`boolean`), `reveal?` (`boolean \| string`), `selected?` (`boolean`), `tabindex?` (`number`, 默认 `0`), `disabled?` (`boolean`) | `@click`、`@focus`；`#default` | 单个按钮项；传入 `reveal` 时悬停/聚焦平滑展开图标旁文案 |
 | `GlassButtonGroupSeparator` | `vertical?` (`boolean \| null`, 默认自动跟随父组方向) | — | 按钮组内部分割线 |
 | `GlassButtonGroupText` | `text?` (`string`) | `#default` | 按钮组内只读标签或静态信息段 |
+
+## 无障碍（Accessibility）
+
+- 顶层容器自动提供 `role="toolbar"`，嵌套子组提供 `role="group"`，支持方向键在项间循环移动焦点（`loop`）。
+- 仅图标模式（`iconOnly`）会自动将 `label` 写入 `aria-label` 与悬浮提示。

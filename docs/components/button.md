@@ -8,6 +8,18 @@
 
 <ButtonDemo />
 
+<UseWhen
+  :use="[
+    '页面主操作（CTA）、工具栏独立按钮或视觉形态为按钮的跳转入口。',
+    '叠加在图片、渐变光带或精细纹理上方，凸显玻璃边缘折射质感。',
+  ]"
+  :avoid="[
+    '需要展示异步提交进度与完成态的操作：请使用 GlassActionButton。',
+    '在多个互斥选项之间切换视图：请使用 GlassTabs。',
+    '密集表单里的每一个次要按钮：保留液态玻璃给真正重要的关键操作。',
+  ]"
+/>
+
 ## 材质、透光度与尺寸规范
 
 统一展示语义材质（含瓷白自动描边）、`tint`（`0 → 1`）渐进透光阶梯、四档标准高度（`32 / 40 / 48 / 64px`）以及图文/圆形可切换图标按钮：
@@ -83,3 +95,9 @@ const onTap = () => console.log('clicked')
 
 - `@click(event)`：非禁用状态下触发
 - `#start` / `#default` / `#end`：自定义前置图标、内容与后置图标
+
+## 无障碍（Accessibility）
+
+- 使用原生 `<button>` 语义与 `role="button"`，支持 `Tab` 聚焦及 `Enter` / `Space` 激活。
+- WebGL2 玻璃画布默认标记 `aria-hidden="true"`，屏幕阅读器仅播报按钮文案。
+- 使用 `round` 纯图标按钮时，请务必传入 `aria-label` 或 `label` 说明动作含义。

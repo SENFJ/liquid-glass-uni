@@ -1,90 +1,100 @@
 <template>
   <DemoStage
     default-wallpaper="studio"
-    :min-height="340"
+    :min-height="312"
     filename="glass-slide-to-confirm.vue"
     :code="snippet"
   >
-    <div class="stc-card">
-      <div class="stc-header">
-        <div class="stc-tabs">
-          <button
-            v-for="item in scenes"
-            :key="item.key"
-            type="button"
-            class="stc-tab"
-            :class="{ 'stc-tab--active': sceneKey === item.key }"
-            @click="switchScene(item.key)"
-          >
-            {{ isEn ? item.enTitle : item.zhTitle }}
-          </button>
-        </div>
-        <span class="stc-status" :class="{ 'stc-status--done': confirmedCount > 0 }">
+    <div class="stc-stage">
+      <!-- 去套盒化单焦点展示：左侧极简数字信息 + 右侧全尺寸液态滑轨 -->
+      <div class="stc-left">
+        <span class="stc-eyebrow">
+          {{ isEn ? activeScene.enEyebrow : activeScene.zhEyebrow }}
+        </span>
+        <strong class="stc-clock">{{ activeScene.figure }}</strong>
+        <span class="stc-sub">
           {{
             confirmedCount > 0
               ? isEn
                 ? `Confirmed ×${confirmedCount}`
                 : `已确认 ${confirmedCount} 次`
               : isEn
-                ? 'Awaiting slide'
-                : '等待滑动确认'
+                ? activeScene.enDesc
+                : activeScene.zhDesc
           }}
         </span>
       </div>
 
-      <div class="stc-summary">
-        <div class="stc-meta">
-          <span class="stc-eyebrow">{{ isEn ? activeScene.enEyebrow : activeScene.zhEyebrow }}</span>
-          <strong class="stc-figure">{{ isEn ? activeScene.enFigure : activeScene.zhFigure }}</strong>
-          <span class="stc-desc">{{ isEn ? activeScene.enDesc : activeScene.zhDesc }}</span>
-        </div>
-        <div class="stc-badge-dot" :style="{ background: color }" aria-hidden="true" />
-      </div>
-
-      <div class="stc-track-wrap">
+      <div class="stc-right">
         <GlassSlideToConfirm
-          :key="sceneKey"
+          :key="sceneKey + ':' + size + ':' + mirror"
           :label="isEn ? activeScene.enLabel : activeScene.zhLabel"
           :pending-label="isEn ? activeScene.enPending : activeScene.zhPending"
           :success-label="isEn ? activeScene.enSuccess : activeScene.zhSuccess"
           :size="size"
+          :mirror="mirror"
           :fill="fill"
           :shimmer="shimmer"
           :color="color"
           :action="confirmWork"
-          :reset-after="2000"
+          :reset-after="1900"
           @confirm="onConfirm"
         />
       </div>
-
-      <p class="stc-note">
-        {{
-          isEn
-            ? 'Drag the glass thumb past 90% to commit; releasing halfway springs back smoothly with viscous damping.'
-            : '按住透明玻璃滑块拖过 90% 阈值即可触发不可逆确认；中途松手将按阻尼曲线弹性回位。'
-        }}
-      </p>
     </div>
 
     <template #controls>
       <div class="lg-ctrl-item">
+        <label>{{ isEn ? 'Scene' : '场景' }}</label>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="item in scenes"
+            :key="item.key"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': sceneKey === item.key }"
+            @click="switchScene(item.key)"
+          >
+            {{ isEn ? item.enTitle : item.zhTitle }}
+          </button>
+        </div>
+      </div>
+
+      <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Size' : '尺寸' }}</label>
-        <select v-model="size">
-          <option value="sm">sm</option>
-          <option value="md">md</option>
-          <option value="lg">lg</option>
-          <option value="xl">xl</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="s in sizes"
+            :key="s"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': size === s }"
+            @click="size = s"
+          >
+            {{ s }}
+          </button>
+        </div>
       </div>
+
       <div class="lg-ctrl-item">
-        <label>{{ isEn ? 'Color' : '主题色' }}</label>
-        <input v-model="color" type="color" />
+        <label>
+          <input v-model="mirror" type="checkbox" />
+          {{ isEn ? 'Mirror lens' : '锁屏镜面' }}
+        </label>
       </div>
+
       <div class="lg-ctrl-item">
-        <label><input v-model="fill" type="checkbox" /> {{ isEn ? 'Track fill' : '轨道填充' }}</label>
+        <label>
+          <input v-model="fill" type="checkbox" />
+          {{ isEn ? 'Track fill' : '轨道填充' }}
+        </label>
       </div>
+
       <div class="lg-ctrl-item">
-        <label><input v-model="shimmer" type="checkbox" /> {{ isEn ? 'Shimmer' : '文字流光' }}</label>
+        <label>
+          <input v-model="shimmer" type="checkbox" />
+          {{ isEn ? 'Shimmer' : '流光' }}
+        </label>
       </div>
     </template>
   </DemoStage>
@@ -99,269 +109,150 @@ import DemoStage from '../components/DemoStage.vue'
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
 
-type SceneKey = 'pay' | 'deploy' | 'purge'
-const scenes: {
-  key: SceneKey
-  zhTitle: string
-  enTitle: string
-  zhEyebrow: string
-  enEyebrow: string
-  zhFigure: string
-  enFigure: string
-  zhDesc: string
-  enDesc: string
-  zhLabel: string
-  enLabel: string
-  zhPending: string
-  enPending: string
-  zhSuccess: string
-  enSuccess: string
-  defaultColor: string
-}[] = [
-  {
-    key: 'pay',
-    zhTitle: '快捷支付',
-    enTitle: 'Payment',
-    zhEyebrow: '订单 #LG-2026-0418 · 实时到账',
-    enEyebrow: 'ORDER #LG-2026-0418 · INSTANT',
-    zhFigure: '¥ 1,280.00',
-    enFigure: '$179.00',
-    zhDesc: 'Liquid Glass Uni 商业授权许可 · 终身免费更新',
-    enDesc: 'Liquid Glass Studio License · Lifetime updates',
-    zhLabel: '右滑确认支付 ¥1,280',
-    enLabel: 'Slide to pay $179',
-    zhPending: '正在安全核验…',
-    enPending: 'Verifying…',
-    zhSuccess: '支付成功',
-    enSuccess: 'Paid',
-    defaultColor: '#2563eb',
-  },
-  {
-    key: 'deploy',
-    zhTitle: '生产发版',
-    enTitle: 'Release',
-    zhEyebrow: 'CLUSTER · CN-EAST-1 · 12 节点',
-    enEyebrow: 'CLUSTER · US-WEST-2 · 12 NODES',
-    zhFigure: 'v1.0.0-rc',
-    enFigure: 'v1.0.0-rc',
-    zhDesc: '灰度切换 100% 流量至 WebGL2 新管线',
-    enDesc: 'Shift 100% edge traffic to new WebGL2 build',
-    zhLabel: '右滑切换全量流量',
-    enLabel: 'Slide to promote build',
-    zhPending: '正在切换路由…',
-    enPending: 'Promoting…',
-    zhSuccess: '流量已切换',
-    enSuccess: 'Promoted',
-    defaultColor: '#0d9488',
-  },
-  {
-    key: 'purge',
-    zhTitle: '高危清空',
-    enTitle: 'Purge',
-    zhEyebrow: 'CDN EDGE CACHE · 不可逆操作',
-    enEyebrow: 'CDN EDGE CACHE · IRREVERSIBLE',
-    zhFigure: '42.8 GB',
-    enFigure: '42.8 GB',
-    zhDesc: '立即失效全球 38 个边缘节点缓存对象',
-    enDesc: 'Invalidate cached assets across 38 edge POPs',
-    zhLabel: '右滑确认清空缓存',
-    enLabel: 'Slide to purge cache',
-    zhPending: '正在刷新节点…',
-    enPending: 'Purging…',
-    zhSuccess: '缓存已清空',
-    enSuccess: 'Purged',
-    defaultColor: '#e11d48',
-  },
-]
-
-const sceneKey = ref<SceneKey>('pay')
-const activeScene = computed(() => scenes.find((s) => s.key === sceneKey.value) ?? scenes[0])
-const size = ref<'sm' | 'md' | 'lg' | 'xl'>('lg')
+const sizes = ['sm', 'md', 'lg', 'xl'] as const
+const size = ref<(typeof sizes)[number]>('xl')
+const mirror = ref(true)
 const fill = ref(true)
 const shimmer = ref(true)
-const color = ref('#2563eb')
 const confirmedCount = ref(0)
 
-function switchScene(next: SceneKey) {
-  sceneKey.value = next
-  const target = scenes.find((s) => s.key === next)
-  if (target) color.value = target.defaultColor
+const scenes = [
+  {
+    key: 'alarm',
+    zhTitle: '闹钟',
+    enTitle: 'Alarm',
+    zhEyebrow: '清晨唤醒',
+    enEyebrow: 'Time to wake up',
+    figure: '07:30',
+    zhDesc: '右滑关闭今日闹钟',
+    enDesc: 'Drag across to stop',
+    zhLabel: '滑动停止',
+    enLabel: 'Slide to stop',
+    zhPending: '正在关闭…',
+    enPending: 'Stopping…',
+    zhSuccess: '已关闭',
+    enSuccess: 'Stopped',
+    color: '#0071e3',
+  },
+  {
+    key: 'pay',
+    zhTitle: '支付',
+    enTitle: 'Pay',
+    zhEyebrow: '实时结算 · #0418',
+    enEyebrow: 'Order · #0418',
+    figure: '¥ 1,280',
+    zhDesc: '拖过 90% 阈值确认',
+    enDesc: 'Past 90% commits',
+    zhLabel: '右滑确认支付',
+    enLabel: 'Slide to pay',
+    zhPending: '结算中…',
+    enPending: 'Processing…',
+    zhSuccess: '支付成功',
+    enSuccess: 'Paid',
+    color: '#0071e3',
+  },
+  {
+    key: 'danger',
+    zhTitle: '清空',
+    enTitle: 'Purge',
+    zhEyebrow: '高危确认',
+    enEyebrow: 'Irreversible',
+    figure: '1.8 GB',
+    zhDesc: '释放本地着色器缓存',
+    enDesc: 'Clear cached shaders',
+    zhLabel: '滑动确认清空',
+    enLabel: 'Slide to purge',
+    zhPending: '清理中…',
+    enPending: 'Purging…',
+    zhSuccess: '已清空',
+    enSuccess: 'Cleared',
+    color: '#e11d48',
+  },
+] as const
+
+const sceneKey = ref<(typeof scenes)[number]['key']>('alarm')
+const activeScene = computed(() => scenes.find((s) => s.key === sceneKey.value) ?? scenes[0])
+const color = computed(() => activeScene.value.color)
+
+function switchScene(key: (typeof scenes)[number]['key']) {
+  sceneKey.value = key
 }
 
-const confirmWork = () => new Promise((resolve) => setTimeout(resolve, 900))
+function confirmWork() {
+  return new Promise((resolve) => setTimeout(resolve, 680))
+}
+
 function onConfirm() {
-  confirmedCount.value++
-  toast.success(
-    isEn.value ? `${activeScene.value.enTitle} confirmed!` : `${activeScene.value.zhTitle}已确认执行`,
-  )
+  confirmedCount.value += 1
+  toast.success(isEn.value ? activeScene.value.enSuccess : activeScene.value.zhSuccess)
 }
 
 const snippet = computed(
   () => `<GlassSlideToConfirm
+  size="${size.value}"${mirror.value ? '\n  mirror' : ''}
   label="${isEn.value ? activeScene.value.enLabel : activeScene.value.zhLabel}"
-  pending-label="${isEn.value ? activeScene.value.enPending : activeScene.value.zhPending}"
-  success-label="${isEn.value ? activeScene.value.enSuccess : activeScene.value.zhSuccess}"
-  size="${size.value}"
-  color="${color.value}"
-  :fill="${fill.value}"
-  :shimmer="${shimmer.value}"
-  :action="submit"
-  :reset-after="2000"
+  color="${color.value}"${!fill.value ? '\n  :fill="false"' : ''}${!shimmer.value ? '\n  :shimmer="false"' : ''}
+  :action="onConfirm"
+  :reset-after="1900"
 />`,
 )
 </script>
 
 <style scoped>
-.stc-card {
+.stc-stage {
   width: 100%;
-  max-width: 460px;
-  padding: 20px;
-  border-radius: 24px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  background: rgba(255, 255, 255, 0.76);
-  box-shadow: 0 14px 34px -16px rgba(15, 23, 42, 0.14);
+  max-width: 600px;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.stc-header {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 24px 36px;
+  padding: 12px 8px;
 }
 
-.stc-tabs {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: 10px;
-  background: rgba(15, 23, 42, 0.06);
-  gap: 2px;
-}
-
-.stc-tab {
-  border: 0;
-  padding: 4px 10px;
-  border-radius: 7px;
-  background: transparent;
-  color: #64748b;
-  font-size: 11.5px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.16s ease;
-}
-
-.stc-tab--active {
-  background: #ffffff;
-  color: #0f172a;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
-}
-
-.stc-status {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.06);
-  color: #475569;
-  font-variant-numeric: tabular-nums;
-}
-
-.stc-status--done {
-  background: rgba(16, 185, 129, 0.14);
-  color: #059669;
-}
-
-.stc-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: rgba(15, 23, 42, 0.035);
-}
-
-.stc-meta {
+.stc-left {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
+  min-width: 168px;
 }
 
 .stc-eyebrow {
-  font-family: var(--vp-font-family-mono);
-  font-size: 10.5px;
-  color: #64748b;
-  letter-spacing: 0.03em;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--vp-c-text-2);
 }
 
-.stc-figure {
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  color: #0f172a;
+.stc-clock {
+  font-size: 46px;
+  line-height: 1.05;
+  font-weight: 720;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
+  color: var(--vp-c-text-1);
 }
 
-.stc-desc {
+.stc-sub {
+  margin-top: 2px;
   font-size: 12px;
-  color: #64748b;
+  color: var(--vp-c-text-3);
 }
 
-.stc-badge-dot {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  opacity: 0.18;
-  flex-shrink: 0;
+.stc-right {
+  flex: 1 1 260px;
+  max-width: 310px;
+  display: flex;
+  justify-content: center;
 }
 
-.stc-track-wrap {
-  width: 100%;
-}
+@media (max-width: 580px) {
+  .stc-stage {
+    justify-content: center;
+    text-align: center;
+  }
 
-.stc-note {
-  margin: 0;
-  font-size: 11.5px;
-  line-height: 1.5;
-  text-align: center;
-  color: #64748b;
-}
-
-:global(.lg-theme-dark .stc-card),
-:global(.dark .stc-card) {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-:global(.lg-theme-dark .stc-tabs),
-:global(.dark .stc-tabs),
-:global(.lg-theme-dark .stc-summary),
-:global(.dark .stc-summary),
-:global(.lg-theme-dark .stc-status),
-:global(.dark .stc-status) {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-:global(.lg-theme-dark .stc-tab--active),
-:global(.dark .stc-tab--active) {
-  background: #27272f;
-  color: #ffffff;
-}
-
-:global(.lg-theme-dark .stc-figure),
-:global(.dark .stc-figure) {
-  color: #f8fafc;
-}
-
-:global(.lg-theme-dark .stc-eyebrow),
-:global(.dark .stc-eyebrow),
-:global(.lg-theme-dark .stc-desc),
-:global(.dark .stc-desc),
-:global(.lg-theme-dark .stc-note),
-:global(.dark .stc-note) {
-  color: rgba(248, 250, 252, 0.65);
+  .stc-left {
+    align-items: center;
+  }
 }
 </style>

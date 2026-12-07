@@ -36,18 +36,33 @@
     <template #controls>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Variant' : '形态' }}</label>
-        <select v-model="variant">
-          <option value="pills">pills (胶囊)</option>
-          <option value="tiles">tiles (卡片)</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="v in ([
+              { id: 'pills', zh: '胶囊', en: 'pills' },
+              { id: 'tiles', zh: '卡片', en: 'tiles' },
+            ] as const)"
+            :key="v.id"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': variant === v.id }"
+            @click="variant = v.id"
+          >
+            {{ isEn ? v.en : v.zh }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
-        <label
-          ><input v-model="multiple" type="checkbox" /> {{ isEn ? 'Multiple' : '允许多项同时展开' }}</label
-        >
+        <label>
+          <input v-model="multiple" type="checkbox" />
+          {{ isEn ? 'Multiple' : '多项展开' }}
+        </label>
       </div>
       <div class="lg-ctrl-item">
-        <label><input v-model="bounce" type="checkbox" /> {{ isEn ? 'Bounce' : '弹性回弹' }}</label>
+        <label>
+          <input v-model="bounce" type="checkbox" />
+          {{ isEn ? 'Bounce' : '弹性回弹' }}
+        </label>
       </div>
     </template>
   </DemoStage>

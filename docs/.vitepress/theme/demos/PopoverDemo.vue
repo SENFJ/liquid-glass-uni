@@ -62,23 +62,39 @@
     <template #controls>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Side' : '弹出方向' }}</label>
-        <select v-model="side">
-          <option value="bottom">bottom</option>
-          <option value="top">top</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="s in (['bottom', 'top'] as const)"
+            :key="s"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': side === s }"
+            @click="side = s"
+          >
+            {{ s }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Align' : '对齐' }}</label>
-        <select v-model="align">
-          <option value="start">start</option>
-          <option value="center">center</option>
-          <option value="end">end</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="a in (['start', 'center', 'end'] as const)"
+            :key="a"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': align === a }"
+            @click="align = a"
+          >
+            {{ a }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
-        <label
-          ><input v-model="showClose" type="checkbox" /> {{ isEn ? 'Show close' : '显示关闭按钮' }}</label
-        >
+        <label>
+          <input v-model="showClose" type="checkbox" />
+          {{ isEn ? 'Show close' : '关闭按钮' }}
+        </label>
       </div>
     </template>
   </DemoStage>

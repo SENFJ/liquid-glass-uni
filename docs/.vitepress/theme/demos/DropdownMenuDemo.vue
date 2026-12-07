@@ -48,27 +48,53 @@
 
     <template #controls>
       <div class="lg-ctrl-item">
-        <label>{{ isEn ? 'Mode' : '展开方式' }}</label>
-        <select v-model="overMode">
-          <option value="none">stretch (默认拉伸)</option>
-          <option value="center">morph (居中变形)</option>
-          <option value="edge">morph (边缘变形)</option>
-        </select>
+        <label>{{ isEn ? 'Mode' : '展开' }}</label>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="m in ([
+              { v: 'none', zh: 'stretch', en: 'stretch' },
+              { v: 'center', zh: '居中变形', en: 'center' },
+              { v: 'edge', zh: '边缘变形', en: 'edge' },
+            ] as const)"
+            :key="m.v"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': overMode === m.v }"
+            @click="overMode = m.v"
+          >
+            {{ isEn ? m.en : m.zh }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Align' : '对齐' }}</label>
-        <select v-model="align">
-          <option value="start">start</option>
-          <option value="center">center</option>
-          <option value="end">end</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="a in (['start', 'center', 'end'] as const)"
+            :key="a"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': align === a }"
+            @click="align = a"
+          >
+            {{ a }}
+          </button>
+        </div>
       </div>
       <div class="lg-ctrl-item">
         <label>from</label>
-        <select v-model="from">
-          <option value="top">top</option>
-          <option value="bottom">bottom</option>
-        </select>
+        <div class="lg-segmented" role="group">
+          <button
+            v-for="f in (['top', 'bottom'] as const)"
+            :key="f"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': from === f }"
+            @click="from = f"
+          >
+            {{ f }}
+          </button>
+        </div>
       </div>
     </template>
   </DemoStage>

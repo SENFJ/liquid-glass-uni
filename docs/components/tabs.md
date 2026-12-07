@@ -8,6 +8,17 @@
 
 <TabsDemo />
 
+<UseWhen
+  :use="[
+    '2–5 个平级视图或筛选维度之间的快速切换，高亮玻璃透镜可点击也可按住滑行。',
+    '移动端底部悬浮胶囊导航栏（layout=&quot;equal&quot;）或可横向滚动的多分类栏（layout=&quot;scroll&quot;）。',
+  ]"
+  :avoid="[
+    '彼此独立的命令型工具按钮（如加粗、斜体、撤销）：请使用 GlassButtonGroup。',
+    '需要单选提交的大列表选项：请使用 GlassSelect。',
+  ]"
+/>
+
 ## 图标与独立侧边操作（`icon` + `action`）
 
 为每个选项传入 `icon`（支持 SVG Data URI 与本地图标路径），并可通过 `action` 在轨道末端附带一个不参与单选的独立快捷操作按钮：
@@ -66,3 +77,8 @@ const options = [
 
 - `@update:modelValue(value: string)`
 - `@action(value: string)`
+
+## 无障碍（Accessibility）
+
+- 基于 `role="radiogroup"` 与 `role="radio"`，支持左右方向键切换选项并同步 `aria-checked`。
+- 始终需要传入 `label` 作为分组无障碍名称（`aria-label`）。

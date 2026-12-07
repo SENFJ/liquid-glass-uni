@@ -6,6 +6,18 @@ Clear or tinted refracting glass button that swells under contact, bends light a
 
 <ButtonDemo />
 
+<UseWhen
+  :use="[
+    'One primary action: a call to action, a standalone toolbar button, or a button-styled link.',
+    'Clear glass over photography, soft gradients, or hairlines where edge refraction shines.',
+  ]"
+  :avoid="[
+    'An async action whose pending/success state belongs on the button: use GlassActionButton.',
+    'Switching between mutually exclusive views: use GlassTabs.',
+    'Every secondary button in a dense form: reserve liquid glass for actions that matter.',
+  ]"
+/>
+
 ## Material, Tint Scale & Sizes
 
 <ButtonPropsDemo />
@@ -54,3 +66,9 @@ const onTap = () => console.log('clicked')
 
 - **Events**: `@click(event)`
 - **Slots**: `#start`, `#default`, `#end`
+
+## Accessibility
+
+- Uses native `<button>` semantics with keyboard focus, `Enter`, and `Space` activation.
+- The WebGL2 glass canvas is marked `aria-hidden="true"`, so screen readers announce only the label.
+- Always provide an `aria-label` (or `label`) on icon-only `round` buttons.

@@ -334,16 +334,19 @@ const isDarkCanvas = computed(
     (wallpaper.value === 'studio' && isDark.value),
 )
 
-watch(
-  isDark,
-  (dark) => {
-    if (manualWallpaper.value) return
-    if (props.defaultWallpaper === 'studio') return
-    if (dark) wallpaper.value = 'midnight'
-    else wallpaper.value = props.defaultWallpaper
-  },
-  { immediate: true },
-)
+function syncDarkWallpaper(dark: boolean) {
+  if (manualWallpaper.value) return
+  if (props.defaultWallpaper === 'studio') return
+  const next = dark ? 'midnight' : props.defaultWallpaper
+  if (wallpaper.value !== next) {
+    wallpaper.value = next
+    void nextTick(() => {
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('resize'))
+    })
+  }
+}
+
+watch(isDark, syncDarkWallpaper)
 
 async function ensureHighlighter() {
   if (highlighter.value || typeof window === 'undefined') return
@@ -358,6 +361,7 @@ async function ensureHighlighter() {
 }
 
 onMounted(() => {
+  syncDarkWallpaper(isDark.value)
   if (!props.code) return
   const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback
   if (typeof idle === 'function') {
