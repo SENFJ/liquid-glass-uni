@@ -1,0 +1,28 @@
+{
+  "name": "liquid-glass-uni-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Liquid Glass UI components for uni-app (H5, iOS/Android App, WeChat Mini Program) and Vue 3 Web",
+  "packageManager": "pnpm@9.6.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "build": "pnpm --filter liquid-glass-uni build",
+    "build:all": "pnpm build && pnpm docs:build && pnpm playground:build:h5 && pnpm playground:build:mp-weixin",
+    "typecheck": "pnpm --filter liquid-glass-uni typecheck",
+    "test": "pnpm --filter liquid-glass-uni test",
+    "docs:dev": "pnpm --filter @liquid-glass-uni/docs dev",
+    "docs:build": "pnpm build && pnpm --filter @liquid-glass-uni/docs build",
+    "docs:preview": "pnpm --filter @liquid-glass-uni/docs preview",
+    "playground:dev:h5": "pnpm --filter @liquid-glass-uni/playground dev:h5",
+    "playground:dev:mp-weixin": "pnpm --filter @liquid-glass-uni/playground dev:mp-weixin",
+    "playground:build:h5": "pnpm --filter @liquid-glass-uni/playground build:h5",
+    "playground:build:mp-weixin": "pnpm --filter @liquid-glass-uni/playground build:mp-weixin",
+    "sync:llms": "node scripts/generate-llms.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}

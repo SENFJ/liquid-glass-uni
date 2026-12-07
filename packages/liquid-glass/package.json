@@ -1,0 +1,88 @@
+{
+  "name": "liquid-glass-uni",
+  "version": "0.1.0",
+  "description": "Liquid Glass UI components with WebGL2 refraction & spring physics for uni-app (H5, iOS/Android App, WeChat Mini Program) and pure Vue 3 Web",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "liquid-glass",
+    "uni-app",
+    "vue3",
+    "webgl2",
+    "glassmorphism",
+    "weapp",
+    "miniprogram",
+    "ui-components",
+    "spring-physics"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SENFJ/liquid-glass-uni.git",
+    "directory": "packages/liquid-glass"
+  },
+  "homepage": "https://senfj.github.io/liquid-glass-uni/",
+  "bugs": {
+    "url": "https://github.com/SENFJ/liquid-glass-uni/issues"
+  },
+  "files": [
+    "src",
+    "dist",
+    "wxcomponents",
+    "LICENSE",
+    "README.md"
+  ],
+  "main": "./dist/web/index.js",
+  "module": "./dist/web/index.js",
+  "types": "./dist/web/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./uni": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./web": {
+      "types": "./dist/web/index.d.ts",
+      "import": "./dist/web/index.js",
+      "default": "./dist/web/index.js"
+    },
+    "./web/style.css": "./dist/web/style.css",
+    "./style.css": "./dist/web/style.css",
+    "./wxcomponents/glass-tabs/*": "./wxcomponents/glass-tabs/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "**/*.css",
+    "**/*.wxss"
+  ],
+  "peerDependencies": {
+    "vue": ">=3.3.0",
+    "@dcloudio/uni-app": ">=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@dcloudio/uni-app": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build-web.mjs && node scripts/typecheck-web.mjs --emit-dts",
+    "typecheck": "node scripts/typecheck-web.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@dcloudio/types": "^3.4.8",
+    "@dcloudio/uni-app": "^3.0.0-4020920240930001",
+    "@vitejs/plugin-vue": "^5.1.4",
+    "happy-dom": "^15.7.4",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.4",
+    "vue": "^3.5.12",
+    "vue-tsc": "^2.1.6"
+  }
+}

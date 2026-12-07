@@ -1,0 +1,156 @@
+:root {
+  --vp-c-brand-1: #2f63eb;
+  --vp-c-brand-2: #4678f5;
+  --vp-c-brand-3: #1d4ed8;
+  --vp-c-brand-soft: rgba(47, 99, 235, 0.12);
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #1d4ed8 0%, #3b82f6 42%, #7c3aed 100%);
+  --vp-home-hero-image-background-image: linear-gradient(135deg, rgba(59, 130, 246, 0.25) 0%, rgba(139, 92, 246, 0.28) 100%);
+  --vp-home-hero-image-filter: blur(56px);
+}
+
+.dark {
+  --vp-c-brand-1: #60a5fa;
+  --vp-c-brand-2: #93c5fd;
+  --vp-c-brand-3: #3b82f6;
+}
+
+/* Keep VitePress button resets from clobbering Liquid Glass components */
+.lg-demo-stage button {
+  font-family: 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.lg-demo-stage {
+  position: relative;
+  margin: 18px 0 24px;
+  border-radius: 22px;
+  border: 1px solid var(--vp-c-divider);
+  overflow: visible;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+
+.lg-demo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  border-radius: 21px 21px 0 0;
+  background: var(--vp-c-bg-soft);
+  font-size: 12px;
+}
+
+.lg-demo-toolbar__group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.lg-demo-toolbar__label {
+  color: var(--vp-c-text-2);
+  font-weight: 500;
+  margin-right: 2px;
+}
+
+.lg-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.lg-pill-btn:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.lg-pill-btn--active {
+  background: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
+  color: #ffffff !important;
+}
+
+.lg-demo-canvas {
+  position: relative;
+  min-height: 180px;
+  padding: 34px 24px;
+  border-radius: 0 0 21px 21px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  overflow: visible;
+  transition: background 0.35s ease;
+}
+
+.lg-demo-canvas--aurora {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(96, 165, 250, 0.65), transparent 46%),
+    radial-gradient(circle at 82% 28%, rgba(192, 132, 252, 0.58), transparent 45%),
+    radial-gradient(circle at 52% 88%, rgba(45, 212, 191, 0.55), transparent 50%),
+    linear-gradient(135deg, #e0edff 0%, #f3e8ff 50%, #d1fae5 100%);
+}
+
+.lg-demo-canvas--ocean {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.16) 0px,
+      rgba(255, 255, 255, 0.16) 14px,
+      transparent 14px,
+      transparent 28px
+    ),
+    linear-gradient(135deg, #0ea5e9 0%, #2563eb 52%, #4f46e5 100%);
+  color: #f8fafc;
+}
+
+.lg-demo-canvas--midnight {
+  background:
+    radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.42), transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(232, 121, 249, 0.38), transparent 46%),
+    linear-gradient(145deg, #0b1120 0%, #1e1b4b 55%, #0f172a 100%);
+  color: #f8fafc;
+}
+
+.lg-demo-canvas--minimal {
+  background:
+    radial-gradient(#cbd5e1 1px, transparent 1px) 0 0 / 18px 18px,
+    #f8fafc;
+}
+
+.lg-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.lg-demo-col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.lg-demo-note {
+  font-size: 12px;
+  opacity: 0.78;
+  margin: 0;
+  text-align: center;
+}

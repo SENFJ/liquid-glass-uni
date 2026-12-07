@@ -1,0 +1,52 @@
+# GlassSlideToConfirm 滑动确认（Drag）
+
+适合高危操作、支付确认、提交发布等场景的液态滑动确认轨道。拖拽时液态滑块随速度产生弹性拉伸，未达阈值松手会自动回弹，达标后进入异步确认与成功对勾状态。
+
+## 在线演示
+
+<SlideToConfirmDemo />
+
+## 基础用法
+
+```vue
+<template>
+  <GlassSlideToConfirm
+    label="滑动以确认提交"
+    :action="submit"
+    :reset-after="2000"
+    @confirm="onConfirm"
+    @error="onError"
+  />
+</template>
+
+<script setup lang="ts">
+import { GlassSlideToConfirm } from 'liquid-glass-uni'
+
+const submit = () => new Promise((r) => setTimeout(r, 900))
+const onConfirm = () => console.log('confirmed')
+const onError = (e: unknown) => console.error(e)
+</script>
+```
+
+## Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `action` | `() => unknown` | 必填 | 拖过阈值后触发的同步或异步回调 |
+| `label` | `string` | i18n（`滑动以确认`） | 轨道引导文字 |
+| `pendingLabel` / `successLabel` / `errorLabel` | `string` | i18n | 进行中 / 成功 / 失败重试文案 |
+| `threshold` | `number` | `0.9` | 触发确认的滑动比例阈值（`0–1`） |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | 轨道高度规格 |
+| `color` | `string` | `'#3291ff'` | 轨道填充与确认主题色 |
+| `fill` | `boolean` | `true` | 是否在滑块左侧显示跟手彩色填充 |
+| `hint` | `boolean` | `true` | 静止时定期轻推滑块提示用户向右滑动 |
+| `shimmer` | `boolean` | `true` | 文字流光扫过提示 |
+| `resetAfter` | `number` | `0` | 完成后自动复位的毫秒数 |
+| `sweep` | `GlassActionSweep` | — | 确认成功后触发全屏水波转场 |
+| `disabled` | `boolean` | `false` | 禁用交互 |
+
+## Events / Expose / Slots
+
+- `@confirm` / `@error(err)`
+- `Expose`: `{ state, reset }`
+- `#icon`：自定义滑块内箭头图标

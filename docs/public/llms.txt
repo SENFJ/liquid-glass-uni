@@ -1,0 +1,1116 @@
+# Liquid Glass Uni — LLM Documentation Index
+
+> WebGL2 liquid-glass UI components with spring physics for uni-app (H5, iOS/Android App, WeChat Mini Program) and pure Vue 3 Web.
+> Package: `liquid-glass-uni` (uni-app entry) & `liquid-glass-uni/web` (pure Vue 3 Web entry + `liquid-glass-uni/web/style.css`).
+
+---
+<!-- Source: docs/guide/introduction.md -->
+
+# 简介与设计理念
+
+**Liquid Glass Uni** 是开源 React 液态玻璃组件库 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)（基于 commit `240f035`，MIT 协议）的 **Vue 3 / uni-app 深度移植与多端扩展版本**。
+
+在完整保留上游 WebGL2 光学折射着色器、边缘色散、环境镜像与闭式弹簧物理的前提下，本项目进一步构建了面向移动跨端生态的原生渲染适配层，让同一套 Vue 3 组件能够同时运行在：
+
+- **uni-app H5**：共享 WebGL2 上下文 + DOM 快照折射
+- **uni-app App（iOS / Android）**：通过 `renderjs` 在视图层零通信损耗运行 WebGL2 引擎，并内置 Android 物理返回键浮层栈
+- **微信小程序（MP-WEIXIN）**：离屏 WebGL2（失败自动降级 Canvas2D / WXSS）+ `.lg-paint` 背景采样器 + 原生 `wxcomponents/glass-tabs`
+- **纯 Vue 3 Web 项目**：通过 `liquid-glass-uni/web` 提供预编译 ESM + CSS + `.d.ts`，零 `@dcloudio/uni-app` 运行时依赖
+
+## 核心交互动词（Interaction Verbs）
+
+延续上游设计语言，每个核心组件都围绕一个直观的物理交互动词设计：
+
+| 动词 | 代表组件 | 物理表现 |
+| --- | --- | --- |
+| **Press（按压）** | `GlassButton` | 指针按下时玻璃主体微膨胀并随指针方向牵引 |
+| **Merge（融合）** | `GlassActionButton` | 异步执行期间右侧液态水滴箭头沿粘连桥平滑融回主体 |
+| **Travel（游走）** | `GlassTabs` | 选中高亮化作一块可拖拽的光学透镜在标签间弹跳滑行 |
+| **Flow（流动）** | `GlassBadge` | 文本在柱面折射玻璃内部无缝循环流过 |
+| **Drag（拖拽）** | `GlassSlideToConfirm` / `GlassRangeSlider` / `GlassSwitch` | 液态滑块随手势拉伸、松手按阻尼回弹 |
+| **Hold（承载）** | `GlassCard` | 承载内容的同时，四周边框透镜折射背后滚动经过的画面 |
+| **Share（共享）** | `GlassButtonGroup` | 多项关联操作共享同一块连续玻璃表面 |
+
+## 性能与优雅降级原则
+
+1. **单上下文复用**：H5 / App 视图层只创建一个共享 WebGL2 上下文，将渲染结果分发回各个组件的轻量 2D Canvas，避免页面玻璃元素过多时触发浏览器 WebGL Context 上限。
+2. **静止零功耗**：渲染循环仅在弹簧运动、光标光影变化或开启 `live` 背景追踪时运行；组件静止或滚出视口（`IntersectionObserver`）后自动完全停帧。
+3. **无障碍与减弱动态**：自动尊重系统 `prefers-reduced-motion: reduce`，所有弹簧直接收敛至目标态。
+4. **多级优雅降级**：WebGL2 不可用或上下文丢失时自动降级为 Canvas2D 或纯 CSS 玻璃态，确保界面永远不会出现空白方框。
+
+---
+<!-- Source: docs/guide/getting-started.md -->
+
+# 快速开始
+
+`liquid-glass-uni` 通过 `package.json` 的双入口设计，同时支持 **uni-app（Vue 3 + Vite）** 与 **纯 Vue 3 Web** 项目。
+
+## 环境要求
+
+- **Vue**：`>= 3.3.0`（组件使用了 `defineOptions`）
+- **Node.js**：`>= 20.0.0`
+- **uni-app 项目**：Vue 3 + Vite 模式（**不支持 Vue 2、`.nvue` 与 `uni-app x`**）
+
+## 安装
+
+::: code-group
+```bash [pnpm]
+pnpm add liquid-glass-uni
+```
+```bash [npm]
+npm install liquid-glass-uni
+```
+:::
+
+---
+
+## 方式一：uni-app 项目接入（H5 / iOS / Android / 微信小程序）
+
+### 1. 配置 `vite.config.ts`
+
+由于 uni-app 需要在编译期处理源码内的 `#ifdef H5 / APP-PLUS / MP-WEIXIN` 条件编译，请在 `vite.config.ts` 中排除对 `liquid-glass-uni` 的预构建：
+
+```ts
+import { defineConfig } from 'vite'
+import uni from '@dcloudio/vite-plugin-uni'
+
+export default defineConfig({
+  plugins: [uni()],
+  optimizeDeps: {
+    exclude: ['liquid-glass-uni'],
+  },
+  ssr: {
+    noExternal: ['liquid-glass-uni'],
+  },
+})
+```
+
+### 2. 在页面中引入并使用
+
+```vue
+<template>
+  <view class="page">
+    <!-- 全局样式、水波转场宿主与通知容器 -->
+    <GlassStyles />
+    <GlassSweepHost />
+    <GlassToaster />
+
+    <!-- 背景装饰层（微信小程序需标记 .lg-paint 以便玻璃折射采样） -->
+    <view class="bg lg-paint" data-lg-order="0" data-lg-fill="#dbeafe" />
+
+    <GlassCard :tint="0.76" :blur="6">
+      <view style="padding: 20px; display: flex; gap: 12px;">
+        <GlassButton label="透明玻璃" @click="toast.show('Hello Liquid Glass!')" />
+        <GlassButton label="着色玻璃" material="tinted" color="#2563eb" />
+      </view>
+    </GlassCard>
+  </view>
+</template>
+
+<script setup lang="ts">
+import {
+  GlassButton,
+  GlassCard,
+  GlassStyles,
+  GlassSweepHost,
+  GlassToaster,
+  toast,
+  useGlassAndroidBack,
+  useGlassBackdrop,
+} from 'liquid-glass-uni'
+
+// App 端自动接管 Android 返回键关闭弹窗/浮层；非 App 端自动空操作
+useGlassAndroidBack()
+// 微信小程序端注册当前页为背景折射采样作用域；非微信端自动空操作
+useGlassBackdrop()
+</script>
+```
+
+> 微信小程序端若要获得 `GlassTabs` 的原生 WebGL2 透镜效果，请继续阅读 [微信小程序深度适配](/platforms/mp-weixin)。
+
+---
+
+## 方式二：纯 Vue 3 Web 项目接入（Vite / Nuxt / VitePress）
+
+纯 Vue 3 Web 项目请从 **`liquid-glass-uni/web`** 导入，它已经完成了 uni-app 条件编译裁剪与标准 HTML 标签转换，**完全不依赖 `@dcloudio/uni-app`**。
+
+### 1. 注册样式与可选插件（`main.ts`）
+
+```ts
+import { createApp } from 'vue'
+import { createLiquidGlass } from 'liquid-glass-uni/web'
+import 'liquid-glass-uni/web/style.css'
+import App from './App.vue'
+
+const app = createApp(App)
+app.use(createLiquidGlass({ locale: 'zh-CN', tempo: 'default' }))
+app.mount('#app')
+```
+
+### 2. 在任意 `.vue` 组件中使用
+
+```vue
+<template>
+  <GlassStyles />
+  <GlassToaster />
+
+  <GlassCard :tint="0.75" :blur="5">
+    <div style="padding: 20px;">
+      <GlassButton label="立即体验" material="tinted" @click="toast.success('WebGL2 已就绪')" />
+    </div>
+  </GlassCard>
+</template>
+
+<script setup lang="ts">
+import { GlassButton, GlassCard, GlassStyles, GlassToaster, toast } from 'liquid-glass-uni/web'
+</script>
+```
+
+---
+<!-- Source: docs/guide/i18n-tempo.md -->
+
+# 国际化与动画节奏
+
+## 国际化（i18n）
+
+组件库默认内置 **简体中文（`zh-CN`）** 与 **英文（`en-US`）** 两套文案词典，覆盖所有组件的默认按钮文字、占位符、无障碍 `aria-label` 与异步状态提示，并支持全局切换、局部子树覆盖以及部分字段自定义。
+
+### 1. 全局切换语言
+
+```ts
+import { setGlassLocale } from 'liquid-glass-uni' // 纯 Web 用 'liquid-glass-uni/web'
+
+// 切换为英文
+setGlassLocale('en-US')
+
+// 切换回简体中文
+setGlassLocale('zh-CN')
+
+// 局部覆写任意默认文案
+setGlassLocale({
+  dialogConfirm: '知道了',
+  slideLabel: '滑动解锁',
+})
+```
+
+### 2. 初始化插件配置
+
+```ts
+import { createLiquidGlass } from 'liquid-glass-uni/web'
+
+app.use(createLiquidGlass({ locale: 'en-US' }))
+```
+
+### 3. 子树局部语言覆盖
+
+使用 `provideGlassLocale` 可以只改变某个页面或卡片子树内的默认文案，不影响全局状态：
+
+```vue
+<script setup lang="ts">
+import { provideGlassLocale } from 'liquid-glass-uni'
+
+provideGlassLocale('en-US')
+</script>
+```
+
+### 可覆写词条（`GlassLocaleMessages`）
+
+| 键名 | 默认值（`zh-CN`） | 英文（`en-US`） |
+| --- | --- | --- |
+| `switchLabel` | `开关` | `Switch` |
+| `checkboxLabel` | `选择` | `Checkbox` |
+| `sliderLabel` | `数值` | `Value` |
+| `clearInput` | `清除输入` | `Clear input` |
+| `selectPlaceholder` | `请选择` | `Select an option` |
+| `dialogConfirm` / `dialogCancel` | `确定` / `取消` | `Confirm` / `Cancel` |
+| `actionPending` / `actionSuccess` / `actionError` | `处理中` / `已完成` / `重试` | `Working` / `Done` / `Retry` |
+| `slideLabel` / `slidePending` / `slideSuccess` / `slideError` | `滑动以确认` / `正在确认` / `已确认` / `重试` | `Slide to confirm` / `Confirming` / `Confirmed` / `Retry` |
+| `searchPlaceholder` / `searchEmpty` | `搜索` / `没有找到匹配项` | `Search` / `No results found` |
+| `toasterLabel` / `toastClose` | `通知` / `关闭通知` | `Notifications` / `Close notification` |
+| `popoverClose` | `关闭` | `Close` |
+| `accordionClose` / `accordionPrevious` / `accordionNext` | `收起` / `上一项` / `下一项` | `Close` / `Previous` / `Next` |
+
+---
+
+## 动画节奏（Tempo）
+
+所有基于弹簧物理的动效（浮层展开、手风琴、动作按钮等）都支持两档节奏：`default`（优雅弹性）与 `quick`（高频效率场景，更利落）：
+
+```ts
+import { glassTempo, setGlassTempo, useGlassTempo } from 'liquid-glass-uni'
+
+setGlassTempo('quick')
+console.log(glassTempo()) // 'quick'
+```
+
+单个组件也可以通过 `:tempo="'quick'"` 独立覆盖全局设置。
+
+---
+<!-- Source: docs/guide/agent-skill.md -->
+
+# AI Agent Skill 接入
+
+由于 `liquid-glass-uni` 同时横跨 **uni-app 多端（H5 / App / 微信小程序）** 与 **纯 Vue 3 Web**，存在若干跨端约定（例如微信小程序的 `useGlassBackdrop()` + `.lg-paint`、`wxcomponents/glass-tabs` 注册、`vite.config.ts` 排除预构建、Android 返回键接管等）。
+
+为了让你在使用 **Claude Code / Cursor / Codex / Antigravity** 等 AI Coding Agent 接入本库时**一次写对、不踩跨端坑**，本仓库直接内置了符合开放 Agent Skills 规范的技能包：
+
+```text
+skills/liquid-glass-uni/
+├── SKILL.md                      # 核心接入工作流与跨端铁律
+├── references/
+│   ├── components-api.md         # 全量组件 Props / Events / Slots 速查
+│   └── platform-checklist.md     # 微信小程序 / App / 纯 Web 避坑清单
+└── scripts/
+    └── check-setup.mjs           # 一键诊断用户项目配置的 Node 脚本
+```
+
+## 安装与使用 Skill
+
+### 方式 A：通过 Skills CLI 安装（推荐）
+
+```bash
+npx skills add SENFJ/liquid-glass-uni
+```
+
+### 方式 B：直接拷贝到项目的 `.agent/skills/` 或 `.claude/skills/`
+
+```bash
+cp -R node_modules/liquid-glass-uni/skills/liquid-glass-uni .claude/skills/
+```
+
+## 接入诊断脚本
+
+无论是你本人还是 AI Agent，都可以直接运行内置脚本自动体检当前项目配置（自动识别是 uni-app 还是纯 Vue 3 Web、检查 Vue 版本、`vite.config.ts`、`pages.json` 与微信小程序 `wxcomponents`）：
+
+```bash
+node skills/liquid-glass-uni/scripts/check-setup.mjs /path/to/your-project
+```
+
+## `llms.txt` 机器可读索引
+
+本仓库同时提供 `scripts/generate-llms.mjs`，可一键将全部文档与 API 汇总为标准 [`llms.txt`](/llms.txt)，方便任意 AI 工具直接检索阅读。
+
+---
+<!-- Source: docs/platforms/matrix.md -->
+
+# 多端能力与降级矩阵
+
+Liquid Glass Uni 针对不同运行环境实现了定制的光学渲染管线，并在受限设备上自动平滑降级。
+
+## 平台支持总览
+
+| 目标端 | 引入入口 | 光学渲染管线 | 降级链路 | 关键要求 |
+| --- | --- | --- | --- | --- |
+| **纯 Vue 3 Web** | `liquid-glass-uni/web` | 共享 WebGL2 上下文 + DOM 快照 | CSS 玻璃态 | Vue `>= 3.3`，零 uni-app 依赖 |
+| **uni-app H5** | `liquid-glass-uni` | 共享 WebGL2 上下文 + DOM 快照 | CSS 玻璃态 | Vite `optimizeDeps.exclude` |
+| **iOS App** | `liquid-glass-uni` | `renderjs` 视图层 WebGL2 | CSS 玻璃态 | 仅 `.vue` 页面（不支持 `.nvue`） |
+| **Android App** | `liquid-glass-uni` | `renderjs` 视图层 WebGL2 | CSS 玻璃态 | 页面调 `useGlassAndroidBack()` |
+| **微信小程序** | `liquid-glass-uni` | 离屏 WebGL2 + `.lg-paint` 采样 | Canvas2D → WXSS | 页面调 `useGlassBackdrop()` |
+| **支付宝 / 抖音 / 其他小程序** | `liquid-glass-uni` | 自动编译至 CSS 降级分支 | CSS 玻璃态 | 完整交互逻辑可用，无 WebGL2 折射 |
+
+## 核心差异说明
+
+### 1. 为什么微信小程序需要 `useGlassBackdrop()`？
+
+浏览器 DOM（H5 / App WebView）允许通过 `dom-snapshot` 遍历 DOM 树绘制背景纹理，而微信小程序的 WXML 运行在逻辑层/视图层隔离架构中，无法直接读取 DOM 像素。因此微信小程序端需要通过：
+- 页面调用 `useGlassBackdrop()`
+- 背景节点添加 `.lg-paint` 类名及 `data-lg-order` / `data-lg-fill` / `data-lg-image`
+
+详细配置见 [微信小程序深度适配](/platforms/mp-weixin)。
+
+### 2. 包体积参考（实测数据）
+
+- **纯 Vue 3 Web 产物**（全量组件 + WebGL2 引擎）：`dist/web/index.js` gzip 后约 **158 kB**，`style.css` gzip 后约 **7.3 kB**（支持 ESM Tree-Shaking）。
+- **微信小程序演示工程**（导入全部核心组件 + `wxcomponents/glass-tabs`）：完整编译产物约 **1.1 MB**，远低于微信 2 MB 主包限制；若业务页面按需导入少量组件，实际占用体积更小。
+
+### 3. 不支持的运行环境
+
+- **uni-app Vue 2**：组件基于 Vue 3 `<script setup>` 与 `defineOptions` 编写。
+- **`.nvue`（Weex）与 `uni-app x（uvue）`**：`APP-PLUS` 光学层依赖 WebView 下的 `renderjs` 和标准 WebGL2。
+
+---
+<!-- Source: docs/platforms/mp-weixin.md -->
+
+# 微信小程序深度适配
+
+微信小程序（`MP-WEIXIN`）没有浏览器 DOM 树，因此 `liquid-glass-uni` 为微信端内置了专门的原生渲染层（`GlassMaterialNative`、`GlassControlNative`、`GlassSlideNative`、`wx-backdrop` 与 `wxcomponents/glass-tabs`），支持离屏 **WebGL2 → Canvas2D → WXSS** 三级自动降级。
+
+## 1. 背景折射采样：`useGlassBackdrop()` + `.lg-paint`
+
+在包含玻璃组件的页面（或自定义背景组件）中调用 `useGlassBackdrop()`，并给需要“透过玻璃被折射”的背景元素添加 `.lg-paint` 类名：
+
+```vue
+<template>
+  <view class="page">
+    <!-- 背景画布与彩色光斑：按 data-lg-order 从小到大绘制 -->
+    <view class="bg lg-paint" data-lg-order="0" data-lg-fill="#dbeafe" />
+    <image
+      class="wallpaper lg-paint"
+      data-lg-order="1"
+      :data-lg-image="bgUrl"
+      :src="bgUrl"
+      mode="aspectFill"
+    />
+
+    <!-- 玻璃组件会自动采样上方注册的背景并生成折射纹理 -->
+    <GlassCard :tint="0.72" :blur="6">
+      <GlassButton label="微信原生光学按钮" />
+    </GlassCard>
+  </view>
+</template>
+
+<script setup lang="ts">
+import { GlassButton, GlassCard, useGlassBackdrop } from 'liquid-glass-uni'
+
+useGlassBackdrop()
+</script>
+```
+
+### 支持的 `data-lg-*` 属性
+
+| 属性 | 说明 | 示例 |
+| --- | --- | --- |
+| `data-lg-order` | 图层绘制顺序（数值越大越靠前） | `data-lg-order="0"` |
+| `data-lg-fill` | 显式背景填充色（覆盖计算样式） | `data-lg-fill="#4f8cff"` |
+| `data-lg-image` | 需要绘制到离屏背景中的图片 URL | `:data-lg-image="url"` |
+| `data-lg-shade` | 水平线性渐变（以 `\|` 分隔起止色） | `data-lg-shade="#60a5fa\|#a855f7"` |
+| `data-lg-text` | 需要折射到玻璃中的文字内容 | `data-lg-text="Hello"` |
+| `data-lg-radius` | 圆角半径（px） | `data-lg-radius="24"` |
+
+> 如果某个卡片背后是单张静态图片，也可以直接给 `<GlassCard :backdrop-image="imgUrl" />` 传参，无需在背景层标记 `.lg-paint`。
+
+## 2. 原生 WebGL2 分段导航：`wxcomponents/glass-tabs`
+
+`GlassTabs.vue` 在微信端默认以纯 WXSS 高亮降级渲染（零配置即可用）。若要在微信小程序中获得与 H5/App 一致的 **WebGL2 拖拽折射透镜**，只需两步接入随包附带的自包含原生组件：
+
+### 第一步：复制 `wxcomponents/glass-tabs`
+
+```bash
+mkdir -p src/wxcomponents
+cp -R node_modules/liquid-glass-uni/wxcomponents/glass-tabs src/wxcomponents/glass-tabs
+```
+
+### 第二步：在页面 `pages.json` 中注册并在模板使用
+
+```json
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "usingComponents": {
+          "glass-tabs": "/wxcomponents/glass-tabs/index"
+        }
+      }
+    }
+  ]
+}
+```
+
+```vue
+<!-- #ifdef MP-WEIXIN -->
+<glass-tabs :options="tabOptions" :value="activeTab" label="分类" @change="e => (activeTab = e.detail.value)" />
+<!-- #endif -->
+<!-- #ifndef MP-WEIXIN -->
+<GlassTabs v-model="activeTab" :options="tabOptions" label="分类" />
+<!-- #endif -->
+```
+
+## 3. 全屏水波转场（`GlassSweepHost`）
+
+微信端调用 `glassSweep` 或使用带 `:sweep` 的 `GlassActionButton` / `GlassSlideToConfirm` 时，请在当前页面根节点放置 `<GlassSweepHost />`：
+
+```vue
+<GlassSweepHost />
+```
+
+## 4. 微信基础库与渲染模式建议
+
+- 建议微信小程序基础库版本 **`>= 2.25.0`**（支持 `canvas type="webgl2"` 与 `wx.createOffscreenCanvas`）；老旧基础库或部分低端机将自动无感降级到 `Canvas2D` 或 `WXSS`。
+- 推荐使用 **WebView 渲染模式** 获得最稳定的 `WebGL2` 离屏纹理回读表现；Skyline 模式下部分 `canvas` 离屏特性仍在演进，若遇异常组件会自动回退至纯样式态。
+
+---
+<!-- Source: docs/platforms/app-plus.md -->
+
+# iOS / Android App 适配指南
+
+在 uni-app 的 `APP-PLUS` 端（iOS & Android `.vue` 页面），`liquid-glass-uni` 通过 **`renderjs`** 将整个 WebGL2 光学渲染与弹簧物理引擎直接运行在 WebView 视图层，避免逻辑层与视图层之间的高频跨桥通信，从而获得接近 60–120fps 的原生级跟手体验。
+
+## 1. Android 物理返回键接管
+
+在 Android 设备上，用户点击系统返回键时期望优先关闭当前打开的 `GlassDialog`、`GlassPopover`、`GlassDropdownMenu`、`GlassSelect` 或 `GlassSearch`，而不是直接退出页面。
+
+只需在页面顶层调用一次 `useGlassAndroidBack()`：
+
+```vue
+<script setup lang="ts">
+import { useGlassAndroidBack } from 'liquid-glass-uni'
+
+// 每个页面独立维护浮层栈；iOS / H5 / 小程序端自动为空操作
+useGlassAndroidBack()
+</script>
+```
+
+所有浮层组件内部都已自动对接 `useGlassDismiss`，按后进先出（LIFO）顺序依次响应返回键。
+
+## 2. 全屏光学水波转场（`GlassSweepHost`）
+
+在 App 端使用 `glassSweep` 或带 `:sweep` 配置的 `GlassActionButton` / `GlassSlideToConfirm` 时，请在页面中挂载 `<GlassSweepHost />`。当设备 WKWebView / Chromium WebView 支持 View Transitions 时呈现真实水波折射，旧版 WebView 会自动切换为 `app-wave` 视图层过渡动效。
+
+## 3. 注意事项
+
+- **仅支持 `.vue` 页面**：`renderjs` 是 uni-app WebView 页面特性，无法在 `.nvue` 页面中运行。
+- **图片跨域（CORS）**：WebGL2 折射采样远程图片时，若图片服务器未返回 `Access-Control-Allow-Origin` 响应头，`dom-snapshot` 会自动跳过该图片以防止污染 Canvas 导致整个 WebGL 纹理不可读。请尽量使用本地静态图或开启 CORS 的 CDN 资源。
+- **页面切换回收**：`bindAppView` 会通过 `MutationObserver` 自动监听视图层挂载与卸载，及时释放 WebGL 句柄与动画帧，防止长列表或频繁跳转导致的内存泄漏。
+
+---
+<!-- Source: docs/components/accordion.md -->
+
+# GlassAccordion 手风琴
+
+支持 **Pills（悬浮胶囊变形）** 与 **Tiles（连续玻璃卡片）** 两种视觉风格，展开与收起由弹性物理高度曲线驱动，支持单选/多选及上下项切换控件。
+
+## 在线演示
+
+<AccordionDemo />
+
+## 基础用法
+
+```vue
+<template>
+  <GlassAccordion v-model="open" :items="items" variant="pills" />
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { GlassAccordion } from 'liquid-glass-uni'
+
+const open = ref<string | string[] | null>('q1')
+const items = [
+  { value: 'q1', label: '支持哪些端？', content: 'H5、iOS/Android App、微信小程序与纯 Vue 3 Web。' },
+  { value: 'q2', label: '协议是什么？', content: 'MIT 开源协议，可自由商用。' },
+]
+</script>
+```
+
+## Props & 组合子组件
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `Array<{ value: string; label: string; content?: string; icon?: IconName; disabled?: boolean }>` | `[]` | 折叠项数据 |
+| `modelValue` / `defaultValue` | `string \| string[] \| null` | `null` | 当前展开项 |
+| `multiple` | `boolean` | `false` | 是否允许同时展开多项 |
+| `collapsible` | `boolean` | `true` | 是否允许全部折叠 |
+| `variant` | `'pills' \| 'tiles'` | `'pills'` | 胶囊或卡片样式 |
+| `bounce` | `boolean` | `true` | 是否启用弹性回弹 |
+| `tempo` | `'default' \| 'quick'` | 全局节奏 | 展开动画节奏 |
+
+- **组合子组件**：`GlassAccordionList`、`GlassAccordionItem`、`GlassAccordionTrigger`、`GlassAccordionContent`、`GlassAccordionPrevious`、`GlassAccordionNext`、`GlassAccordionClose`
+- **Expose**：`{ previous, next, close }`
+
+---
+<!-- Source: docs/components/action-button.md -->
+
+# GlassActionButton 动作按钮（Merge）
+
+面向异步操作的液态玻璃按钮。静止时右侧悬浮一颗独立的液态箭头水滴；点击触发异步 Promise 后，水滴沿粘连桥平滑融回主体并展示加载态与完成对勾；若 Promise 抛出异常则自动切换至可重试状态。
+
+## 在线演示
+
+<ActionButtonDemo />
+
+## 基础用法
+
+```vue
+<template>
+  <GlassActionButton
+    label="发布版本"
+    :action="deploy"
+    :reset-after="1800"
+    :sweep="{ change: onDone, from: 'bottom' }"
+    @success="onSuccess"
+    @error="onError"
+  />
+</template>
+
+<script setup lang="ts">
+import { GlassActionButton } from 'liquid-glass-uni'
+
+const deploy = () => new Promise((r) => setTimeout(r, 1000))
+const onDone = () => console.log('scene updated')
+const onSuccess = () => console.log('success')
+const onError = (err: unknown) => console.error(err)
+</script>
+```
+
+## Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `label` | `string` | 必填 | 空闲态按钮文案 |
+| `action` | `() => unknown` | 必填 | 点击后执行的同步或异步函数（返回 Promise） |
+| `sweep` | `{ change: () => unknown; from?: SweepFrom; look?: SweepLook }` | — | 动作完成后触发的全屏水波转场配置 |
+| `pendingLabel` | `string` | i18n（`处理中`） | 异步进行中文案 |
+| `successLabel` | `string` | i18n（`已完成`） | 成功态文案 |
+| `errorLabel` | `string` | i18n（`重试`） | 失败态文案 |
+| `resetAfter` | `number` | `0` | 完成后自动重置为空闲态的毫秒数（`0` 不自动重置） |
+| `resetKey` | `unknown` | — | 值变化时主动重置按钮状态 |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 按钮尺寸 |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | 玻璃材质 |
+| `tint` | `number` | `0.6` | 着色强度 |
+| `disabled` | `boolean` | `false` | 禁用状态 |
+
+## Events / Expose / Slots
+
+- `@success` / `@error(error)`
+- `Expose`: `{ state, reset }`
+- `#icon`：替换空闲态右侧水滴内的默认箭头图标
+
+---
+<!-- Source: docs/components/badge.md -->
+
+# GlassBadge 流光徽章（Flow）
+
+紧凑型光学玻璃胶囊徽章，简短单词在折射玻璃柱体内无缝循环流动。
+
+## 在线演示
+
+<BadgeDemo />
+
+## 基础用法
+
+```vue
+<template>
+  <GlassBadge label="LIVE" color="#2563eb" />
+  <GlassBadge label="NEW" color="#0d9488" dot-color="#a7f3d0" :speed="0.5" />
+</template>
+
+<script setup lang="ts">
+import { GlassBadge } from 'liquid-glass-uni'
+</script>
+```
+
+## Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `label` | `string` | 必填 | 循环流动的短标签文本 |
+| `color` | `string` | `'#3291ff'` | 胶囊底色与着色光晕 |
+| `dotColor` | `string` | — | 分隔圆点颜色（默认跟随文字色） |
+| `speed` | `number` | `0.4` | 滚动速度倍率 |
+| `tint` | `number` | `0.82` | 玻璃表面着色强度（`0–1`） |
+
+---
+<!-- Source: docs/components/button-group.md -->
+
+# GlassButtonGroup 按钮组（Share）
+
+将一组关联操作合并进同一块共享的玻璃胶囊容器，支持水平/垂直排列、纯图标模式、可选中态及组合式子组件（`GlassButtonGroupItem`、`GlassButtonGroupSeparator`、`GlassButtonGroupText`）。
+
+## 在线演示
+
+<ButtonGroupDemo />
+
+## 数组快捷用法
+
+```vue
+<template>
+  <GlassButtonGroup v-model="mode" :items="items" label="工具栏" />
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { GlassButtonGroup } from 'liquid-glass-uni'
+
+const mode = ref('sun')
+const items = [
+  { value: 'sun', label: '浅色', icon: 'sun' as const },
+  { value: 'moon', label: '深色', icon: 'moon' as const },
+  { value: 'settings', label: '设置', icon: 'settings' as const },
+]
+</script>
+```
+
+## Props & Events
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `label` | `string` | 必填 | 无障碍 `toolbar` 标签 |
+| `items` | `Array<{ value: string; label: string; icon?: IconName; reveal?: boolean; disabled?: boolean }>` | `[]` | 快捷配置数组（亦可用默认插槽自由组合） |
+| `modelValue` | `string` | — | 当前选中项（支持 `v-model`） |
+| `selectable` | `boolean` | `true` | 是否保持选中状态 |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 排列方向 |
+| `iconOnly` | `boolean` | `false` | 仅展示图标 |
+
+- `@update:modelValue(value: string)` / `@action(value: string)`
+
+---
+<!-- Source: docs/components/button.md -->
+
+# GlassButton 按钮（Press）
+
+透明或着色液态玻璃按钮。按压时玻璃主体轻度膨胀并沿手指/指针方向产生弹性牵引，边缘实时反射周围环境色彩。
+
+## 在线演示
+
+<ButtonDemo />
+
+## 基础用法
+
+::: code-group
+```vue [uni-app]
+<template>
+  <GlassButton label="透明玻璃" @click="onTap" />
+  <GlassButton label="着色玻璃" material="tinted" color="#2563eb" size="lg" />
+</template>
+
+<script setup lang="ts">
+import { GlassButton } from 'liquid-glass-uni'
+const onTap = () => console.log('clicked')
+</script>
+```
+```vue [Vue 3 Web]
+<template>
+  <GlassButton label="透明玻璃" @click="onTap" />
+  <GlassButton label="着色玻璃" material="tinted" color="#2563eb" size="lg" />
+</template>
+
+<script setup lang="ts">
+import { GlassButton } from 'liquid-glass-uni/web'
+const onTap = () => console.log('clicked')
+</script>
+```
+:::
+
+## Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `label` | `string` | — | 按钮文案及无障碍 `aria-label` |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | 玻璃材质：透明折射或着色玻璃 |
+| `tint` | `number` | `0.6` | 材质覆盖强度（`0–1`） |
+| `color` | `string` | — | 着色玻璃主色调（如 `#2563eb`） |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸（对应 32 / 40 / 48px 高度） |
+| `pull` | `boolean` | `true` | 按住拖动时是否跟随指针轻微牵引 |
+| `disabled` | `boolean` | `false` | 禁用状态 |
+| `pressed` | `boolean` | — | 无障碍 `aria-pressed` 状态 |
+| `formType` | `'submit' \| 'reset'` | — | 表单提交/重置类型 |
+
+## Events & Slots
+
+- `@click(event)`：非禁用状态下触发
+- `#start` / `#default` / `#end`：自定义前置图标、内容与后置图标
+
+---
+<!-- Source: docs/components/card.md -->
+
+# GlassCard 玻璃卡片（Hold）
+
+带有厚边缘光学弯曲与磨砂折射的容器卡片。当开启 `live` 时，卡片能够持续采样背后滚动或动态变化的内容并实时折射。
+
+## 在线演示
+
+<CardDemo />
+
+## 基础用法
+
+```vue
+<template>
+  <GlassCard :tint="0.76" :blur="6" :radius="28" live>
+    <view style="padding: 24px;">
+      <text>卡片内部任意内容</text>
+    </view>
+  </GlassCard>
+</template>
+
+<script setup lang="ts">
+import { GlassCard } from 'liquid-glass-uni'
+</script>
+```
+
+## Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | 透明折射或着色玻璃 |
+| `tint` | `number` | `0.85` | 表面磨砂覆盖度（`0–1`） |
+| `blur` | `number` | `3` | 背景模糊半径（px） |
+| `radius` | `number` | `28` | 卡片圆角半径（px） |
+| `live` | `boolean` | `false` | 是否持续实时采样动态背景 |
+| `backdrop` | `string` | — | 显式指定背景采样选择器 |
+| `backdropImage` | `string` | — | 微信小程序端快捷指定单张静态折射背景图 |
+| `optics` | `GlassOptics` | — | 高级光学参数覆盖（色散、弯曲深度、暗色配置等） |
+
+---
+<!-- Source: docs/components/controls.md -->
+
+# Switch / Checkbox / RangeSlider 物理控件
+
+三款由独立 GPU 光学着色器驱动的基础表单控件，均支持 WebGL2 实时折射、弹性按压/拖拽形变以及微信小程序原生 `GlassControlNative` 渲染。
+
+## 在线演示
+
+<ControlsDemo />
+
+## 使用示例
+
+```vue
+<template>
+  <GlassRangeSlider v-model="volume" label="折射强度" :min="0" :max="100" />
+  <GlassSwitch v-model="enabled" label="启用玻璃引擎" description="静止时自动休眠" />
+  <GlassCheckbox v-model="agreed" label="同意开源协议" shape="circle" />
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { GlassCheckbox, GlassRangeSlider, GlassSwitch } from 'liquid-glass-uni'
+
+const volume = ref(64)
+const enabled = ref(true)
+const agreed = ref(false)
+</script>
+```
+
+## GlassSwitch Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `modelValue` / `defaultChecked` | `boolean` | `false` | 开关状态（受控/非受控） |
+| `label` / `description` | `string` | i18n（`开关`） | 标题与补充说明 |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 控件尺寸 |
+| `color` | `string` | `'#3478f6'` | 开启态主题色 |
+| `labelSide` | `'left' \| 'right'` | `'right'` | 文字位置 |
+| `disabled` | `boolean` | `false` | 禁用状态 |
+| `lensScale` / `refraction` / `knobBounce` | `number` | — | 高级光学与弹性微调 |
+
+## GlassCheckbox Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `modelValue` / `defaultChecked` | `boolean` | `false` | 勾选状态 |
+| `label` / `description` | `string` | i18n（`选择`） | 文案与描述 |
+| `shape` | `'rounded' \| 'circle'` | `'rounded'` | 圆角方形或圆形 |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸 |
+| `color` | `string` | `'#3478f6'` | 勾选主题色 |
+| `swell` | `number` | — | 按压膨胀系数 |
+
+## GlassRangeSlider Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `modelValue` / `defaultValue` | `number` | `50` | 当前值 |
+| `min` / `max` / `step` | `number` | `0` / `100` / `1` | 数值区间与步进 |
+| `label` | `string` | i18n（`数值`） | 标签名 |
+| `showValue` | `boolean` | `true` | 是否在右侧显示实时数值 |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | 轨道尺寸 |
+| `color` | `string` | `'#3478f6'` | 已填充轨道颜色 |
+| `refraction` / `dispersion` / `magnification` | `number` | — | 光学折射、色散、放大倍率微调 |
+
+---
+<!-- Source: docs/components/inputs.md -->
+
+# GlassInput / GlassSearch / GlassSelect 输入与检索
+
+玻璃材质表单输入系列，包含带液态清除水滴与校验抖动的 `GlassInput`、支持分层水滴链式弹出的 `GlassSearch`，以及与触发器平滑变形展开的 `GlassSelect`。
+
+## 在线演示
+
+<InputsDemo />
+
+## 基础用法
+
+```vue
+<template>
+  <GlassInput
+    v-model="email"
+    label="邮箱"
+    placeholder="you@example.com"
+    :check="(v) => (v && !v.includes('@') ? '请输入正确邮箱' : undefined)"
+  />
+
+  <GlassSelect v-model="platform" label="运行端" :options="options" />
+
+  <GlassSearch v-model="keyword" label="搜索" :layers="layers" @select="onSelect" />
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { GlassInput, GlassSearch, GlassSelect, type GlassSearchLayer } from 'liquid-glass-uni'
+
+const email = ref('')
+const platform = ref('h5')
+const keyword = ref('')
+const options = [
+  { value: 'h5', label: 'H5 浏览器' },
+  { value: 'mp-weixin', label: '微信小程序' },
+]
+const layers: GlassSearchLayer[] = [
+  { value: 'all', label: '组件', items: [{ value: 'btn', label: 'GlassButton' }] },
+]
+const onSelect = (item: any) => console.log(item)
+</script>
+```
+
+## 核心 API 速查
+
+### GlassInput
+- **Props**: `modelValue`, `label`, `placeholder`, `type`, `password`, `clearable` (`true`), `error`, `check(val)`, `shake` (`true`), `size` (`'sm'|'md'|'lg'`), `material`, `tint`, `blur`, `disabled`
+- **Events**: `@update:modelValue`, `@clear`, `@confirm`, `@blur`
+- **Expose**: `{ focus, validate, clear }`
+
+### GlassSelect
+- **Props**: `options: GlassOption[]`, `modelValue`, `label`, `placeholder`, `disabled`, `tempo`, `name`
+- **Events**: `@update:modelValue`, `@change`
+
+### GlassSearch
+- **Props**: `layers: GlassSearchLayer[]`, `label`, `modelValue`, `placeholder`, `layersAfter` (`2000`), `limit` (`50`), `empty`, `action`, `material`, `tint`, `blur`
+- **Events**: `@update:modelValue`, `@layer-change`, `@select(item, layer)`, `@error`
+
+---
+<!-- Source: docs/components/overlays.md -->
+
+# Dialog / Popover / DropdownMenu / Menu 浮层体系
+
+基于统一的光学变形浮层底座（`GlassPopup` / `createMorph`）构建，支持拉伸展开（`stretch`）与形态变形（`morph`），内置键盘导航、焦点管理与 Android 物理返回键关闭栈。
+
+## 在线演示
+
+<OverlaysDemo />
+
+## 基础用法
+
+```vue
+<template>
+  <!-- 对话框 -->
+  <GlassDialog
+    title="确认删除？"
+    description="此操作不可恢复。"
+    variant="alert"
+    trigger-label="删除"
+    @confirm="onDelete"
+  />
+
+  <!-- 气泡提示 -->
+  <GlassPopover label="查看详情">
+    <GlassPopoverTitle text="折射原理" />
+    <GlassPopoverDescription text="玻璃表面通过共享 WebGL2 着色器计算法线折射与菲涅尔边缘高光。" />
+    <GlassPopoverClose size="sm" />
+  </GlassPopover>
+
+  <!-- 下拉菜单 -->
+  <GlassDropdownMenu label="操作" :items="items" @select="onSelect" />
+</template>
+
+<script setup lang="ts">
+import {
+  GlassDialog,
+  GlassDropdownMenu,
+  GlassPopover,
+  GlassPopoverClose,
+  GlassPopoverDescription,
+  GlassPopoverTitle,
+  type GlassMenuEntry,
+} from 'liquid-glass-uni'
+
+const items: GlassMenuEntry[] = [
+  { value: 'edit', label: '编辑', icon: 'sparkle', shortcut: '⌘E' },
+  { value: 'sep', separator: true },
+  { value: 'del', label: '删除', destructive: true },
+]
+const onDelete = () => {}
+const onSelect = (item: GlassMenuEntry) => console.log(item.value)
+</script>
+```
+
+## 组合式子组件（Composable Parts）
+
+除数组快捷用法外，所有浮层组件同样导出完整的命名子组件以支持完全自定义布局：
+
+- **Dialog**：`GlassDialogTrigger`、`GlassDialogContent`、`GlassDialogIcon`、`GlassDialogTitle`、`GlassDialogDescription`、`GlassDialogFooter`、`GlassDialogClose`
+- **Popover**：`GlassPopoverTrigger`、`GlassPopoverContent`、`GlassPopoverTitle`、`GlassPopoverDescription`、`GlassPopoverClose`
+- **Menu / DropdownMenu**：`GlassMenu`、`GlassMenuGroup`、`GlassMenuLabel`、`GlassMenuItem`、`GlassMenuCheckboxItem`、`GlassMenuRadioGroup`、`GlassMenuRadioItem`、`GlassMenuSub`、`GlassMenuSubTrigger`、`GlassMenuSubContent`、`GlassMenuSeparator`、`GlassMenuShortcut`
+
+---
+<!-- Source: docs/components/slide-to-confirm.md -->
+
+# GlassSlideToConfirm 滑动确认（Drag）
+
+适合高危操作、支付确认、提交发布等场景的液态滑动确认轨道。拖拽时液态滑块随速度产生弹性拉伸，未达阈值松手会自动回弹，达标后进入异步确认与成功对勾状态。
+
+## 在线演示
+
+<SlideToConfirmDemo />
+
+## 基础用法
+
+```vue
+<template>
+  <GlassSlideToConfirm
+    label="滑动以确认提交"
+    :action="submit"
+    :reset-after="2000"
+    @confirm="onConfirm"
+    @error="onError"
+  />
+</template>
+
+<script setup lang="ts">
+import { GlassSlideToConfirm } from 'liquid-glass-uni'
+
+const submit = () => new Promise((r) => setTimeout(r, 900))
+const onConfirm = () => console.log('confirmed')
+const onError = (e: unknown) => console.error(e)
+</script>
+```
+
+## Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `action` | `() => unknown` | 必填 | 拖过阈值后触发的同步或异步回调 |
+| `label` | `string` | i18n（`滑动以确认`） | 轨道引导文字 |
+| `pendingLabel` / `successLabel` / `errorLabel` | `string` | i18n | 进行中 / 成功 / 失败重试文案 |
+| `threshold` | `number` | `0.9` | 触发确认的滑动比例阈值（`0–1`） |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | 轨道高度规格 |
+| `color` | `string` | `'#3291ff'` | 轨道填充与确认主题色 |
+| `fill` | `boolean` | `true` | 是否在滑块左侧显示跟手彩色填充 |
+| `hint` | `boolean` | `true` | 静止时定期轻推滑块提示用户向右滑动 |
+| `shimmer` | `boolean` | `true` | 文字流光扫过提示 |
+| `resetAfter` | `number` | `0` | 完成后自动复位的毫秒数 |
+| `sweep` | `GlassActionSweep` | — | 确认成功后触发全屏水波转场 |
+| `disabled` | `boolean` | `false` | 禁用交互 |
+
+## Events / Expose / Slots
+
+- `@confirm` / `@error(err)`
+- `Expose`: `{ state, reset }`
+- `#icon`：自定义滑块内箭头图标
+
+---
+<!-- Source: docs/components/tabs.md -->
+
+# GlassTabs 分段导航（Travel）
+
+分段导航组件。选中高亮化作一块具有真实折射与色散的光学玻璃透镜，点击或按住直接拖拽即可在选项间弹性滑行。
+
+## 在线演示
+
+<TabsDemo />
+
+## 基础用法
+
+```vue
+<template>
+  <GlassTabs
+    v-model="current"
+    :options="options"
+    label="内容分类"
+    layout="auto"
+    size="md"
+  />
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { GlassTabs } from 'liquid-glass-uni'
+
+const current = ref<string | null>('overview')
+const options = [
+  { value: 'overview', label: '总览' },
+  { value: 'optics', label: '光学' },
+  { value: 'physics', label: '物理' },
+]
+</script>
+```
+
+> 微信小程序端如需完整的 WebGL2 拖拽透镜效果，请使用随包附带的 `wxcomponents/glass-tabs`，详见 [微信小程序深度适配](/platforms/mp-weixin)。
+
+## Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `options` | `Array<{ value: string; label: string; icon?: string; selectedIcon?: string }>` | 必填 | 分段选项列表 |
+| `modelValue` | `string \| null` | `null` | 当前选中值（支持 `v-model`） |
+| `label` | `string` | 必填 | 无障碍 `radiogroup` 名称 |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸规格 |
+| `layout` | `'auto' \| 'equal' \| 'scroll'` | `'auto'` | 自适应宽度 / 等宽铺满 / 横向滚动 |
+| `dark` | `boolean` | `false` | 暗色底轨风格 |
+| `action` | `Option` | — | 右侧附加独立操作按钮（触发 `@action`） |
+| `name` | `string` | — | H5/Web 表单隐藏域字段名 |
+
+## Events
+
+- `@update:modelValue(value: string)`
+- `@action(value: string)`
+
+---
+<!-- Source: docs/components/toast-sweep.md -->
+
+# GlassToast 通知 & GlassSweep 全屏光学水波转场
+
+## 在线演示
+
+<ToastSweepDemo />
+
+## Toast 通知系统
+
+在应用根布局挂载一次 `<GlassToaster />`，随后可在任意逻辑层调用命令式 `toast` API（也支持通过 `createGlassToaster()` 创建独立隔离实例）：
+
+```vue
+<template>
+  <GlassToaster side="top" align="end" :max-visible="3" />
+</template>
+
+<script setup lang="ts">
+import { GlassToaster, toast } from 'liquid-glass-uni'
+
+toast.show('已保存草稿')
+toast.success('发布成功')
+toast.error('网络异常', { duration: 5000 })
+
+await toast.promise(fetchData(), {
+  pending: '正在同步…',
+  success: (res) => `已同步 ${res.count} 条记录`,
+  error: '同步失败，请稍后重试',
+})
+</script>
+```
+
+### GlassToaster Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `side` | `'top' \| 'bottom'` | `'top'` | 弹出停靠边（自动适配安全区与状态栏高度） |
+| `align` | `'start' \| 'center' \| 'end'` | `'end'` | 水平对齐位置 |
+| `maxVisible` | `number` | `3` | 同时展示的最大堆叠数量 |
+| `expanded` | `boolean` | `false` | 默认是否展开堆叠（悬浮/点击可自动展开） |
+| `offset` | `number` | `16` | 边缘间距（px） |
+| `gather` | `boolean` | `true` | H5/Web 下新通知弹出时是否启用屏幕光影汇聚效果 |
+
+---
+
+## GlassSweep 全屏光学水波转场
+
+当执行主题切换、页面状态切换或完成重要动作时，可从触发控件的位置向外扩散一道具有真实光学折射的环形水波，将整个界面无缝切换至新状态。
+
+### 方式一：搭配 `GlassActionButton` / `GlassSlideToConfirm`
+
+```vue
+<GlassActionButton
+  label="切换主题"
+  :action="saveTheme"
+  :sweep="{ change: applyTheme, from: 'bottom', look: 'wave' }"
+/>
+```
+
+### 方式二：直接调用 `glassSweep()`
+
+```ts
+import { glassSweep } from 'liquid-glass-uni'
+
+await glassSweep(triggerElRef.value, asyncWorkPromise, () => {
+  dark.value = !dark.value
+}, 'bottom', 'wave')
+```
+
+> **跨端提示**：在 **App（iOS / Android）** 和 **微信小程序** 中使用 `glassSweep` 时，必须在当前页面挂载 `<GlassSweepHost />`；H5 和纯 Vue 3 Web 端无需额外宿主即可直接工作。

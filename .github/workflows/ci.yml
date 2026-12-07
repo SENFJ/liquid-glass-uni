@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.6.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+
+      - name: Typecheck core package
+        run: pnpm typecheck
+
+      - name: Build pure Vue 3 Web bundle & .d.ts
+        run: pnpm build
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Build uni-app H5 playground
+        run: pnpm playground:build:h5
+
+      - name: Build uni-app WeChat Mini Program playground
+        run: pnpm playground:build:mp-weixin
+
+      - name: Verify Agent Skill setup checker
+        run: node skills/liquid-glass-uni/scripts/check-setup.mjs playground
+
+      - name: Sync llms.txt and build VitePress docs
+        run: pnpm sync:llms && pnpm docs:build

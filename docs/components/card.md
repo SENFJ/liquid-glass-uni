@@ -1,0 +1,36 @@
+# GlassCard 玻璃卡片（Hold）
+
+带有厚边缘光学弯曲与磨砂折射的容器卡片。当开启 `live` 时，卡片能够持续采样背后滚动或动态变化的内容并实时折射。
+
+## 在线演示
+
+<CardDemo />
+
+## 基础用法
+
+```vue
+<template>
+  <GlassCard :tint="0.76" :blur="6" :radius="28" live>
+    <view style="padding: 24px;">
+      <text>卡片内部任意内容</text>
+    </view>
+  </GlassCard>
+</template>
+
+<script setup lang="ts">
+import { GlassCard } from 'liquid-glass-uni'
+</script>
+```
+
+## Props
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | 透明折射或着色玻璃 |
+| `tint` | `number` | `0.85` | 表面磨砂覆盖度（`0–1`） |
+| `blur` | `number` | `3` | 背景模糊半径（px） |
+| `radius` | `number` | `28` | 卡片圆角半径（px） |
+| `live` | `boolean` | `false` | 是否持续实时采样动态背景 |
+| `backdrop` | `string` | — | 显式指定背景采样选择器 |
+| `backdropImage` | `string` | — | 微信小程序端快捷指定单张静态折射背景图 |
+| `optics` | `GlassOptics` | — | 高级光学参数覆盖（色散、弯曲深度、暗色配置等） |

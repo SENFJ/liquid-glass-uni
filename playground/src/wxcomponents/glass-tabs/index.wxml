@@ -1,0 +1,38 @@
+<template name="rail">
+  <view class="lg-tabs lg-tabs--{{layout}} lg-tabs--{{size}} {{dark ? 'lg-tabs--dark' : ''}} {{drawing ? 'lg-tabs--moving' : ''}} {{drawing === 'webgl' ? 'lg-tabs--webgl' : ''}}" style="--lg-control-height:{{height}}px">
+    <canvas id="tab-glass-canvas" class="lg-tabs__canvas" type="webgl2" aria-hidden="true" binderror="onCanvasError" />
+    <view class="lg-tabs__choices" aria-role="radiogroup" aria-label="{{label}}">
+      <button wx:for="{{options}}" wx:key="value" class="lg-tabs__item {{value === item.value ? 'lg-tabs__item--selected' : ''}}"
+        data-value="{{item.value}}" hover-class="none" aria-role="radio" aria-checked="{{value === item.value}}" aria-label="{{item.label}}"
+        bindtap="tap" bindtouchstart="press" bindtouchmove="drag" bindtouchend="release" bindtouchcancel="release">
+        <view wx:if="{{value === item.value}}" class="lg-tabs__highlight" aria-hidden="true" />
+        <image wx:if="{{item.icon}}" class="lg-tabs__image" data-value="{{item.value}}" mode="aspectFit" aria-hidden="true"
+          src="{{value === item.value && item.selectedIcon ? item.selectedIcon : item.icon}}" />
+        <text class="lg-tabs__label" data-value="{{item.value}}">{{item.label}}</text>
+      </button>
+    </view>
+    <button wx:if="{{action}}" class="lg-tabs__item lg-tabs__action" data-value="{{action.value}}" bindtap="actionTap" hover-class="none" aria-label="{{action.label}}">
+      <image wx:if="{{action.icon}}" class="lg-tabs__image" data-value="{{action.value}}" mode="aspectFit" src="{{action.icon}}" aria-hidden="true" />
+      <text class="lg-tabs__label" data-value="{{action.value}}">{{action.label}}</text>
+    </button>
+    <view wx:if="{{drawing === 'native'}}" aria-hidden="true" class="lg-tabs__mobile-lens" style="{{lensStyle}}">
+      <view class="lg-tabs__frost" style="opacity:{{frost}}" />
+      <view class="lg-tabs__sample" style="{{sampleStyle}}">
+        <view wx:for="{{samples}}" wx:key="value" class="lg-tabs__sample-item"
+          style="left:{{item.left}}px;width:{{item.width}}px">
+          <image wx:if="{{item.icon}}" class="lg-tabs__image" mode="aspectFit"
+            src="{{value === item.value && item.selectedIcon ? item.selectedIcon : item.icon}}" />
+          <text class="lg-tabs__label">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<view wx:if="{{layout === 'scroll'}}" class="lg-tabs-scroll-frame" style="--lg-control-height:{{heights[size] || heights.md}}px">
+  <scroll-view class="lg-tabs-viewport" scroll-x="{{!scrollLocked}}" enhanced="{{true}}" show-scrollbar="{{false}}"
+    scroll-left="{{scrollTarget}}" bindscroll="onRailScroll">
+    <template is="rail" data="{{options, value, label, size, height: heights[size] || heights.md, action, dark, layout, drawing, lensStyle, sampleStyle, frost, samples}}" />
+  </scroll-view>
+</view>
+<template wx:else is="rail" data="{{options, value, label, size, height: heights[size] || heights.md, action, dark, layout, drawing, lensStyle, sampleStyle, frost, samples}}" />

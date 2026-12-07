@@ -1,0 +1,17 @@
+name: Feature Request
+description: 建议新组件、多端增强能力或文档/Skill 改进
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景与痛点
+      description: 希望解决什么问题？涉及哪些平台（H5 / App / 微信小程序 / Vue 3 Web）？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望方案或 API 设计
+      placeholder: 如果已有理想用法示例，欢迎直接贴出

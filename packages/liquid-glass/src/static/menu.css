@@ -1,0 +1,61 @@
+.lg-menu-rows {
+  display: flex;
+  flex-direction: column;
+}
+.lg-menu-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  box-sizing: border-box;
+  min-height: var(--lg-control-height);
+  height: auto;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: #232b37;
+  text-align: left;
+  font:
+    500 14px/1.35 'PingFang SC',
+    sans-serif;
+  cursor: pointer;
+}
+.lg-menu-row::after {
+  border: 0;
+}
+.lg-menu-row--selected {
+  color: #245ea8;
+}
+.lg-menu-row--hover,
+.lg-menu-row:hover,
+.lg-menu-row:focus-visible {
+  background: #c3d6ee50;
+  outline: none;
+}
+.lg-menu-row[disabled] {
+  opacity: 0.45;
+}
+.lg-menu-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.lg-menu-detail,
+.lg-menu-label {
+  font-size: 12px;
+  font-weight: 400;
+  color: #687486;
+}
+.lg-menu-label {
+  display: block;
+  margin: 8px 10px 3px;
+}
+.lg-menu-separator {
+  height: 1px;
+  background: #2634511a;
+  margin: 5px 8px;
+}

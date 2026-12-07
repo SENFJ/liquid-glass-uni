@@ -1,0 +1,20 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "Liquid Glass Uni",
+        "navigationStyle": "custom",
+        "usingComponents": {
+          "glass-tabs": "/wxcomponents/glass-tabs/index"
+        }
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "Liquid Glass Uni",
+    "navigationBarBackgroundColor": "#f4f6fb",
+    "backgroundColor": "#f4f6fb"
+  }
+}

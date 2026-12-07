@@ -1,0 +1,69 @@
+@import "./glass-tabs.wxss";
+:host { display: flex; pointer-events: auto; }
+.lg-tabs__canvas {
+  position: absolute;
+  left: -16px;
+  top: -20px;
+  width: calc(100% + 32px);
+  height: calc(100% + 72px);
+  z-index: 1;
+  opacity: 0;
+  background-color: transparent;
+  pointer-events: none;
+}
+.lg-tabs__choices, .lg-tabs__action { position: relative; z-index: 2; }
+.lg-tabs--scroll .lg-tabs__canvas { left: 0; width: 100%; }
+.lg-tabs--webgl .lg-tabs__canvas { opacity: 1; }
+.lg-tabs--webgl .lg-tabs__label, .lg-tabs--webgl .lg-tabs__image { opacity: 0; }
+.lg-tabs__image {
+  position: relative;
+  z-index: 20;
+  flex: none;
+  width: var(--lg-icon-size);
+  height: var(--lg-icon-size);
+  filter: brightness(0) invert(45%);
+}
+.lg-tabs__item--selected .lg-tabs__image { filter: brightness(0) invert(9%); }
+.lg-tabs--dark .lg-tabs__image { filter: brightness(0) invert(64%); }
+.lg-tabs--dark .lg-tabs__item--selected .lg-tabs__image { filter: brightness(0) invert(100%); }
+.lg-tabs--moving .lg-tabs__highlight { opacity: 0; }
+.lg-tabs__mobile-lens {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  height: var(--lg-height);
+  box-sizing: border-box;
+  border-radius: 999px;
+  overflow: hidden;
+  z-index: 30;
+  background-color: #f2f2f2;
+  pointer-events: none;
+  transform-origin: center;
+}
+.lg-tabs__mobile-lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 1;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.75), inset 0 -.5px 1px rgba(0,0,0,.12);
+}
+.lg-tabs--dark .lg-tabs__mobile-lens { background-color: #282828; }
+.lg-tabs__frost { position: absolute; inset: 0; background-color: var(--lg-pill); }
+.lg-tabs__sample { position: absolute; left: 50%; top: 50%; transform-origin: 0 0; }
+.lg-tabs__sample-item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lg-gap);
+  height: var(--lg-height);
+  transform: translateY(-50%);
+  color: var(--lg-ink);
+  font-size: var(--lg-font-size);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.lg-tabs__sample .lg-tabs__image { filter: brightness(0) invert(9%); }
+.lg-tabs--dark .lg-tabs__sample .lg-tabs__image { filter: brightness(0) invert(100%); }
