@@ -87,9 +87,10 @@ defineExpose({ open, close })
 <style>
 .lg-popover__body {
   padding: 10px;
-  color: #273140;
+  color: inherit;
   font:
     400 14px/1.5 'PingFang SC',
+    -apple-system,
     sans-serif;
 }
 .lg-popover__actions {

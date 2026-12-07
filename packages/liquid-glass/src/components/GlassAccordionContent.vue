@@ -31,9 +31,11 @@ onMounted(() => item?.registerBox('panel', measure))
 .lg-accordion__body {
   padding: 0 14px 13px;
   font:
-    400 13px/1.65 'PingFang SC',
+    400 13.5px/1.65 'PingFang SC',
+    -apple-system,
     sans-serif;
-  color: #586778;
+  color: inherit;
+  opacity: 0.78;
 }
 .lg-accordion--pill .lg-accordion__panel {
   position: absolute;
@@ -55,14 +57,36 @@ onMounted(() => item?.registerBox('panel', measure))
   transition-delay: 0s;
 }
 .lg-accordion--pill .lg-accordion__body {
-  padding: 18px 22px;
-  font-size: 16px;
+  padding: 24px 28px;
+  font-size: 15px;
   opacity: 0;
-  transition: opacity 0.15s;
+  transform: translateY(16px);
+  transition:
+    opacity 0.15s ease-out,
+    transform 0.15s ease-out;
 }
 .lg-accordion--pill .lg-accordion__tile--open .lg-accordion__body {
-  opacity: 1;
-  transition: opacity 0.25s 0.2s;
+  opacity: 0.85;
+  transform: translateY(0);
+  transition:
+    opacity 0.4s ease-out 0.15s,
+    transform 0.4s ease-out 0.15s;
+}
+.lg-accordion--quick.lg-accordion--pill .lg-accordion__tile--open .lg-accordion__body {
+  transition:
+    opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1) 0.1s,
+    transform 0.2s cubic-bezier(0.23, 1, 0.32, 1) 0.1s;
+}
+.lg-accordion--tile .lg-accordion__body {
+  opacity: 0;
+  filter: blur(2px);
+  transition:
+    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lg-accordion--tile .lg-accordion__tile--open .lg-accordion__body {
+  opacity: 0.78;
+  filter: blur(0px);
 }
 .lg-accordion--tile .lg-accordion__panel {
   height: 0;

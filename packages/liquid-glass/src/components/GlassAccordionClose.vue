@@ -1,19 +1,19 @@
 <template>
   <!-- #ifdef MP-WEIXIN -->
   <view class="lg-accordion__control" :class="{ 'lg-accordion__control--disc': !$slots.default && !label }">
-  <!-- #endif -->
-  <GlassButton :label="labelText" :disabled="disabled" @click="run">
-    <slot>
-      <!-- #ifdef MP-WEIXIN -->
-      <GlassIcon v-if="!label" name="close" :size="20" />
-      <text v-else>{{ label }}</text>
-      <!-- #endif -->
-      <!-- #ifndef MP-WEIXIN -->
-      {{ labelText }}
-      <!-- #endif -->
-    </slot>
-  </GlassButton>
-  <!-- #ifdef MP-WEIXIN -->
+    <!-- #endif -->
+    <GlassButton class="lg-accordion__close-btn" :label="labelText" :disabled="disabled" @click="run">
+      <slot>
+        <!-- #ifdef MP-WEIXIN -->
+        <GlassIcon v-if="!label" name="close" :size="20" />
+        <text v-else>{{ label }}</text>
+        <!-- #endif -->
+        <!-- #ifndef MP-WEIXIN -->
+        {{ labelText }}
+        <!-- #endif -->
+      </slot>
+    </GlassButton>
+    <!-- #ifdef MP-WEIXIN -->
   </view>
   <!-- #endif -->
 </template>
@@ -37,6 +37,10 @@ function run() {
 }
 </script>
 <style>
+.lg-accordion__close-btn {
+  align-self: flex-start;
+  width: fit-content;
+}
 /* #ifdef MP-WEIXIN */
 .lg-accordion__control {
   align-self: flex-start;

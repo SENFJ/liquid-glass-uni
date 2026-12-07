@@ -1,163 +1,218 @@
 <template>
-  <DemoStage default-wallpaper="studio" :min-height="310" filename="glass-toast-stack.vue" :code="snippet">
-    <div class="tst-deck">
-      <div class="tst-section">
-        <span class="tst-label">{{ isEn ? 'Semantic kinds' : '语义通知类型' }}</span>
-        <div class="tst-row">
-          <GlassButton
-            :label="isEn ? 'Info' : '普通通知'"
-            @click="
-              toast.show(isEn ? 'Settings saved locally' : '配置已自动保存到本地', {
-                description: isEn ? 'Synced across tabs' : '已实时同步至所有标签页',
-              })
-            "
-          />
-          <GlassButton
-            :label="isEn ? 'Success' : '成功通知'"
-            material="tinted"
-            color="#0d9488"
-            @click="toast.success(isEn ? 'All platform builds passed' : '多端编译全部通过')"
-          />
-          <GlassButton
-            :label="isEn ? 'Error' : '错误通知'"
-            material="tinted"
-            color="#e11d48"
-            @click="toast.error(isEn ? 'Network timeout — retry' : '网络连接超时，请稍后重试')"
-          />
-          <GlassButton :label="isEn ? 'Promise flow' : 'Promise 状态流'" @click="runPromise" />
-        </div>
+  <DemoStage
+    default-wallpaper="studio"
+    bleed
+    :min-height="330"
+    filename="glass-toast-basic.vue"
+    :code="snippet"
+  >
+    <div class="tb-stage">
+      <!-- 13×7 中心聚焦渐隐精细参考网格（与参考站一致的光学画布质感） -->
+      <div class="tb-grid" aria-hidden="true">
+        <span v-for="i in 91" :key="i" class="tb-cell" :style="{ opacity: cellOpacity(i - 1) }" />
       </div>
 
-      <div class="tst-section">
-        <span class="tst-label">{{ isEn ? 'Stacking & actions' : '堆叠体验与操作按钮' }}</span>
-        <div class="tst-row">
-          <GlassButton
-            :label="isEn ? 'Fire 3 stacked toasts' : '连发 3 条体验堆叠'"
-            material="tinted"
-            color="#2563eb"
-            @click="fireBurst"
-          />
-          <GlassButton :label="isEn ? 'With Undo action' : '带撤销按钮通知'" @click="fireWithAction" />
-          <GlassButton :label="isEn ? 'Dismiss all' : '清空全部'" size="sm" @click="toast.dismiss()" />
-        </div>
+      <div class="tb-center">
+        <GlassButton size="lg" :label="isEn ? 'Notify' : '发送通知'" @click="notify">
+          <template #start>
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+          </template>
+        </GlassButton>
+        <p class="tb-note">
+          {{
+            isEn
+              ? 'Click repeatedly to stack at top-right, then click the pile to unfold the glass header.'
+              : '连续点击在右上角堆叠多条通知，点击堆叠卡片展开通知列表，悬停「×」体验清空按钮展开变形。'
+          }}
+        </p>
       </div>
 
-      <p class="tst-note">
-        {{
-          isEn
-            ? 'Hover the stacked cards in the top-right corner to pause timers and fan them out, or swipe horizontally to dismiss.'
-            : '点击上方按钮在右上角弹出玻璃通知；悬停堆叠卡片可自动暂停倒计时并展开队列，支持横向滑动清除。'
-        }}
-      </p>
+      <GlassToaster
+        :toaster="localToast"
+        side="top"
+        align="end"
+        :title="isEn ? 'Notifications' : '通知中心'"
+        :gather="gather"
+        :tint="tint"
+        :blur="blur"
+      />
     </div>
+
+    <template #controls>
+      <div class="lg-ctrl-item">
+        <label>tint</label>
+        <input v-model.number="tint" type="range" min="0.2" max="0.95" step="0.05" />
+        <span class="lg-ctrl-val">{{ tint.toFixed(2) }}</span>
+      </div>
+      <div class="lg-ctrl-item">
+        <label>blur</label>
+        <input v-model.number="blur" type="range" min="2" max="18" step="0.25" />
+        <span class="lg-ctrl-val">{{ blur.toFixed(1) }}px</span>
+      </div>
+      <div class="lg-ctrl-item">
+        <label>
+          <input v-model="gather" type="checkbox" />
+          {{ isEn ? 'Page lean & ripple (gather)' : '页面吸聚与水波 (gather)' }}
+        </label>
+      </div>
+    </template>
   </DemoStage>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { useData } from 'vitepress'
-import { GlassButton, toast } from 'liquid-glass-uni/web'
+import { GlassButton, GlassToaster, createGlassToaster } from 'liquid-glass-uni/web'
 import DemoStage from '../components/DemoStage.vue'
 
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
 
-function runPromise() {
-  void toast.promise(new Promise((resolve) => setTimeout(resolve, 1100)), {
-    pending: isEn.value ? 'Building multi-platform bundles…' : '正在构建多端产物…',
-    success: isEn.value ? 'H5 / Mini Program / Web ready' : 'H5 / 小程序 / Web 全部完成',
-    error: isEn.value ? 'Build failed' : '构建失败',
+const COLS = 13
+const ROWS = 7
+function cellOpacity(idx: number) {
+  const col = idx % COLS
+  const row = Math.floor(idx / COLS)
+  const dist = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Math.min(1, Math.max(0, (1 - dist) / 0.45))
+}
+
+const localToast = createGlassToaster()
+const tint = ref(0.6)
+const blur = ref(10.25)
+const gather = ref(true)
+let count = 0
+
+const NEWS_ZH = [
+  { title: '日程已创建', description: '周五 6 月 12 日 10:00', action: '撤销' },
+  { title: '消息已发送', description: '已推送给全体设计团队成员', action: '撤销' },
+  { title: '林澈加入了看板', description: '现在可以协同编辑发布计划', action: '打开' },
+  { title: '账单已寄出', description: '苏晚晴 · ¥240.00', action: '查看' },
+]
+
+const NEWS_EN = [
+  { title: 'Event created', description: 'Friday, June 12 at 10:00', action: 'Undo' },
+  { title: 'Message sent', description: 'To the whole design team', action: 'Undo' },
+  { title: 'Hollis joined the board', description: 'They can edit the launch plan', action: 'Open' },
+  { title: 'Invoice sent', description: 'Inès Moreau · $240.00', action: 'View' },
+]
+
+function notify() {
+  const list = isEn.value ? NEWS_EN : NEWS_ZH
+  const news = list[count++ % list.length]
+  localToast.show(news.title, {
+    description: news.description,
+    action: { label: news.action },
   })
 }
 
-function fireBurst() {
-  toast.show(isEn.value ? '1/3 · Compiling shaders' : '1/3 · 正在编译 GLSL 着色器')
-  setTimeout(() => {
-    toast.show(isEn.value ? '2/3 · Emitting Volar types' : '2/3 · 已生成 77 个全局组件类型')
-  }, 180)
-  setTimeout(() => {
-    toast.success(isEn.value ? '3/3 · Release ready' : '3/3 · 全部校验通过')
-  }, 360)
-}
-
-function fireWithAction() {
-  toast.show(isEn.value ? 'Archived 4 items' : '已归档 4 个项目', {
-    description: isEn.value ? 'You can still restore them now' : '点击右侧按钮可立即撤回',
-    action: {
-      label: isEn.value ? 'Undo' : '撤销',
-      run: () => toast.success(isEn.value ? 'Restored 4 items' : '已撤回归档操作'),
-    },
-  })
-}
-
-const snippet = computed(
-  () => `import { toast } from 'liquid-glass-uni/web'
-
-toast.show('${isEn.value ? 'Settings saved locally' : '配置已自动保存到本地'}', {
-  description: '${isEn.value ? 'Synced across tabs' : '已实时同步至所有标签页'}',
-  action: { label: '${isEn.value ? 'Undo' : '撤销'}', run: () => restore() },
+onBeforeUnmount(() => {
+  localToast.dismiss()
 })
 
-toast.promise(buildTask(), {
-  pending: '${isEn.value ? 'Building…' : '正在构建…'}',
-  success: '${isEn.value ? 'All targets ready' : '多端构建全部完成'}',
-  error: '${isEn.value ? 'Build failed' : '构建失败'}',
-})`,
+const snippet = computed(
+  () => `<GlassToaster
+  :toaster="localToast"
+  side="top"
+  align="end"
+  title="${isEn.value ? 'Notifications' : '通知中心'}"
+  :tint="${tint.value}"
+  :blur="${blur.value}"${!gather.value ? '\n  :gather="false"' : ''}
+/>
+
+<GlassButton size="lg" label="${isEn.value ? 'Notify' : '发送通知'}" @click="notify" />`,
 )
 </script>
 
 <style scoped>
-.tst-deck {
+.tb-stage {
+  position: relative;
+  isolation: isolate;
   width: 100%;
-  max-width: 560px;
+  height: 310px;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.tst-section {
-  padding: 16px 18px;
-  border-radius: 20px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  background: rgba(255, 255, 255, 0.78);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.tst-label {
-  font-family: var(--vp-font-family-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  color: #64748b;
-  letter-spacing: 0.04em;
-}
-
-.tst-row {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  overflow: hidden;
 }
 
-.tst-note {
+.tb-grid {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  display: grid;
+  grid-template-columns: repeat(13, 40px);
+  pointer-events: none;
+}
+
+.tb-cell {
+  position: relative;
+  width: 40px;
+  height: 40px;
+}
+
+.tb-cell::before,
+.tb-cell::after {
+  content: '';
+  position: absolute;
+  background: rgba(15, 23, 42, 0.1);
+}
+
+.tb-cell::before {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.tb-cell::after {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+}
+
+.tb-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+}
+
+.tb-note {
   margin: 0;
+  max-width: 440px;
   text-align: center;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
   color: #64748b;
 }
 
-:global(.lg-theme-dark) .tst-section,
-:global(.dark) .tst-section {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.1);
+:global(.lg-theme-dark) .tb-cell::before,
+:global(.dark) .tb-cell::before,
+:global(.lg-theme-dark) .tb-cell::after,
+:global(.dark) .tb-cell::after {
+  background: rgba(255, 255, 255, 0.11);
 }
 
-:global(.lg-theme-dark) .tst-label,
-:global(.dark) .tst-label,
-:global(.lg-theme-dark) .tst-note,
-:global(.dark) .tst-note {
+:global(.lg-theme-dark) .tb-note,
+:global(.dark) .tb-note {
   color: rgba(248, 250, 252, 0.64);
 }
 </style>

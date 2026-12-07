@@ -43,7 +43,16 @@ export { default as Switch } from './components/GlassSwitch.vue'
 export { default as Checkbox } from './components/GlassCheckbox.vue'
 
 export { createGlassToaster, toast } from './logic/toast'
-export type { GlassToasterApi, GlassToastItem, GlassToastOptions } from './logic/toast'
+export type {
+  CreateGlassToasterOptions,
+  GlassToastActionConfig,
+  GlassToastCancelConfig,
+  GlassToastItem,
+  GlassToastKind,
+  GlassToastOptions,
+  GlassToastPromiseResult,
+  GlassToasterApi,
+} from './logic/toast'
 export { glassSweep } from './logic/sweep'
 export { useGlassPopup } from './logic/popup'
 export { popupParts as GlassPopupContext } from './logic/parts'

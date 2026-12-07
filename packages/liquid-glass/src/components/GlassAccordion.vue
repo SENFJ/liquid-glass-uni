@@ -104,11 +104,7 @@ function visit(direction: number) {
   const at = enabled.findIndex((item) => isOpen(item.value))
   const item =
     enabled[
-      at < 0
-        ? direction > 0
-          ? 0
-          : enabled.length - 1
-        : (at + direction + enabled.length) % enabled.length
+      at < 0 ? (direction > 0 ? 0 : enabled.length - 1) : (at + direction + enabled.length) % enabled.length
     ]
   value.value = p.multiple ? [item.value] : item.value
 }
@@ -121,15 +117,17 @@ function register(item: Item) {
 }
 const previous = () => visit(-1),
   next = () => visit(1)
-let surfaceOptics = () => p.optics
-// #ifdef MP-WEIXIN
 import { PANE_OPTICS } from '../render/popup'
-surfaceOptics = () => ({
+const surfaceOptics = () => ({
   ...PANE_OPTICS,
   ...p.optics,
-  dark: { ...PANE_OPTICS.dark, ...p.optics?.dark },
+  dark: {
+    ...PANE_OPTICS.dark,
+    ...(p.optics?.borderColor ? { borderColor: p.optics.borderColor } : null),
+    ...(p.optics?.borderAlpha !== undefined ? { borderAlpha: p.optics.borderAlpha } : null),
+    ...p.optics?.dark,
+  },
 })
-// #endif
 provide(accordionParts, {
   pill,
   pace,

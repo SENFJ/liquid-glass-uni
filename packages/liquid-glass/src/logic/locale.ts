@@ -24,6 +24,8 @@ export interface GlassLocaleMessages {
   searchExitPrefix: string
   toasterLabel: string
   toastClose: string
+  toastLess: string
+  toastClear: string
   popoverClose: string
   accordionClose: string
   accordionPrevious: string
@@ -57,6 +59,8 @@ export const zhCN: GlassLocaleMessages = {
   searchExitPrefix: '退出',
   toasterLabel: '通知',
   toastClose: '关闭通知',
+  toastLess: '收起',
+  toastClear: '清空',
   popoverClose: '关闭',
   accordionClose: '收起',
   accordionPrevious: '上一项',
@@ -87,6 +91,8 @@ export const enUS: GlassLocaleMessages = {
   searchExitPrefix: 'Exit ',
   toasterLabel: 'Notifications',
   toastClose: 'Close notification',
+  toastLess: 'Show less',
+  toastClear: 'Clear',
   popoverClose: 'Close',
   accordionClose: 'Close',
   accordionPrevious: 'Previous',

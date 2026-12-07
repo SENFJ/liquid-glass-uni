@@ -1,8 +1,8 @@
 <template>
   <view
     class="lg-badge"
-    :class="{'lg-wx-painted':painted}"
-    :style="{ ...controlStyle(), backgroundColor: color, '--glass-marquee-duration': 2 / Math.max(speed, 0.01) + 's' }"
+    :class="{ 'lg-wx-painted': painted }"
+    :style="{ backgroundColor: color, '--glass-marquee-duration': 2 / Math.max(speed, 0.01) + 's' }"
     data-glass-host=""
     :aria-label="label"
   >
@@ -23,7 +23,6 @@ defineOptions({ options: { virtualHost: true, styleIsolation: 'shared' } })
 // #endif
 
 import { ref } from 'vue'
-import { controlStyle } from '../static/control-size.js'
 import GlassLayer from './GlassLayer.vue'
 withDefaults(
   defineProps<{ label: string; dotColor?: string; color?: string; speed?: number; tint?: number }>(),
@@ -37,13 +36,15 @@ const painted = ref(false)
   isolation: isolate;
   display: inline-flex;
   align-items: center;
-  width: 66px;
-  height: var(--lg-control-height);
+  width: 64px;
+  height: 22px;
   border-radius: 999px;
   color: #fff;
   font:
     600 12px/1 'PingFang SC',
+    -apple-system,
     sans-serif;
+  letter-spacing: -0.01em;
 }
 .lg-badge__clip {
   overflow: hidden;

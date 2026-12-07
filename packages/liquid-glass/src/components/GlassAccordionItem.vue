@@ -114,8 +114,34 @@ const painted = ref(false)
   position: relative;
   isolation: isolate;
   border-radius: 16px;
-  border: 1px solid #27384f22;
-  background: #ffffffba;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(10.25px) saturate(1.5);
+  -webkit-backdrop-filter: blur(10.25px) saturate(1.5);
+  color: #171717;
+}
+
+.dark .lg-accordion__tile,
+[data-theme='dark'] .lg-accordion__tile {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.6);
+  color: #ffffff;
+}
+
+.lg-accordion__tile[data-glass-tone] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.lg-accordion__tile[data-glass-tone='dark'] {
+  color: #ffffff;
+}
+
+.lg-accordion__tile[data-glass-tone='light'] {
+  color: #171717;
 }
 
 .lg-accordion__mask {

@@ -47,7 +47,8 @@ watch(
 onBeforeUnmount(() => observer?.disconnect())
 // #endif
 // #ifndef H5
-const wordBox = useMeasure('.lg-reveal__word'), iconBox = useMeasure('.lg-reveal__icon')
+const wordBox = useMeasure('.lg-reveal__word'),
+  iconBox = useMeasure('.lg-reveal__icon')
 let revision = 0
 async function measureNative() {
   const turn = ++revision
@@ -57,16 +58,22 @@ async function measureNative() {
   wordWidth.value = word?.width || 0
   iconWidth.value = glyph?.width || 0
 }
-onMounted(() => { measureNative(); uni.onWindowResize?.(measureNative) })
+onMounted(() => {
+  measureNative()
+  uni.onWindowResize?.(measureNative)
+})
 watch(() => p.word, measureNative)
-onBeforeUnmount(() => { ++revision; uni.offWindowResize?.(measureNative) })
+onBeforeUnmount(() => {
+  ++revision
+  uni.offWindowResize?.(measureNative)
+})
 // #endif
 </script>
 <style>
 .lg-reveal {
   display: inline-grid;
-  align-items: center;
-  grid-template-columns: auto;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
   position: relative;
   overflow: hidden;
   width: var(--icon-width);
@@ -80,6 +87,8 @@ onBeforeUnmount(() => { ++revision; uni.offWindowResize?.(measureNative) })
   grid-area: 1/1;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  width: max-content;
   white-space: nowrap;
   transition: opacity 0.32s;
 }
@@ -103,10 +112,13 @@ onBeforeUnmount(() => { ++revision; uni.offWindowResize?.(measureNative) })
   width: auto;
 }
 .lg-reveal--keep .lg-reveal__icon {
+  flex-shrink: 0;
   opacity: 1;
 }
 .lg-reveal--keep .lg-reveal__frame {
+  flex-shrink: 0;
   width: 0;
+  justify-content: flex-start;
   overflow: hidden;
   transition:
     width 0.32s,
@@ -116,7 +128,7 @@ onBeforeUnmount(() => { ++revision; uni.offWindowResize?.(measureNative) })
   width: var(--word-width);
 }
 .lg-reveal--keep .lg-reveal__word {
-  padding-left: 0.5em;
+  padding-left: var(--glass-gap, 0.5em);
 }
 @media (prefers-reduced-motion: reduce) {
   .lg-reveal,

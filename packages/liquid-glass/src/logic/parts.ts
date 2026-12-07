@@ -49,7 +49,26 @@ export const dialogParts: InjectionKey<{
   cancel: () => void
   confirm: () => void
 }> = Symbol('glass dialog')
-export const toastParts: InjectionKey<{ close: () => void; action: () => void }> = Symbol('glass toast')
+export const toastParts: InjectionKey<{
+  item: ComputedRef<import('./toast').GlassToastItem>
+  close: () => void
+  action: () => void | Promise<void>
+  pending: Ref<boolean>
+}> = Symbol('glass toast')
+
+export const toastRegionContext: InjectionKey<{
+  api: ComputedRef<import('./toast').GlassToasterApi>
+  tint: ComputedRef<number>
+  blur: ComputedRef<number>
+  optics: ComputedRef<GlassOptics>
+  side: ComputedRef<'top' | 'bottom'>
+  gather: ComputedRef<boolean>
+  open: ComputedRef<boolean>
+  isFront: (id: string) => boolean
+  notifyMove: () => void
+  reportHeight: (id: string, height: number) => void
+  getRegionEl: () => HTMLElement | null
+}> = Symbol('glass toast region')
 export type AccordionEntry = GlassOption & { content?: string }
 export const accordionParts: InjectionKey<{
   pill: ComputedRef<boolean>
@@ -71,3 +90,10 @@ export const accordionItem: InjectionKey<{
 }> = Symbol('glass accordion item')
 
 export const subGroup: InjectionKey<Ref<string>> = Symbol('active sibling submenu')
+
+export type ButtonGroupSize = 'sm' | 'md' | 'lg'
+export const buttonGroupContext: InjectionKey<{
+  size: ComputedRef<ButtonGroupSize>
+  vertical: ComputedRef<boolean>
+  nested: boolean
+}> = Symbol('glass button group')

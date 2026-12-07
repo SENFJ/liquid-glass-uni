@@ -1,30 +1,30 @@
 <template>
   <!-- #ifdef MP-WEIXIN -->
   <view class="lg-accordion__heading-box">
-  <!-- #endif -->
-  <button
-    class="lg-accordion__head"
-    :tabindex="acc?.pill.value && open ? -1 : 0"
-    role="button"
-    data-accordion-heading=""
-    data-glass-accordion-heading=""
-    :id="id + '-head'"
-    :aria-expanded="open"
-    :aria-controls="id + '-panel'"
-    :disabled="entry?.disabled"
-    hover-class="none"
-    @keydown="activateWithKey"
-    @click="choose"
-  >
-    <GlassIcon v-if="icon" :name="icon" :size="17" />
-    <text class="lg-accordion__title">
-      <slot>{{ label || entry?.label }}</slot>
-    </text>
-    <view class="lg-accordion__chevron">
-      <GlassIcon :name="acc?.pill.value ? 'plus' : 'chevron-down'" :size="15" />
-    </view>
-  </button>
-  <!-- #ifdef MP-WEIXIN -->
+    <!-- #endif -->
+    <button
+      class="lg-accordion__head"
+      :tabindex="acc?.pill.value && open ? -1 : 0"
+      role="button"
+      data-accordion-heading=""
+      data-glass-accordion-heading=""
+      :id="id + '-head'"
+      :aria-expanded="open"
+      :aria-controls="id + '-panel'"
+      :disabled="entry?.disabled"
+      hover-class="none"
+      @keydown="activateWithKey"
+      @click="choose"
+    >
+      <GlassIcon v-if="icon" :name="icon" :size="17" />
+      <text class="lg-accordion__title">
+        <slot>{{ label || entry?.label }}</slot>
+      </text>
+      <view class="lg-accordion__chevron">
+        <GlassIcon :name="acc?.pill.value ? 'plus' : 'chevron-down'" :size="15" />
+      </view>
+    </button>
+    <!-- #ifdef MP-WEIXIN -->
   </view>
   <!-- #endif -->
 </template>
@@ -69,9 +69,10 @@ function choose() {
   border: 0;
   border-radius: inherit;
   background: transparent;
-  color: #253142;
+  color: inherit;
   font:
     550 14px/1.4 'PingFang SC',
+    -apple-system,
     sans-serif;
   cursor: pointer;
 }
@@ -94,7 +95,7 @@ function choose() {
 }
 .lg-accordion--pill .lg-accordion__head {
   width: max-content;
-  min-height: var(--lg-control-height);
+  min-height: 56px;
   padding: 0 32px 0 14px;
   gap: 12px;
   font-size: 16px;

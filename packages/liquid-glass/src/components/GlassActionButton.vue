@@ -8,11 +8,20 @@
     class="lg-action"
     :class="[
       'lg-action--' + size,
-      { 'lg-wx-painted': drawn && !disabled, 'lg-action--drawn': drawn, 'lg-action--merged': busy, 'lg-action--tinted': material === 'tinted' },
+      {
+        'lg-wx-painted': drawn && !disabled,
+        'lg-action--drawn': drawn,
+        'lg-action--merged': busy,
+        'lg-action--tinted': material === 'tinted',
+      },
     ]"
     data-glass-host=""
     :data-glass-tempo="pace"
-    :style="{ ...controlStyle(size), transform: press.style(), '--action-label-width': labelWidth ? labelWidth + 'px' : undefined }"
+    :style="{
+      ...controlStyle(size),
+      transform: press.style(),
+      '--action-label-width': labelWidth ? labelWidth + 'px' : undefined,
+    }"
     :disabled="disabled"
     :aria-disabled="disabled || busy"
     :aria-label="caption"
@@ -38,15 +47,44 @@
         active: state === 'pending',
       }"
     />
-    <view class="lg-action__label lg-paint" :data-lg-text="caption" data-lg-order="4" aria-live="polite" @transitionend.self="layoutSettled">
+    <view
+      class="lg-action__label lg-paint"
+      :data-lg-text="caption"
+      data-lg-order="4"
+      aria-live="polite"
+      @transitionend.self="layoutSettled"
+    >
       <text class="lg-action__measure" aria-hidden="true">{{ caption }}</text>
       <GlassSwap :text="caption" />
     </view>
     <view class="lg-action__space" aria-hidden="true" @transitionend.self="layoutSettled" />
     <view v-if="!busy" class="lg-action__divider" data-glass-fallback="" aria-hidden="true" />
     <view class="lg-action__drop" data-glass-drop="" aria-hidden="true">
-      <view v-if="state === 'pending'" class="lg-action__spinner" />
-      <GlassIcon v-else-if="state === 'success'" name="check" :size="iconSize" />
+      <svg
+        v-if="state === 'pending'"
+        class="lg-action__svg"
+        data-glass-spin=""
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M21 12a9 9 0 1 1-6.22-8.56" />
+      </svg>
+      <svg
+        v-else-if="state === 'success'"
+        class="lg-action__svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path data-glass-draw="" d="M4.5 12.75l6 6 9-13.5" />
+      </svg>
       <slot v-else name="icon"><GlassIcon name="arrow-right" :size="iconSize" /></slot>
     </view>
   </button>
@@ -133,7 +171,9 @@ const pulseHold = computed(
     ) + 0.6,
 )
 // #ifdef MP-WEIXIN
-watch(state, value=>{ if(value==='success') press.pulse(pulseHold.value) })
+watch(state, (value) => {
+  if (value === 'success') press.pulse(pulseHold.value)
+})
 // #endif
 const measure = useMeasure('.lg-action__measure'),
   labelWidth = ref(0),
@@ -195,6 +235,12 @@ defineExpose({ reset, state })
   --action-pad: 24px;
   font-size: 15px;
 }
+.lg-action[data-glass-tone='dark'] {
+  color: #ffffff;
+}
+.lg-action[data-glass-tone='light'] {
+  color: #171717;
+}
 .lg-action--tinted {
   background: var(--glass-color, #325fde);
   color: white;
@@ -203,9 +249,21 @@ defineExpose({ reset, state })
   display: inline-flex;
   position: relative;
   align-items: center;
+  box-sizing: content-box;
+  margin: -16px;
+  padding: 16px;
+  overflow: hidden;
   width: var(--action-label-width, auto);
   transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   scale: var(--glass-bend, 1);
+  mask-image:
+    linear-gradient(to right, transparent, #000 8px, #000 calc(100% - 8px), transparent),
+    linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 8px, #000 calc(100% - 8px), transparent),
+    linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+  -webkit-mask-composite: source-in;
 }
 .lg-action__measure {
   position: absolute;
@@ -230,10 +288,24 @@ defineExpose({ reset, state })
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  scale: var(--glass-bend, 1);
+  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .lg-action--merged .lg-action__drop {
-  transform: translateX(-3px);
+  translate: -3px 0;
+}
+.lg-action__svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.lg-action--sm .lg-action__svg {
+  width: 14px;
+  height: 14px;
+}
+.lg-action--lg .lg-action__svg {
+  width: 18px;
+  height: 18px;
 }
 .lg-action__divider {
   position: absolute;
@@ -275,8 +347,15 @@ defineExpose({ reset, state })
   outline-offset: 3px;
 }
 /* #ifdef MP-WEIXIN */
-.lg-action--drawn { background:transparent; border-color:transparent; }
-.lg-action--drawn .lg-action__divider { visibility:hidden; }
-.lg-action--drawn .lg-action__drop { background:transparent; }
+.lg-action--drawn {
+  background: transparent;
+  border-color: transparent;
+}
+.lg-action--drawn .lg-action__divider {
+  visibility: hidden;
+}
+.lg-action--drawn .lg-action__drop {
+  background: transparent;
+}
 /* #endif */
 </style>

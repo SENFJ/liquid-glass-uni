@@ -1,7 +1,7 @@
 <template>
   <DemoStage
     default-wallpaper="studio"
-    :min-height="310"
+    :min-height="380"
     filename="glass-search-spotlight.vue"
     :code="snippet"
   >
@@ -22,8 +22,10 @@
         <GlassSearch
           v-model="query"
           :label="isEn ? 'Search components, guides, actions' : '搜索组件、多端指南或快捷命令'"
+          :placeholder="isEn ? 'Search components, guides, actions…' : '搜索组件、多端指南或快捷命令…'"
           :layers="layers"
           :layers-after="layersAfter"
+          :tempo="tempo"
           :tint="tint"
           :blur="blur"
           @select="onSelect"
@@ -33,13 +35,20 @@
       <p class="sr-note">
         {{
           isEn
-            ? `Focus the search pill and pause ${layersAfter}ms to watch category droplets chain-bud to the right.`
-            : `聚焦搜索胶囊并停留 ${layersAfter}ms，观察右侧分类水滴链式析出，点击任意水滴即可按层过滤。`
+            ? `Hover or focus for ${layersAfter}ms to bud droplets; type "gl" to see inline ghost completion (Tab/→) and layer filter chips.`
+            : `悬停或聚焦停留 ${layersAfter}ms 观察右侧分类水滴析出；输入 "gl" 体验内联幽灵补全（Tab / →）与结果层级 Chips。`
         }}
       </p>
     </div>
 
     <template #controls>
+      <div class="lg-ctrl-item">
+        <label>{{ isEn ? 'Tempo' : '动效节奏' }}</label>
+        <select v-model="tempo">
+          <option value="default">default</option>
+          <option value="quick">quick</option>
+        </select>
+      </div>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Bud delay' : '水滴弹出延迟' }}</label>
         <input v-model.number="layersAfter" type="range" min="0" max="2000" step="200" />
@@ -69,9 +78,10 @@ const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
 
 const query = ref('')
+const tempo = ref<'default' | 'quick'>('default')
 const layersAfter = ref(400)
-const tint = ref(0.76)
-const blur = ref(5)
+const tint = ref(0.74)
+const blur = ref(3.5)
 const lastPicked = ref('')
 
 const layers = computed<GlassSearchLayer[]>(() =>

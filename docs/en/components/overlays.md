@@ -20,4 +20,8 @@
 
 <ToastDemo />
 
+<ToastTypesDemo />
+
+<ToastCustomDemo />
+
 <SweepDemo />

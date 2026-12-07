@@ -22,19 +22,36 @@
         </p>
       </div>
 
-      <!-- 主按钮组（支持 horizontal / vertical / iconOnly / selectable 调参） -->
+      <!-- 嵌套玻璃按钮组：外层负责分组间距，内层各自共享独立液态玻璃透镜与悬停展开 -->
       <div class="bg-bars">
-        <GlassButtonGroup
-          v-model="mode"
-          :items="items"
-          :label="isEn ? 'Workspace Mode' : '工作区模式'"
-          :orientation="orientation"
-          :icon-only="iconOnly"
-          :selectable="selectable"
-        />
+        <GlassButtonGroup :label="isEn ? 'Workspace Toolbar' : '工作区工具栏'" :orientation="orientation">
+          <GlassButtonGroup :size="size" :material="material" :orientation="orientation">
+            <GlassButtonGroupItem
+              icon="arrow-right"
+              :reveal="isEn ? 'Next' : '下一步'"
+              @click="zoom = Math.min(200, zoom + 25)"
+            />
+          </GlassButtonGroup>
+
+          <GlassButtonGroup
+            v-model="mode"
+            :items="items"
+            :label="isEn ? 'Workspace Mode' : '工作区模式'"
+            :size="size"
+            :material="material"
+            :orientation="orientation"
+            :icon-only="iconOnly"
+            :selectable="selectable"
+          />
+        </GlassButtonGroup>
 
         <!-- 组合插槽模式：Separator + Text + 缩放步进 -->
-        <GlassButtonGroup :label="isEn ? 'Canvas Zoom' : '画布缩放'" :selectable="false">
+        <GlassButtonGroup
+          :label="isEn ? 'Canvas Zoom' : '画布缩放'"
+          :size="size"
+          :material="material"
+          :selectable="false"
+        >
           <GlassButtonGroupItem
             :label="isEn ? 'Zoom out' : '缩小'"
             icon="minus"
@@ -55,6 +72,21 @@
     </div>
 
     <template #controls>
+      <div class="lg-ctrl-item">
+        <label>{{ isEn ? 'Size' : '尺寸' }}</label>
+        <select v-model="size">
+          <option value="sm">sm</option>
+          <option value="md">md</option>
+          <option value="lg">lg</option>
+        </select>
+      </div>
+      <div class="lg-ctrl-item">
+        <label>{{ isEn ? 'Material' : '材质' }}</label>
+        <select v-model="material">
+          <option value="tinted">tinted</option>
+          <option value="clear">clear</option>
+        </select>
+      </div>
       <div class="lg-ctrl-item">
         <label>{{ isEn ? 'Orientation' : '方向' }}</label>
         <select v-model="orientation">
@@ -88,6 +120,8 @@ const isEn = computed(() => lang.value.startsWith('en'))
 
 const mode = ref('sun')
 const zoom = ref(100)
+const size = ref<'sm' | 'md' | 'lg'>('md')
+const material = ref<'tinted' | 'clear'>('tinted')
 const orientation = ref<'horizontal' | 'vertical'>('horizontal')
 const iconOnly = ref(false)
 const selectable = ref(true)
@@ -114,22 +148,18 @@ const activeLabel = computed(() => {
 })
 
 const snippet = computed(
-  () => `<GlassButtonGroup
-  v-model="mode"
-  :items="items"
-  label="${isEn.value ? 'Workspace Mode' : '工作区模式'}"
-  orientation="${orientation.value}"
-  :icon-only="${iconOnly.value}"
-  :selectable="${selectable.value}"
-/>
-
-<!-- ${isEn.value ? 'Composite zoom bar' : '组合插槽缩放条'} -->
-<GlassButtonGroup label="${isEn.value ? 'Canvas Zoom' : '画布缩放'}" :selectable="false">
-  <GlassButtonGroupItem label="-" icon="minus" icon-only @click="zoom -= 25" />
-  <GlassButtonGroupSeparator />
-  <GlassButtonGroupText :text="zoom + '%'" />
-  <GlassButtonGroupSeparator />
-  <GlassButtonGroupItem label="+" icon="plus" icon-only @click="zoom += 25" />
+  () => `<GlassButtonGroup label="${isEn.value ? 'Workspace Toolbar' : '工作区工具栏'}" orientation="${orientation.value}">
+  <GlassButtonGroup size="${size.value}" material="${material.value}">
+    <GlassButtonGroupItem icon="arrow-right" reveal="${isEn.value ? 'Next' : '下一步'}" />
+  </GlassButtonGroup>
+  <GlassButtonGroup
+    v-model="mode"
+    :items="items"
+    size="${size.value}"
+    material="${material.value}"
+    :icon-only="${iconOnly.value}"
+    :selectable="${selectable.value}"
+  />
 </GlassButtonGroup>`,
 )
 </script>
@@ -210,10 +240,11 @@ const snippet = computed(
 
 .bg-bars {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
+  width: 100%;
 }
 
 :global(.lg-theme-dark) .bg-canvas-card:not(.bg-canvas-card--night),

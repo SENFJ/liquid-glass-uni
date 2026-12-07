@@ -11,12 +11,13 @@
         <span class="inp-preview__dot" :class="{ 'inp-preview__dot--err': hasSpace }" />
         <code class="inp-preview__url">https://{{ domain || 'liquid-glass' }}.dev</code>
         <button type="button" class="inp-sample-btn" @click="fillInvalid">
-          {{ isEn ? 'Test invalid' : '填入非法示例' }}
+          {{ isEn ? 'Test invalid' : '触发抖动校验' }}
         </button>
       </div>
 
       <div class="inp-box">
         <GlassInput
+          ref="inputRef"
           v-model="domain"
           :label="isEn ? 'Workspace subdomain' : '工作区专属域名'"
           placeholder="liquid-glass"
@@ -27,15 +28,16 @@
           :clearable="clearable"
           :password="password"
           :check="validateDomain"
+          @error-shown-change="errorShown = $event"
           @confirm="(v) => toast.success(isEn ? `Bound https://${v}.dev` : `已绑定域名：https://${v}.dev`)"
         />
       </div>
 
-      <p class="inp-note">
+      <p class="inp-note" :class="{ 'inp-note--shifted': errorShown }">
         {{
           isEn
-            ? 'Type any text to bud out the glass clear droplet on the right; enter a space and press Enter to trigger shake validation.'
-            : '输入文字时右侧自动析出液态清除水滴；包含空格失焦或回车可触发弹性抖动校验。'
+            ? 'Type text to pinch off the clear droplet; click "Test invalid" to trigger the Lué Studio shake and floating spring error pill.'
+            : '输入文字观察右侧清除水滴分离；点击「触发抖动校验」体验 Lué Studio 弹性抖动与浮动模糊报错胶囊。'
         }}
       </p>
     </div>
@@ -67,7 +69,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useData } from 'vitepress'
 import { GlassInput, toast } from 'liquid-glass-uni/web'
 import DemoStage from '../components/DemoStage.vue'
@@ -75,6 +77,8 @@ import DemoStage from '../components/DemoStage.vue'
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
 
+const inputRef = ref<{ validate: () => boolean } | null>(null)
+const errorShown = ref(false)
 const domain = ref('')
 const size = ref<'sm' | 'md' | 'lg'>('lg')
 const material = ref<'clear' | 'tinted'>('clear')
@@ -90,11 +94,10 @@ function validateDomain(v: string) {
   return undefined
 }
 
-function fillInvalid() {
+async function fillInvalid() {
   domain.value = 'bad domain'
-  toast.show(
-    isEn.value ? 'Focus the input and press Enter to test shake' : '聚焦输入框并按回车即可查看抖动校验',
-  )
+  await nextTick()
+  inputRef.value?.validate()
 }
 
 const snippet = computed(
@@ -186,6 +189,11 @@ const snippet = computed(
   font-size: 11.5px;
   line-height: 1.5;
   color: #64748b;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.inp-note--shifted {
+  transform: translateY(28px);
 }
 
 :global(.lg-theme-dark) .inp-preview,

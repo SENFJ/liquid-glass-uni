@@ -37,6 +37,8 @@ const asyncDemos = {
   LensDemo: () => import('./demos/LensDemo.vue'),
   AccordionDemo: () => import('./demos/AccordionDemo.vue'),
   ToastDemo: () => import('./demos/ToastDemo.vue'),
+  ToastTypesDemo: () => import('./demos/ToastTypesDemo.vue'),
+  ToastCustomDemo: () => import('./demos/ToastCustomDemo.vue'),
   SweepDemo: () => import('./demos/SweepDemo.vue'),
 } as const
 

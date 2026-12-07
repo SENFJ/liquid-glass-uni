@@ -64,7 +64,11 @@
             )
           "
           @cancel="toast.show(isEn ? 'Cancelled' : '已取消')"
-        />
+        >
+          <template #icon>
+            <GlassDialogIcon :name="destructive ? 'bell' : 'sparkle'" />
+          </template>
+        </GlassDialog>
       </div>
     </div>
 
@@ -103,7 +107,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useData } from 'vitepress'
-import { GlassDialog, toast } from 'liquid-glass-uni/web'
+import { GlassDialog, GlassDialogIcon, toast } from 'liquid-glass-uni/web'
 import DemoStage from '../components/DemoStage.vue'
 
 const { lang } = useData()
@@ -111,9 +115,9 @@ const isEn = computed(() => lang.value.startsWith('en'))
 
 const variant = ref<'modal' | 'alert'>('modal')
 const destructive = ref(false)
-const tint = ref(0.84)
-const blur = ref(12)
-const dim = ref(0.22)
+const tint = ref(0.6)
+const blur = ref(10.25)
+const dim = ref(0.3)
 
 const dialogTitle = computed(() => {
   if (destructive.value) {

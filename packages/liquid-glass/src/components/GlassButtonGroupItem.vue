@@ -1,102 +1,243 @@
 <template>
   <button
-    @keydown="activateWithKey"
+    ref="btnEl"
+    type="button"
     class="lg-group__item"
-    :style="controlStyle()"
-    :class="{ 'lg-group__item--picked': selected }"
+    :class="[
+      'lg-group__item--' + size,
+      {
+        'lg-group__item--picked': selected,
+        'lg-group__item--reveal': hasReveal,
+        'lg-group__item--icon-only': iconOnly && !hasReveal,
+      },
+    ]"
+    :style="itemStyle"
     data-glass-group-item=""
     role="button"
-    :aria-label="label"
+    :aria-label="accessibleLabel"
     :aria-pressed="selected"
     :disabled="disabled"
     :tabindex="disabled ? -1 : tabindex"
-    hover-class="lg-group__item--hover"
+    hover-class="none"
+    @keydown="activateWithKey"
     @click="!disabled && emit('click', $event)"
-    @mouseenter="over = true"
-    @mouseleave="over = false"
-    @touchstart="over = true"
-    @touchend="over = false"
-    @touchcancel="over = false"
-    @focus="focusItem"
-    @blur="over = false"
+    @pointerenter="onPointerEnter"
+    @pointerleave="onPointerLeave"
+    @focus="onFocus"
+    @blur="onBlur"
   >
-    <slot>
-      <GlassReveal v-if="reveal && icon" :word="label" :shown="over" keep>
-        <GlassIcon :name="icon" :size="16" />
+    <span class="lg-group__item-body">
+      <GlassReveal v-if="hasReveal" :word="revealWord" :shown="over" keep>
+        <slot>
+          <GlassIcon v-if="icon" :name="icon" :size="iconSize" />
+        </slot>
       </GlassReveal>
-      <template v-else>
-        <GlassIcon v-if="icon" :name="icon" :size="16" />
-        <text v-if="!iconOnly">{{ label }}</text>
-      </template>
-    </slot>
+      <slot v-else>
+        <GlassIcon v-if="icon" :name="icon" :size="iconSize" />
+        <GlassSwap v-if="!iconOnly && label" :text="label" />
+      </slot>
+    </span>
   </button>
 </template>
+
 <script setup lang="ts">
 // #ifdef MP-WEIXIN
 defineOptions({ options: { virtualHost: true, styleIsolation: 'shared' } })
 // #endif
 
+import { computed, inject, onBeforeUnmount, ref } from 'vue'
 import { activateWithKey } from '../logic/interaction'
-import { ref } from 'vue'
-import { controlStyle } from '../static/control-size.js'
+import { buttonGroupContext } from '../logic/parts'
 import GlassIcon from './GlassIcon.vue'
 import GlassReveal from './GlassReveal.vue'
+import GlassSwap from './GlassSwap.vue'
 import type { IconName } from '../render/controls/icons'
-withDefaults(
+// #ifdef H5
+import { followGlass } from '../render/layer'
+// #endif
+
+const PADS = { sm: 12, md: 14, lg: 18 } as const
+const GAPS = { sm: 6, md: 8, lg: 8 } as const
+const ICON_SIZES = { sm: 14, md: 16, lg: 18 } as const
+/** How long a word revealed by touch stays visible after finger lift (ms). */
+const TOUCH_HOLD = 1200
+
+const p = withDefaults(
   defineProps<{
-    label: string
+    label?: string
     icon?: IconName
     iconOnly?: boolean
-    reveal?: boolean
+    /** Reveal word beside icon on hover/focus. Accepts boolean (uses `label`) or custom string. */
+    reveal?: boolean | string
     selected?: boolean
     tabindex?: number
     disabled?: boolean
   }>(),
   { selected: undefined, tabindex: 0 },
 )
+
 const emit = defineEmits<{ click: [any]; focus: [] }>()
+
+const groupCtx = inject(buttonGroupContext, undefined)
+const size = computed(() => groupCtx?.size.value ?? 'md')
+const iconSize = computed(() => ICON_SIZES[size.value])
+
+const hasReveal = computed(() => Boolean(p.reveal))
+const revealWord = computed(() => (typeof p.reveal === 'string' ? p.reveal : p.label || ''))
+const accessibleLabel = computed(() => (hasReveal.value ? revealWord.value : p.label || undefined))
+
+const btnEl = ref<any>(null)
 const over = ref(false)
-function focusItem() {
-  over.value = true
-  emit('focus')
+let closeTimer: ReturnType<typeof setTimeout> | undefined
+
+function turn(next: boolean, after = 0) {
+  clearTimeout(closeTimer)
+  const go = () => {
+    if (over.value === next) return
+    over.value = next
+    // #ifdef H5
+    const el = (btnEl.value?.$el ?? btnEl.value) as HTMLElement | null
+    const scope = el?.closest('[role="toolbar"]') ?? el?.closest('[data-glass-host]') ?? el
+    if (scope) followGlass(scope)
+    // #endif
+  }
+  if (after > 0) closeTimer = setTimeout(go, after)
+  else go()
 }
+
+function onPointerEnter() {
+  if (hasReveal.value) turn(true)
+}
+
+function onPointerLeave(e: PointerEvent) {
+  if (hasReveal.value) {
+    turn(false, e.pointerType === 'touch' ? TOUCH_HOLD : 0)
+  }
+}
+
+function onFocus(e: FocusEvent) {
+  emit('focus')
+  if (hasReveal.value) {
+    const target = e.currentTarget as HTMLElement | null
+    if (!target?.matches || target.matches(':focus-visible')) {
+      turn(true)
+    }
+  }
+}
+
+function onBlur() {
+  if (hasReveal.value) turn(false)
+}
+
+const itemStyle = computed(() => {
+  if (!hasReveal.value) return undefined
+  const pad = PADS[size.value]
+  const gap = GAPS[size.value]
+  return {
+    '--glass-gap': `${gap}px`,
+    paddingInline: `calc(${pad}px * max(var(--glass-open, 0), ${over.value ? 1 : 0}))`,
+  }
+})
+
+onBeforeUnmount(() => clearTimeout(closeTimer))
 </script>
 
 <style>
 .lg-group__item {
   position: relative;
+  z-index: 1;
   display: inline-flex;
-  justify-content: center;
+  flex-shrink: 0;
   align-items: center;
-  gap: 5px;
-  flex: 1 1 auto;
-  padding: 0 12px;
+  justify-content: center;
   box-sizing: border-box;
-  height: var(--lg-group-item-height, var(--lg-control-height));
-  min-width: 0;
-  white-space: nowrap;
-  border: 0;
-  border-radius: 14px;
-  background: transparent;
-  color: #3d4654;
-  font:
-    500 13px/1 'PingFang SC',
-    sans-serif;
   margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-family:
+    'PingFang SC',
+    -apple-system,
+    BlinkMacSystemFont,
+    'SF Pro Text',
+    sans-serif;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
+  outline: none;
+  user-select: none;
+  transition: background-color 0.16s ease;
 }
+
 .lg-group__item::after {
   border: 0;
 }
-.lg-group__item--picked,
-.lg-group__item--hover {
-  background: #c2d2e75c;
-  color: #2358a1;
+
+.lg-group__item--sm {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 12px;
+  font-size: 13px;
 }
+
+.lg-group__item--md {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.lg-group__item--lg {
+  height: 40px;
+  min-width: 40px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+.lg-group__item--icon-only {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.lg-group__item--reveal {
+  transition:
+    padding 0.32s cubic-bezier(0.4, 0, 0.6, 1),
+    background-color 0.16s ease;
+}
+
+.lg-group__item-body {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  scale: var(--glass-bend, 1);
+}
+
+.lg-group__item--md .lg-group__item-body,
+.lg-group__item--lg .lg-group__item-body {
+  gap: 8px;
+}
+
+/* No flat hover fill — the shared glass lens swells for the whole group; subtle soft pill only for explicit selected state */
+.lg-group__item--picked {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
 .lg-group__item:focus-visible {
-  outline: 2px solid #3478f6;
+  outline: 2px solid #3291ff;
+  outline-offset: -2px;
 }
+
 .lg-group__item[disabled] {
-  opacity: 0.45;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-group__item--reveal {
+    transition: none;
+  }
 }
 </style>
