@@ -3,6 +3,7 @@ import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
 import { GlassStyles, GlassToaster } from 'liquid-glass-uni/web'
 import 'liquid-glass-uni/web/style.css'
+import '@shikijs/magic-move/style.css'
 import './custom.css'
 
 import DemoStage from './components/DemoStage.vue'

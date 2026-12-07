@@ -4,9 +4,7 @@ export default defineConfig({
   base: process.env.DOCS_BASE || '/',
   title: 'Liquid Glass Uni',
   description: '适用于 uni-app（H5 / iOS / Android / 微信小程序）与纯 Vue 3 Web 的 WebGL2 液态玻璃组件库',
-  head: [
-    ['meta', { name: 'theme-color', content: '#325fde' }],
-  ],
+  head: [['meta', { name: 'theme-color', content: '#325fde' }]],
   cleanUrls: true,
   lastUpdated: true,
 
@@ -159,9 +157,7 @@ export default defineConfig({
     search: {
       provider: 'local',
     },
-    socialLinks: [
-      { icon: 'github', link: 'https://github.com/SENFJ/liquid-glass-uni' },
-    ],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/SENFJ/liquid-glass-uni' }],
     footer: {
       message: '基于 MIT 协议开源 · 移植并扩展自 bilalgursen/liquid-glass',
       copyright: 'Copyright © 2026 liquid-glass-uni contributors',
@@ -170,7 +166,7 @@ export default defineConfig({
 
   vite: {
     ssr: {
-      noExternal: ['liquid-glass-uni'],
+      noExternal: ['liquid-glass-uni', '@shikijs/magic-move'],
     },
   },
 })

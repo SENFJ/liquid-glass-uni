@@ -9,7 +9,9 @@
     "preview": "vitepress preview"
   },
   "dependencies": {
+    "@shikijs/magic-move": "^4.6.1",
     "liquid-glass-uni": "workspace:*",
+    "shiki": "^4.6.1",
     "vue": "^3.5.12"
   },
   "devDependencies": {
