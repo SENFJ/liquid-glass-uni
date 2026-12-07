@@ -35,6 +35,9 @@ test('GlassButton page supports live optical parameter controls and code viewer'
   await page.getByRole('button', { name: '实时调参按钮' }).click()
   await expect(page.getByText('点击次数：1')).toBeVisible()
 
+  await page.getByRole('button', { name: '保存更改' }).click()
+  await expect(page.getByRole('button', { name: '已保存 ✓' })).toBeVisible()
+
   await page.getByRole('button', { name: '查看完整源码' }).click()
   await expect(page.locator('.lg-demo-code-panel')).toContainText('<GlassButton')
   expect(errors).toEqual([])
@@ -54,11 +57,36 @@ test('GlassPopover supports both shortcut title/description props and slot mode'
   expect(errors).toEqual([])
 })
 
+test('GlassMenu supports checkboxes, radio groups, and destructive items', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('/components/menu')
+
+  await page.getByRole('button', { name: '文档菜单' }).click()
+  await page.getByRole('menuitemcheckbox', { name: '智能参考线' }).click()
+  await expect(page.getByText('参考线：开')).toBeVisible()
+
+  await page.getByRole('menuitem', { name: /删除文件/ }).click()
+  await expect(page.getByText('已触发危险删除操作')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('GlassLens attaches to custom radiogroup controls', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('/components/lens')
+
+  await expect(page.getByText('¥199', { exact: true })).toBeVisible()
+  await page.getByRole('radio', { name: '按月付费' }).click()
+  await expect(page.getByText('¥29', { exact: true })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
 test('all split component docs & English docs load with zero errors', async ({ page }) => {
+  test.setTimeout(90_000)
   const errors = collectErrors(page)
   const paths = [
     '/components/card',
     '/components/tabs',
+    '/components/lens',
     '/components/switch',
     '/components/checkbox',
     '/components/slider',
@@ -67,17 +95,25 @@ test('all split component docs & English docs load with zero errors', async ({ p
     '/components/select',
     '/components/dialog',
     '/components/dropdown-menu',
+    '/components/menu',
     '/components/accordion',
     '/components/toast',
     '/components/sweep',
     '/en/',
     '/en/components/button',
+    '/en/components/menu',
   ]
 
   for (const route of paths) {
-    const res = await page.goto(route)
+    const res = await page.goto(route, { waitUntil: 'domcontentloaded' })
     expect(res?.status()).toBe(200)
     await expect(page.locator('.lg-demo-canvas').first()).toBeVisible()
+  }
+
+  for (const guideRoute of ['/guide/layout', '/en/guide/layout']) {
+    const res = await page.goto(guideRoute, { waitUntil: 'domcontentloaded' })
+    expect(res?.status()).toBe(200)
+    await expect(page.locator('.vp-doc h1').first()).toBeVisible()
   }
   expect(errors).toEqual([])
 })

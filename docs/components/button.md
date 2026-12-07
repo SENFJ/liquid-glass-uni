@@ -41,7 +41,10 @@ const onTap = () => console.log('clicked')
 | `material` | `'clear' \| 'tinted'` | `'clear'` | 玻璃材质：透明折射或着色玻璃 |
 | `tint` | `number` | `0.6` | 材质覆盖强度（`0–1`） |
 | `color` | `string` | — | 着色玻璃主色调（如 `#2563eb`） |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸（对应 32 / 40 / 48px 高度） |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | 尺寸（对应 32 / 40 / 48 / 56px 高度） |
+| `icon` / `iconPosition` | `IconName` / `'start' \| 'end'` | — / `'end'` | 内置图标与位置 |
+| `radius` | `number` | 胶囊全圆角 | 自定义圆角半径（px，如 `12` 实现方形圆角） |
+| `swap` / `tempo` | `boolean` / `'default' \| 'quick'` | `true` / 全局节奏 | `label` 变更时启用 `GlassSwap` 逐字模糊过渡与动画节奏 |
 | `pull` | `boolean` | `true` | 按住拖动时是否跟随指针轻微牵引 |
 | `disabled` | `boolean` | `false` | 禁用状态 |
 | `pressed` | `boolean` | — | 无障碍 `aria-pressed` 状态 |

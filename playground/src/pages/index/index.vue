@@ -120,6 +120,11 @@
               :items="menuItems"
               @select="(item) => toast.show(`执行：${item.label}`)"
             />
+            <GlassMenu
+              label="生长菜单"
+              :items="growMenuItems"
+              @select="(item) => toast.show(`菜单：${item.label}`)"
+            />
             <GlassPopover label="气泡说明">
               <GlassPopoverTitle text="WebGL2 单例上下文" />
               <GlassPopoverDescription text="页面内所有玻璃表面共享同一个离屏渲染管线，静止时自动暂停渲染以节省电量。" />
@@ -153,6 +158,7 @@ import {
   GlassDialog,
   GlassDropdownMenu,
   GlassInput,
+  GlassMenu,
   GlassPopover,
   GlassPopoverClose,
   GlassPopoverDescription,
@@ -216,6 +222,22 @@ const menuItems: GlassMenuEntry[] = [
   { value: 'copy', label: '复制组件代码', icon: 'sparkle', shortcut: '⌘C' },
   { value: 'bell', label: '推送测试通知', icon: 'bell' },
   { value: 'settings', label: '性能调优选项', icon: 'settings' },
+]
+
+const growMenuItems: GlassMenuEntry[] = [
+  { value: 'lbl', type: 'label', label: '高级选项' },
+  { value: 'grid', type: 'checkbox', label: '显示参考网格', checked: true },
+  {
+    value: 'move',
+    label: '导出至',
+    icon: 'settings',
+    children: [
+      { value: 'h5', label: 'H5 站点' },
+      { value: 'wx', label: '微信小程序' },
+    ],
+  },
+  { value: 'sep', separator: true },
+  { value: 'del', label: '重置状态', icon: 'close', destructive: true },
 ]
 
 const searchLayers: GlassSearchLayer[] = [

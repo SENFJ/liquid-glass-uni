@@ -33,7 +33,7 @@ import GlassPopupText from './GlassPopupText.vue'
 import GlassMenuRows from './GlassMenuRows.vue'
 import { useValue } from '../logic/model'
 import { useGlassLocale } from '../logic/locale'
-import type { GlassOption } from '../logic/items'
+import type { GlassMenuEntry, GlassOption } from '../logic/items'
 const locale = useGlassLocale()
 const p = withDefaults(
   defineProps<{
@@ -60,7 +60,7 @@ const value = useValue(
   },
 )
 const caption = computed(() => p.options.find((x) => x.value === value.value)?.label ?? placeholderText.value)
-function pick(item: GlassOption) {
+function pick(item: GlassMenuEntry) {
   if (item.disabled) return
   value.value = item.value
   open.value = false

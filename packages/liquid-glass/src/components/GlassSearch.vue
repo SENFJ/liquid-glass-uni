@@ -1,5 +1,10 @@
 <template>
-  <view class="lg-search" :style="controlStyle()" :class="{ 'lg-search--active': focused }">
+  <view
+    class="lg-search"
+    :style="controlStyle()"
+    :data-glass-tempo="pace"
+    :class="{ 'lg-search--active': focused, 'lg-search--arrive': arrive, 'lg-search--quick': pace === 'quick' }"
+  >
     <view v-if="focused" class="lg-search__outside" aria-hidden="true" @click="close" />
     <view
       class="lg-search__box"
@@ -145,6 +150,7 @@ import GlassLayer from './GlassLayer.vue'
 import type { GlassOptics } from '../render/layer'
 import type { GlassSearchLayer, GlassSearchItem } from '../logic/items'
 import { glassId, useValue } from '../logic/model'
+import { useGlassTempo } from '../logic/tempo'
 type Row = { layer: GlassSearchLayer; item: GlassSearchItem }
 const p = withDefaults(
   defineProps<{
@@ -161,6 +167,8 @@ const p = withDefaults(
     tint?: number
     blur?: number
     optics?: GlassOptics
+    arrive?: boolean
+    tempo?: 'quick' | 'default'
   }>(),
   {
     layersAfter: 2000,
@@ -171,6 +179,7 @@ const p = withDefaults(
   },
 )
 const locale = useGlassLocale()
+const pace = useGlassTempo(() => p.tempo)
 const inputEl = ref<HTMLInputElement | null>(null)
 const placeholderText = computed(() => p.placeholder ?? locale.value.searchPlaceholder)
 const emit = defineEmits<{
@@ -409,6 +418,20 @@ const painted = ref(false)
   position: relative;
   width: 100%;
   min-width: 0;
+}
+.lg-search--arrive {
+  animation: lg-search-arrive 0.36s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.lg-search--quick .lg-search__box,
+.lg-search--quick .lg-search__bud {
+  transition-duration: 0.22s !important;
+}
+@keyframes lg-search-arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+    filter: blur(8px);
+  }
 }
 .lg-search--active {
   z-index: 44;

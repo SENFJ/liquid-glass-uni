@@ -1,10 +1,10 @@
 <template>
   <view class="lg-menu-rows">
     <view v-for="(item, i) in items" :key="item.value">
-      <GlassMenuSeparator v-if="item.type === 'separator'" />
-      <GlassMenuLabel v-else-if="item.type === 'label'" :text="item.label" />
+      <GlassMenuSeparator v-if="item.type === 'separator' || item.separator" />
+      <GlassMenuLabel v-else-if="item.type === 'label'" :text="item.label || ''" />
       <GlassMenuSub v-else-if="item.children?.length" :disabled="item.disabled">
-        <GlassMenuSubTrigger :label="item.label" :disabled="item.disabled">
+        <GlassMenuSubTrigger :label="item.label || ''" :disabled="item.disabled">
           <view class="lg-menu-branch-caption">
             <GlassIcon v-if="item.icon" :name="item.icon" :size="16" />
             <view>
@@ -26,6 +26,7 @@
         :role="roleFor(item)"
         :checked="marked(item)"
         :disabled="item.disabled"
+        :destructive="item.destructive"
         :icon="item.icon"
         :shortcut="item.shortcut"
         :index="i"

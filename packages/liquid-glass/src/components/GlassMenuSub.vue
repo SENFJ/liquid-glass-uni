@@ -10,7 +10,9 @@
   </view>
 </template>
 <script setup lang="ts">
+// #ifdef MP-WEIXIN
 defineOptions({ options: { virtualHost: true, styleIsolation: 'shared' } })
+// #endif
 import { computed, inject, onBeforeUnmount, provide, ref, watch } from 'vue'
 import { glassId, useValue } from '../logic/model'
 import { subParts, subGroup, popupParts } from '../logic/parts'

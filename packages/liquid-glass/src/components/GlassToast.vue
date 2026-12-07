@@ -16,7 +16,7 @@
     @focusout="api.resume(item.id)"
   >
     <GlassLayer @drawn="painted = $event"
-      :config="{ tint, blur, swell: false, pull: false, slack: { x: 80, fixedWidth: true } }"
+      :config="{ tint, blur, optics, swell: false, pull: false, slack: { x: 80, fixedWidth: true } }"
     />
     <slot :item="item" :close="close" :action="act">
       <view class="lg-toast__icon"><GlassIcon :name="icon" :size="17" /></view>
@@ -45,8 +45,9 @@ import GlassLayer from './GlassLayer.vue'
 import GlassIcon from './GlassIcon.vue'
 import { useHorizontalDrag } from '../logic/interaction'
 import type { GlassToastItem, GlassToasterApi } from '../logic/toast'
+import type { GlassOptics } from '../render/layer'
 const p = withDefaults(
-  defineProps<{ item: GlassToastItem; api: GlassToasterApi; tint?: number; blur?: number }>(),
+  defineProps<{ item: GlassToastItem; api: GlassToasterApi; tint?: number; blur?: number; optics?: GlassOptics }>(),
   { tint: 0.85, blur: 6 },
 )
 const offset = ref(0)

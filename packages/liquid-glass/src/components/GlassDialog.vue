@@ -28,8 +28,8 @@
           :aria-describedby="description ? id + '-detail' : undefined"
           data-glass-host=""
           tabindex="-1"
-          :aria-role="variant === 'alert' ? 'alertdialog' : 'dialog'"
-          :role="variant === 'alert' ? 'alertdialog' : 'dialog'"
+          :aria-role="isAlert ? 'alertdialog' : 'dialog'"
+          :role="isAlert ? 'alertdialog' : 'dialog'"
         >
           <GlassLayer @drawn="painted = $event" :config="{ ...pane, tint, blur, swell: false, pull: false }" />
           <slot name="content" :confirm="confirm" :cancel="cancel">
@@ -41,7 +41,11 @@
               <GlassDialogFooter>
                 <slot name="footer" :confirm="confirm" :cancel="cancel">
                   <GlassDialogClose :label="cancelText" />
-                  <GlassDialogClose action="confirm" variant="solid" :label="confirmText" />
+                  <GlassDialogClose
+                    action="confirm"
+                    :variant="destructive ? 'destructive' : 'solid'"
+                    :label="confirmText"
+                  />
                 </slot>
               </GlassDialogFooter>
             </GlassDialogContent>
@@ -80,6 +84,8 @@ const p = withDefaults(
     description?: string
     triggerLabel?: string
     variant?: 'modal' | 'alert'
+    alert?: boolean
+    destructive?: boolean
     confirmLabel?: string
     cancelLabel?: string
     dim?: number
@@ -95,6 +101,7 @@ const p = withDefaults(
   },
 )
 const locale = useGlassLocale()
+const isAlert = computed(() => p.alert || p.variant === 'alert')
 const confirmText = computed(() => p.confirmLabel ?? locale.value.dialogConfirm)
 const cancelText = computed(() => p.cancelLabel ?? locale.value.dialogCancel)
 const emit = defineEmits<{ 'update:modelValue': [boolean]; confirm: []; cancel: [] }>()
@@ -140,7 +147,7 @@ function cancel() {
   open.value = false
 }
 function outside() {
-  if (p.variant !== 'alert') cancel()
+  if (!isAlert.value) cancel()
 }
 function key(e: KeyboardEvent) {
   if (e.key === 'Escape') {

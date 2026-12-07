@@ -5,6 +5,7 @@
     :class="['lg-button--' + size, 'lg-button--' + material, { 'lg-wx-painted': painted && !disabled }]"
     :style="buttonStyle"
     data-glass-host=""
+    :data-glass-tempo="pace"
     :disabled="disabled"
     :aria-label="label"
     :aria-pressed="pressed"
@@ -18,11 +19,18 @@
     :tabindex="disabled ? -1 : 0"
     @click="activate"
   >
-    <GlassLayer @drawn="painted = $event" :config="{ material, tint, pull, disabled, color, active: held, contact: native?.contact.value }" />
+    <GlassLayer @drawn="painted = $event" :config="{ material, tint, pull, disabled, color, radius, active: held, contact: native?.contact.value }" />
     <view class="lg-button__body lg-paint" :data-lg-text="label" data-lg-order="4">
-      <slot name="start" />
-      <slot>{{ label }}</slot>
-      <slot name="end" />
+      <slot name="start">
+        <GlassIcon v-if="icon && iconPosition === 'start'" :name="icon" :size="iconSize" :color="iconColor" />
+      </slot>
+      <slot>
+        <GlassSwap v-if="swap && label" :text="label" :tempo="pace" />
+        <template v-else>{{ label }}</template>
+      </slot>
+      <slot name="end">
+        <GlassIcon v-if="icon && iconPosition === 'end'" :name="icon" :size="iconSize" :color="iconColor" />
+      </slot>
     </view>
   </button>
 </template>
@@ -41,20 +49,32 @@ import { controlStyle } from '../static/control-size.js'
 import { useButtonTouch } from '../logic/button-touch'
 // #endif
 import GlassLayer from './GlassLayer.vue'
+import GlassIcon from './GlassIcon.vue'
+import GlassSwap from './GlassSwap.vue'
+import { useGlassTempo } from '../logic/tempo'
+import type { IconName } from '../render/controls/icons'
 const props = withDefaults(
   defineProps<{
     label?: string
     disabled?: boolean
     pressed?: boolean
     formType?: 'submit' | 'reset'
-    size?: 'sm' | 'md' | 'lg'
+    size?: 'sm' | 'md' | 'lg' | 'xl'
     material?: 'clear' | 'tinted'
     tint?: number
     color?: string
+    radius?: number
+    icon?: IconName
+    iconPosition?: 'start' | 'end'
+    swap?: boolean
+    tempo?: 'quick' | 'default'
     pull?: boolean
   }>(),
-  { size: 'md', material: 'clear', tint: 0.6, pull: true, pressed: undefined },
+  { size: 'md', material: 'clear', tint: 0.6, pull: true, iconPosition: 'end', swap: true, pressed: undefined },
 )
+const pace = useGlassTempo(() => props.tempo)
+const iconSize = computed(() => ({ sm: 14, md: 16, lg: 18, xl: 20 })[props.size])
+const iconColor = computed(() => (props.material === 'tinted' ? '#ffffff' : '#1d1d1f'))
 const emit = defineEmits<{ click: [event: any] }>()
 const held = ref(false)
 let native:
@@ -75,6 +95,7 @@ native = useButtonTouch(
 const buttonStyle = computed(() => ({
   ...controlStyle(props.size),
   ...(props.color ? { '--glass-color': props.color } : {}),
+  ...(props.radius != null ? { borderRadius: props.radius + 'px' } : {}),
   ...(native ? { transform: native.transform.value } : {}),
 }))
 function pressDown(e: any) {
@@ -136,6 +157,10 @@ const painted = ref(false)
 .lg-button--lg {
   padding: 0 24px;
   font-size: 15px;
+}
+.lg-button--xl {
+  padding: 0 30px;
+  font-size: 17px;
 }
 .lg-button__body {
   position: relative;

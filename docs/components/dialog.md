@@ -34,7 +34,8 @@ const onCancel = () => console.log('cancel')
 | `modelValue` / `defaultOpen` | `boolean` | `false` | 控制显示状态（支持 `v-model`） |
 | `title` / `description` | `string` | — | 标题与正文说明 |
 | `triggerLabel` | `string` | — | 快捷内置触发按钮文案 |
-| `variant` | `'modal' \| 'alert'` | `'modal'` | `alert` 模式下点击遮罩不关闭 |
+| `variant` / `alert` | `'modal' \| 'alert'` / `boolean` | `'modal'` / `false` | `alert` 模式下点击遮罩不关闭 |
+| `destructive` | `boolean` | `false` | 将默认确认按钮设为红色危险态（`GlassDialogClose` 亦支持 `variant="destructive"`） |
 | `confirmLabel` / `cancelLabel` | `string` | i18n（`确定` / `取消`） | 按钮文案 |
 | `dim` / `tint` / `blur` | `number` | `0.22` / `0.83` / `12` | 遮罩暗度与玻璃表面参数 |
 

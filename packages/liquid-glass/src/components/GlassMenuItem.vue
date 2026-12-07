@@ -3,7 +3,7 @@
     :role="role"
     :tabindex="disabled ? -1 : 0"
     class="lg-menu-row"
-    :class="{ 'lg-menu-row--selected': checked }"
+    :class="{ 'lg-menu-row--selected': checked, 'lg-menu-row--destructive': destructive }"
     data-glass-item=""
     :data-disabled="disabled ? '' : undefined"
     :style="{ ...controlStyle(), '--glass-i': index }"
@@ -15,7 +15,7 @@
     @keydown="activateWithKey"
     @click="select"
   >
-    <GlassIcon v-if="icon" :name="icon" :size="16" />
+    <GlassIcon v-if="icon" :name="icon" :size="16" :color="destructive ? '#dc2626' : '#343b48'" />
     <view class="lg-menu-copy">
       <slot>
         <text>{{ label }}</text>
@@ -47,6 +47,7 @@ const p = withDefaults(
     description?: string
     icon?: IconName
     disabled?: boolean
+    destructive?: boolean
     checked?: boolean
     index?: number
     shortcut?: string

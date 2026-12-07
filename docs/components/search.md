@@ -40,6 +40,8 @@ const onSelect = (item: any) => console.log(item)
 | `placeholder` / `empty` | `string` | i18n | 占位文字与空结果文案 |
 | `layersAfter` | `number` | `2000` | 聚焦后弹出层级水滴的延迟毫秒数 |
 | `limit` | `number` | `50` | 最大返回条数 |
+| `arrive` | `boolean` | `false` | 挂载时播放由模糊缩放浮现的入场动效（适合快捷键唤起搜索） |
+| `tempo` | `'default' \| 'quick'` | 全局节奏 | 展开与水滴过渡节奏 |
 | `material` / `tint` / `blur` | `'clear' \| 'tinted'` / `number` | `'clear'` / `0.74` / `3.5` | 玻璃材质参数 |
 
 - **Events**: `@update:modelValue`, `@layer-change`, `@select(item, layer)`, `@error`

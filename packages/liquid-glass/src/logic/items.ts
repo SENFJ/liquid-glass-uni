@@ -6,8 +6,11 @@ export type GlassOption = {
   disabled?: boolean
   icon?: IconName
 }
-export type GlassMenuEntry = GlassOption & {
+export type GlassMenuEntry = Omit<GlassOption, 'label'> & {
+  label?: string
   type?: 'item' | 'checkbox' | 'radio' | 'separator' | 'label'
+  separator?: boolean
+  destructive?: boolean
   checked?: boolean
   group?: string
   shortcut?: string

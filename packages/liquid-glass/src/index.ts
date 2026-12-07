@@ -16,6 +16,7 @@ export { default as GlassCheckbox } from './components/GlassCheckbox.vue'
 export { default as GlassDialog } from './components/GlassDialog.vue'
 export { default as GlassDropdownMenu } from './components/GlassDropdownMenu.vue'
 export { default as GlassIcon } from './components/GlassIcon.vue'
+export { default as Icon } from './components/GlassIcon.vue'
 export { default as GlassInput } from './components/GlassInput.vue'
 export { default as GlassLayer } from './components/GlassLayer.vue'
 export { default as GlassLens } from './components/GlassLens.vue'
@@ -55,13 +56,16 @@ export { default as GlassButtonGroupSeparator } from './components/GlassButtonGr
 export { default as GlassButtonGroupText } from './components/GlassButtonGroupText.vue'
 export { default as GlassInputError } from './components/GlassInputError.vue'
 
-export { glassTempo, setGlassTempo, QUICK, type GlassTempo } from './render/engine'
+export { glassTempo, setGlassTempo, QUICK, SPRINGS, TEMPO_CSS, type GlassTempo } from './render/engine'
+export { PALETTES, type PaletteName, type Palette, type WaveStyle } from './render/glass-wave-model'
+export { SWEEP, type SweepFrom, type SweepLook, type SweepWave } from './render/sweep-tuning'
 export { useGlassTempo } from './logic/tempo'
 export type { GlassActionSweep } from './logic/sweep'
 
 // #ifdef H5
-export { GLASS_CSS, followGlass } from './render/layer'
-export { sweepPage, sweepFrom } from './render/glass-sweep'
+export { GLASS_CSS, followGlass, lightGlass } from './render/layer'
+export { sweepPage, sweepFrom, warmSweep, pullPage, SWEEP_CSS, type SweepOptions } from './render/glass-sweep'
+export { WaveRenderer } from './render/glass-wave-renderer'
 export { installGlassStyles } from './render/host'
 // #endif
 

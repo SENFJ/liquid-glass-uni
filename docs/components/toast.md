@@ -38,4 +38,6 @@ await toast.promise(syncTask(), {
 | `maxVisible` | `number` | `3` | 同时展示的最大堆叠数 |
 | `expanded` | `boolean` | `false` | 默认是否展开堆叠 |
 | `offset` | `number` | `16` | 边缘间距（px） |
+| `title` / `labels` | `string` / `{ less?: string; clear?: string }` | — | 多条通知展开时顶部控制栏标题及“收起/清空”按钮文案 |
+| `optics` | `GlassOptics` | — | 自定义玻璃光学参数 |
 | `gather` | `boolean` | `true` | H5/Web 新通知弹出时是否启用屏幕汇聚光效 |

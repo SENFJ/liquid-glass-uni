@@ -3,14 +3,16 @@
     <div class="lg-demo-col">
       <GlassInput
         v-model="email"
-        label="开发者邮箱"
-        placeholder="输入邮箱，例如 dev@liquidglass.dev"
+        label="开发者站点（磨砂玻璃 + 前后缀）"
+        placeholder="liquid-glass"
+        start="https://"
+        end=".dev"
         :size="size"
         :material="material"
         :clearable="clearable"
         :password="password"
-        :check="(v) => (v && !v.includes('@') ? '邮箱格式不正确（需包含 @）' : undefined)"
-        @confirm="(v) => toast.success(`已提交：${v}`)"
+        :check="(v) => (v && v.includes(' ') ? '域名不能包含空格' : undefined)"
+        @confirm="(v) => toast.success(`已提交：https://${v}.dev`)"
       />
     </div>
     <p class="lg-demo-note">输入文字后右侧自动分裂出清除水滴；失焦或回车触发校验抖动</p>
@@ -54,13 +56,14 @@ const password = ref(false)
 
 const snippet = computed(
   () => `<GlassInput
-  v-model="email"
-  label="开发者邮箱"
+  v-model="domain"
+  label="开发者站点"
+  start="https://"
+  end=".dev"
   size="${size.value}"
   material="${material.value}"
   :clearable="${clearable.value}"
   :password="${password.value}"
-  :check="(v) => (v && !v.includes('@') ? '邮箱格式不正确' : undefined)"
 />`,
 )
 </script>

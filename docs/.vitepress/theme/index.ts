@@ -23,6 +23,8 @@ import SelectDemo from './demos/SelectDemo.vue'
 import DialogDemo from './demos/DialogDemo.vue'
 import PopoverDemo from './demos/PopoverDemo.vue'
 import DropdownMenuDemo from './demos/DropdownMenuDemo.vue'
+import MenuDemo from './demos/MenuDemo.vue'
+import LensDemo from './demos/LensDemo.vue'
 import AccordionDemo from './demos/AccordionDemo.vue'
 import ToastDemo from './demos/ToastDemo.vue'
 import SweepDemo from './demos/SweepDemo.vue'
@@ -70,6 +72,8 @@ export default {
     app.component('DialogDemo', DialogDemo)
     app.component('PopoverDemo', PopoverDemo)
     app.component('DropdownMenuDemo', DropdownMenuDemo)
+    app.component('MenuDemo', MenuDemo)
+    app.component('LensDemo', LensDemo)
     app.component('AccordionDemo', AccordionDemo)
     app.component('ToastDemo', ToastDemo)
     app.component('SweepDemo', SweepDemo)

@@ -11,6 +11,17 @@
     @focusin="hovering = true"
     @focusout="hovering = false"
   >
+    <view v-if="unfold && visible.length > 1" class="lg-toaster__bar">
+      <text class="lg-toaster__title">{{ title || labelText }}</text>
+      <view class="lg-toaster__bar-actions">
+        <button type="button" class="lg-toaster__btn" @click="hovering = false">
+          {{ labels?.less || locale.accordionClose }}
+        </button>
+        <button type="button" class="lg-toaster__btn" @click="api.dismiss()">
+          {{ labels?.clear || locale.popoverClose }}
+        </button>
+      </view>
+    </view>
     <view
       v-for="(item, i) in visible"
       :key="item.id"
@@ -20,7 +31,7 @@
       @click="i > 0 && (hovering = true)"
     >
       <slot :item="item" :api="api">
-        <GlassToast :item="item" :api="api" :tint="tint" :blur="blur" />
+        <GlassToast :item="item" :api="api" :tint="tint" :blur="blur" :optics="optics" />
       </slot>
     </view>
   </view>
@@ -47,8 +58,11 @@ const p = withDefaults(
     maxVisible?: number
     offset?: number
     label?: string
+    title?: string
+    labels?: { less?: string; clear?: string }
     tint?: number
     blur?: number
+    optics?: import('../render/layer').GlassOptics
     gather?: boolean
   }>(),
   {
@@ -111,6 +125,37 @@ onBeforeUnmount(() => release?.())
 .lg-toaster--center {
   left: 50%;
   transform: translateX(-50%);
+}
+.lg-toaster__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 6px;
+  pointer-events: auto;
+  font:
+    600 12px/1.2 'PingFang SC',
+    sans-serif;
+  color: #334155;
+}
+.lg-toaster__bar-actions {
+  display: flex;
+  gap: 6px;
+}
+.lg-toaster__btn {
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #1e293b;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.lg-toaster__btn::after {
+  border: 0;
 }
 .lg-toaster__slot {
   position: relative;

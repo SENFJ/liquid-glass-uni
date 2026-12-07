@@ -21,13 +21,16 @@
           material,
           tint,
           blur,
+          optics: mergedOptics,
           droplet: showClear ? 'apart' : 'merged',
           swell: false,
           pull: false,
         }"
       />
       <view class="lg-field__main">
-        <slot name="start" />
+        <slot name="start">
+          <text v-if="start" class="lg-field__affix" @click="focus">{{ start }}</text>
+        </slot>
         <input
           ref="inputEl"
           :id="fieldId"
@@ -49,7 +52,9 @@
           @confirm="confirm"
           @keydown.enter="confirm"
         />
-        <slot name="end" />
+        <slot name="end">
+          <text v-if="end" class="lg-field__affix" @click="focus">{{ end }}</text>
+        </slot>
       </view>
       <button
         @keydown="activateWithKey"
@@ -83,14 +88,33 @@ import GlassIcon from './GlassIcon.vue'
 import GlassInputError from './GlassInputError.vue'
 import { glassId, useValue } from '../logic/model'
 import { useGlassLocale } from '../logic/locale'
+import type { GlassOptics } from '../render/layer'
 const locale = useGlassLocale()
 const inputEl = ref<HTMLInputElement | null>(null)
+// Matches upstream PR #88 (input-frosted) / Search's field glass optics.
+const INPUT_OPTICS: GlassOptics = {
+  outlineColor: '#000000',
+  outlineAlpha: 0.13,
+  outlineWidth: 0.85,
+  inner: 0.25,
+  reflection: 0.25,
+  caustic: 0.25,
+  rim: 0.75,
+  mirror: 0.25,
+  saturation: 2,
+  shadow: 1.74,
+  shadowSoftness: 4.17,
+  shadowOffset: 1.82,
+  shadowFlush: true,
+}
 const p = withDefaults(
   defineProps<{
     modelValue?: string
     defaultValue?: string
     label?: string
     placeholder?: string
+    start?: string
+    end?: string
     name?: string
     type?: 'text' | 'number' | 'digit' | 'idcard'
     password?: boolean
@@ -104,6 +128,7 @@ const p = withDefaults(
     size?: 'sm' | 'md' | 'lg'
     tint?: number
     blur?: number
+    optics?: GlassOptics
     shake?: boolean
   }>(),
   {
@@ -112,12 +137,13 @@ const p = withDefaults(
     size: 'md',
     clearable: true,
     maxlength: -1,
-    tint: 0.72,
-    blur: 3,
+    tint: 0.74,
+    blur: 3.5,
     material: 'clear',
     shake: true,
   },
 )
+const mergedOptics = computed<GlassOptics>(() => ({ ...INPUT_OPTICS, ...p.optics }))
 const emit = defineEmits<{
   'update:modelValue': [string]
   clear: []
@@ -192,6 +218,14 @@ const painted = ref(false)
     500 13px/1.4 'PingFang SC',
     sans-serif;
   margin-bottom: 7px;
+}
+.lg-field__affix {
+  flex: none;
+  color: #647082;
+  font:
+    500 13px/1 'PingFang SC',
+    sans-serif;
+  user-select: none;
 }
 .lg-field__shell {
   display: flex;

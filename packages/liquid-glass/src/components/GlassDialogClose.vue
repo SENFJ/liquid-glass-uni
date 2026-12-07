@@ -1,7 +1,8 @@
 <template>
   <GlassButton
     :label="label"
-    :material="variant === 'solid' ? 'tinted' : 'clear'"
+    :material="variant === 'solid' || variant === 'destructive' ? 'tinted' : 'clear'"
+    :color="variant === 'destructive' ? '#dc2626' : undefined"
     :disabled="disabled"
     @click="close"
   >
@@ -18,7 +19,7 @@ import { dialogParts } from '../logic/parts'
 const p = withDefaults(
   defineProps<{
     label?: string
-    variant?: 'solid' | 'quiet'
+    variant?: 'solid' | 'quiet' | 'destructive'
     action?: 'confirm' | 'cancel'
     disabled?: boolean
   }>(),

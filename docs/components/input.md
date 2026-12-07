@@ -32,13 +32,14 @@ const email = ref('')
 | --- | --- | --- | --- |
 | `modelValue` / `defaultValue` | `string` | `''` | 输入值 |
 | `label` / `placeholder` | `string` | — | 标题与占位文字 |
+| `start` / `end` | `string` | — | 输入框内左右固定前后缀文案（亦可用 `#start` / `#end` 插槽） |
 | `type` | `'text' \| 'number' \| 'digit' \| 'idcard'` | `'text'` | 键盘输入类型 |
 | `password` | `boolean` | `false` | 密码掩码模式 |
 | `clearable` | `boolean` | `true` | 有内容时是否分裂显示清除水滴 |
 | `error` / `check` | `string` / `(val: string) => string \| undefined` | — | 外部错误或校验函数 |
 | `shake` | `boolean` | `true` | 校验失败时是否触发横向轻抖 |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸规格 |
-| `material` / `tint` / `blur` | `'clear' \| 'tinted'` / `number` | `'clear'` / `0.72` / `3` | 玻璃材质参数 |
+| `material` / `tint` / `blur` / `optics` | `'clear' \| 'tinted'` / `number` / `GlassOptics` | `'clear'` / `0.74` / `3.5` | 磨砂玻璃材质（默认与 `GlassSearch` 保持一致） |
 
 - **Events**: `@update:modelValue`, `@clear`, `@confirm`, `@blur`
 - **Expose**: `{ focus, validate, clear }`

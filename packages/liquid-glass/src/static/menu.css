@@ -28,6 +28,13 @@
 .lg-menu-row--selected {
   color: #245ea8;
 }
+.lg-menu-row--destructive {
+  color: #dc2626;
+}
+.lg-menu-row--destructive:hover,
+.lg-menu-row--destructive.lg-menu-row--hover {
+  background: rgba(220, 38, 38, 0.1);
+}
 .lg-menu-row--hover,
 .lg-menu-row:hover,
 .lg-menu-row:focus-visible {
