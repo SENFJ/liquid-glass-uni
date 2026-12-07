@@ -1,10 +1,26 @@
 # GlassButton (Press)
 
-Clear or tinted refracting glass button that swells under pointer/touch contact and tracks drag pull.
+Clear or tinted refracting glass button that swells under pointer/touch contact, bends lines behind its rim, and tracks drag pull.
 
-## Live Interactive Demo
+## Clear Glass over a Precision Grid
 
 <ButtonDemo />
+
+## Every Prop, Side by Side
+
+<ButtonPropsDemo />
+
+## Over Colour with a Scrim
+
+<ButtonScrimDemo />
+
+## Square Corners
+
+<ButtonCornersDemo />
+
+## Hold and Drag (`pull`)
+
+<ButtonPullDemo />
 
 ## Usage
 
@@ -12,6 +28,7 @@ Clear or tinted refracting glass button that swells under pointer/touch contact 
 <template>
   <GlassButton label="Clear Glass" @click="onTap" />
   <GlassButton label="Tinted Glass" material="tinted" color="#2563eb" size="lg" />
+  <GlassButton label="Square Corners" :radius="16" size="xl" :tint="0.3" />
 </template>
 
 <script setup lang="ts">
@@ -20,5 +37,5 @@ const onTap = () => console.log('clicked')
 </script>
 ```
 
-- **Props**: `label`, `material` (`'clear' | 'tinted'`), `tint` (`0.6`), `color`, `size` (`'sm' | 'md' | 'lg'`), `pull` (`true`), `disabled`, `pressed`, `formType`
+- **Props**: `label`, `material` (`'clear' | 'tinted'`), `tint` (`0.6`), `color`, `size` (`'sm' | 'md' | 'lg' | 'xl'`), `icon`, `iconPosition`, `radius`, `round`, `swap`, `tempo`, `pull` (`true`), `disabled`, `pressed`, `formType`
 - **Events**: `@click`

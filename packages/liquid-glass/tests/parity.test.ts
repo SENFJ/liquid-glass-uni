@@ -65,6 +65,28 @@ describe('upstream parity components, props, and exports', () => {
     expect(btn.getAttribute('aria-label')).toBe('已保存 ✓')
 
     app.unmount()
+
+    // Round icon button & light-tinted white button auto-contrast
+    const el2 = document.createElement('div')
+    document.body.appendChild(el2)
+    const app2 = createApp(
+      defineComponent({
+        setup() {
+          return () =>
+            h('div', [
+              h(GlassButton, { material: 'tinted', color: '#ffffff', label: '分享' }),
+              h(GlassButton, { round: true, 'aria-label': '添加' }, () => '+'),
+            ])
+        },
+      }),
+    )
+    app2.mount(el2)
+    await nextTick()
+    expect(el2.querySelector('.lg-button--light-tint')).toBeTruthy()
+    const roundBtn = el2.querySelector('.lg-button--round') as HTMLButtonElement
+    expect(roundBtn).toBeTruthy()
+    expect(roundBtn.getAttribute('aria-label')).toBe('添加')
+    app2.unmount()
   })
 
   it('supports frosted GlassInput start and end affixes', async () => {

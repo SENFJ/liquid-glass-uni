@@ -2,12 +2,20 @@
   <button
     @keydown="activateWithKey"
     class="lg-button"
-    :class="['lg-button--' + size, 'lg-button--' + material, { 'lg-wx-painted': painted && !disabled }]"
+    :class="[
+      'lg-button--' + size,
+      'lg-button--' + material,
+      {
+        'lg-button--round': round,
+        'lg-button--light-tint': isLightTinted,
+        'lg-wx-painted': painted && !disabled,
+      },
+    ]"
     :style="buttonStyle"
     data-glass-host=""
     :data-glass-tempo="pace"
     :disabled="disabled"
-    :aria-label="label"
+    :aria-label="label || undefined"
     :aria-pressed="pressed"
     :form-type="formType"
     hover-class="none"
@@ -19,7 +27,10 @@
     :tabindex="disabled ? -1 : 0"
     @click="activate"
   >
-    <GlassLayer @drawn="painted = $event" :config="{ material, tint, pull, disabled, color, radius, active: held, contact: native?.contact.value }" />
+    <GlassLayer
+      @drawn="painted = $event"
+      :config="{ material, tint, pull, disabled, color, radius, active: held, contact: native?.contact.value }"
+    />
     <view class="lg-button__body lg-paint" :data-lg-text="label" data-lg-order="4">
       <slot name="start">
         <GlassIcon v-if="icon && iconPosition === 'start'" :name="icon" :size="iconSize" :color="iconColor" />
@@ -53,6 +64,24 @@ import GlassIcon from './GlassIcon.vue'
 import GlassSwap from './GlassSwap.vue'
 import { useGlassTempo } from '../logic/tempo'
 import type { IconName } from '../render/controls/icons'
+
+function isLightHex(hex?: string): boolean {
+  if (!hex) return false
+  const clean = hex.trim().replace(/^#/, '')
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return false
+  const r = parseInt(full.slice(0, 2), 16) / 255
+  const g = parseInt(full.slice(2, 4), 16) / 255
+  const b = parseInt(full.slice(4, 6), 16) / 255
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.72
+}
+
 const props = withDefaults(
   defineProps<{
     label?: string
@@ -64,6 +93,7 @@ const props = withDefaults(
     tint?: number
     color?: string
     radius?: number
+    round?: boolean
     icon?: IconName
     iconPosition?: 'start' | 'end'
     swap?: boolean
@@ -73,8 +103,11 @@ const props = withDefaults(
   { size: 'md', material: 'clear', tint: 0.6, pull: true, iconPosition: 'end', swap: true, pressed: undefined },
 )
 const pace = useGlassTempo(() => props.tempo)
+const isLightTinted = computed(() => props.material === 'tinted' && isLightHex(props.color))
 const iconSize = computed(() => ({ sm: 14, md: 16, lg: 18, xl: 20 })[props.size])
-const iconColor = computed(() => (props.material === 'tinted' ? '#ffffff' : '#1d1d1f'))
+const iconColor = computed(() =>
+  props.material === 'tinted' ? (isLightTinted.value ? '#171717' : '#ffffff') : '#1d1d1f',
+)
 const emit = defineEmits<{ click: [event: any] }>()
 const held = ref(false)
 let native:
@@ -94,6 +127,7 @@ native = useButtonTouch(
 // #endif
 const buttonStyle = computed(() => ({
   ...controlStyle(props.size),
+  ...(props.size === 'xl' ? { '--lg-control-height': '64px' } : {}),
   ...(props.color ? { '--glass-color': props.color } : {}),
   ...(props.radius != null ? { borderRadius: props.radius + 'px' } : {}),
   ...(native ? { transform: native.transform.value } : {}),
@@ -131,7 +165,7 @@ const painted = ref(false)
   border: 1px solid rgba(60, 60, 67, 0.12);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.68);
-  color: #1d1d1f;
+  color: #171717;
   font:
     600 14px/1.15 'PingFang SC',
     -apple-system,
@@ -139,19 +173,30 @@ const painted = ref(false)
   cursor: pointer;
   overflow: visible;
   white-space: nowrap;
+  user-select: none;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
+}
+.lg-button[data-glass-tone='dark'] {
+  color: #ffffff;
+}
+.lg-button[data-glass-tone='light'] {
+  color: #171717;
 }
 .lg-button::after {
   border: 0;
 }
 .lg-button--tinted {
   background: var(--glass-color, #325fde);
-  color: white;
+  color: #ffffff;
   border-color: transparent;
 }
+.lg-button--light-tint {
+  color: #171717;
+  border-color: rgba(0, 0, 0, 0.15);
+}
 .lg-button--sm {
-  padding: 0 14px;
+  padding: 0 16px;
   font-size: 13px;
 }
 .lg-button--lg {
@@ -159,8 +204,12 @@ const painted = ref(false)
   font-size: 15px;
 }
 .lg-button--xl {
-  padding: 0 30px;
-  font-size: 17px;
+  padding: 0 32px;
+  font-size: 18px;
+}
+.lg-button--round {
+  width: var(--lg-control-height);
+  padding: 0 !important;
 }
 .lg-button__body {
   position: relative;
@@ -168,8 +217,11 @@ const painted = ref(false)
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   scale: var(--glass-bend, 1);
+}
+.lg-button__body svg {
+  flex-shrink: 0;
 }
 .lg-button[disabled] {
   opacity: 0.45;

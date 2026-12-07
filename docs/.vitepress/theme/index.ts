@@ -8,6 +8,10 @@ import './custom.css'
 import DemoStage from './components/DemoStage.vue'
 import HomeShowcase from './components/HomeShowcase.vue'
 import ButtonDemo from './demos/ButtonDemo.vue'
+import ButtonPropsDemo from './demos/ButtonPropsDemo.vue'
+import ButtonScrimDemo from './demos/ButtonScrimDemo.vue'
+import ButtonCornersDemo from './demos/ButtonCornersDemo.vue'
+import ButtonPullDemo from './demos/ButtonPullDemo.vue'
 import ActionButtonDemo from './demos/ActionButtonDemo.vue'
 import TabsDemo from './demos/TabsDemo.vue'
 import BadgeDemo from './demos/BadgeDemo.vue'
@@ -58,6 +62,10 @@ export default {
     app.component('DemoStage', DemoStage)
     app.component('HomeShowcase', HomeShowcase)
     app.component('ButtonDemo', ButtonDemo)
+    app.component('ButtonPropsDemo', ButtonPropsDemo)
+    app.component('ButtonScrimDemo', ButtonScrimDemo)
+    app.component('ButtonCornersDemo', ButtonCornersDemo)
+    app.component('ButtonPullDemo', ButtonPullDemo)
     app.component('ActionButtonDemo', ActionButtonDemo)
     app.component('TabsDemo', TabsDemo)
     app.component('BadgeDemo', BadgeDemo)

@@ -27,19 +27,20 @@ test('homepage showcase renders and responds to interactions with zero errors', 
   expect(errors).toEqual([])
 })
 
-test('GlassButton page supports live optical parameter controls and code viewer', async ({ page }) => {
+test('GlassButton page renders all upstream demos and live code viewer', async ({ page }) => {
   const errors = collectErrors(page)
-  await page.goto('/components/button')
-  await expect(page.getByRole('button', { name: '实时调参按钮' })).toBeVisible()
+  await page.goto('/components/button', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('button', { name: '播放' })).toBeVisible()
 
-  await page.getByRole('button', { name: '实时调参按钮' }).click()
-  await expect(page.getByText('点击次数：1')).toBeVisible()
+  await page.getByRole('button', { name: '播放' }).click()
+  await expect(page.getByRole('button', { name: '播放中' })).toBeVisible()
 
-  await page.getByRole('button', { name: '保存更改' }).click()
-  await expect(page.getByRole('button', { name: '已保存 ✓' })).toBeVisible()
+  await expect(page.getByText('追逐北极光')).toBeVisible()
+  await expect(page.getByRole('button', { name: '新建项目' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '按住并拖动' })).toBeVisible()
 
-  await page.getByRole('button', { name: '查看完整源码' }).click()
-  await expect(page.locator('.lg-demo-code-panel')).toContainText('<GlassButton')
+  await page.getByRole('button', { name: '查看完整源码' }).first().click()
+  await expect(page.locator('.lg-demo-code-panel').first()).toContainText('<GlassButton')
   expect(errors).toEqual([])
 })
 
