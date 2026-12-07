@@ -4,6 +4,14 @@
 
 <TabsDemo />
 
+### Icons & Side Action (`icon` + `action`)
+
+<TabsIconsDemo />
+
+### Mobile Scroll Rail & Floating Dock (`scroll` / `equal` + `dark`)
+
+<TabsMobileDemo />
+
 ## GlassActionButton (Merge)
 
 <ActionButtonDemo />

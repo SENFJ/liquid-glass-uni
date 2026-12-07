@@ -76,7 +76,10 @@
   min-width: 0;
   height: var(--lg-control-height);
   border-radius: 999px;
-  background-color: #f2f2f2;
+  background-color: rgba(0, 0, 0, 0.05);
+}
+.lg-tabs-scroll-frame--dark {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 .lg-tabs-viewport { display: block; width: 100%; min-width: 0; height: calc(var(--lg-control-height) + 16px); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .lg-tabs-viewport::-webkit-scrollbar { display: none; }
@@ -93,6 +96,7 @@
   inset: 0;
   border-radius: inherit;
   background-color: var(--lg-pill);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   pointer-events: none;
 }
 .lg-tabs__icon, .lg-tabs__label { position: relative; z-index: 20; flex: none; }

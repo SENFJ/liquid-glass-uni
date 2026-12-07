@@ -27,17 +27,17 @@ test('homepage showcase renders and responds to interactions with zero errors', 
   expect(errors).toEqual([])
 })
 
-test('GlassButton page renders all upstream demos and live code viewer', async ({ page }) => {
+test('GlassButton page renders all original demos and live code viewer', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('/components/button', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('button', { name: '播放' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '启动液态玻璃' })).toBeVisible()
 
-  await page.getByRole('button', { name: '播放' }).click()
-  await expect(page.getByRole('button', { name: '播放中' })).toBeVisible()
+  await page.getByRole('button', { name: '启动液态玻璃' }).click()
+  await expect(page.getByRole('button', { name: '引擎运行中' })).toBeVisible()
 
-  await expect(page.getByText('追逐北极光')).toBeVisible()
-  await expect(page.getByRole('button', { name: '新建项目' })).toBeVisible()
-  await expect(page.getByRole('button', { name: '按住并拖动' })).toBeVisible()
+  await expect(page.getByText('暮色山脊', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '创建应用' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '按住向四周拖拽' })).toBeVisible()
 
   await page.getByRole('button', { name: '查看完整源码' }).first().click()
   await expect(page.locator('.lg-demo-code-panel').first()).toContainText('<GlassButton')
@@ -55,6 +55,20 @@ test('GlassPopover supports both shortcut title/description props and slot mode'
   await page.getByRole('button', { name: '插槽定制气泡' }).click()
   await expect(page.getByText('完全自由组合')).toBeVisible()
   await page.getByRole('button', { name: '我知道了' }).click()
+  expect(errors).toEqual([])
+})
+
+test('GlassTabs page renders original platform, studio icon, and mobile dock demos cleanly', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('/components/tabs', { waitUntil: 'domcontentloaded' })
+  await page.getByRole('radiogroup', { name: '运行平台' }).getByRole('radio', { name: '微信小程序' }).click()
+  await expect(page.getByText('原生 wxcomponents')).toBeVisible()
+
+  await page.getByRole('button', { name: '调色' }).click()
+  await expect(page.getByText('已应用电影调色 LUT #1')).toBeVisible()
+
+  await page.getByRole('radio', { name: '灵感' }).click()
+  await expect(page.getByText('收藏的跨端界面与着色器方案')).toBeVisible()
   expect(errors).toEqual([])
 })
 

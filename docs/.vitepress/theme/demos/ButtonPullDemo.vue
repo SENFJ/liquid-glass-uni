@@ -2,56 +2,63 @@
   <DemoStage
     default-wallpaper="studio"
     bleed
-    :min-height="280"
+    :min-height="310"
     filename="glass-button-pull.vue"
     :code="snippet"
   >
-    <div class="pull-stage">
-      <!-- 61 道精密标尺刻度线，直观参照按住拖拽时的凝胶拉伸与相邻液滴融合 -->
-      <div class="pull-ruler" aria-hidden="true">
-        <span
-          v-for="tick in ticks"
-          :key="tick.id"
-          class="pull-tick"
-          :style="{ height: tick.height + 'px', opacity: tick.opacity }"
-        />
+    <div class="arena-stage">
+      <!-- 原创二维坐标点阵靶场：直观参照上下左右任意角度的凝胶牵引与 < 6px 液滴桥接 -->
+      <div class="arena-dots" aria-hidden="true" />
+      <span class="arena-ring arena-ring--inner" aria-hidden="true" />
+      <span class="arena-ring arena-ring--outer" aria-hidden="true" />
+
+      <div class="arena-cluster">
+        <div class="arena-row">
+          <GlassButton
+            size="lg"
+            :tint="0.18"
+            round
+            :aria-label="isEn ? 'Previous' : '上一项'"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </GlassButton>
+
+          <GlassButton
+            size="lg"
+            :tint="0.18"
+            :label="isEn ? 'Drag toward neighbours' : '按住向四周拖拽'"
+          />
+
+          <GlassButton
+            size="lg"
+            material="tinted"
+            color="#2563eb"
+            round
+            :aria-label="isEn ? 'Next' : '下一项'"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </GlassButton>
+        </div>
+
+        <div class="arena-compare">
+          <GlassButton
+            size="md"
+            :pull="false"
+            :label="isEn ? 'Locked reference (pull=false)' : '锁定对照按钮 (pull=false)'"
+          />
+        </div>
       </div>
-
-      <GlassButton
-        size="lg"
-        :tint="0.2"
-        round
-        :aria-label="isEn ? 'Add' : '添加'"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-      </GlassButton>
-
-      <GlassButton
-        size="lg"
-        :tint="0.2"
-        :label="isEn ? 'Hold and drag' : '按住并拖动'"
-      />
-
-      <GlassButton
-        size="lg"
-        material="tinted"
-        color="#171717"
-        round
-        :aria-label="isEn ? 'Record' : '语音'"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="9" y="2" width="6" height="12" rx="3" />
-          <path d="M5 10a7 7 0 0 0 14 0M12 19v3" />
-        </svg>
-      </GlassButton>
     </div>
+
     <p class="lg-demo-note">
       {{
         isEn
-          ? 'Hold any button and drag it toward its neighbour — under 6 px they melt into one liquid body.'
-          : '按住任意圆形或胶囊按钮向相邻按钮方向拖动：间距小于 6px 时，两块玻璃会自动融合成一体。'
+          ? 'Drag any top button in 360° against the dot grid to feel elastic pull, or pull two buttons within 6 px to watch them fuse.'
+          : '在点阵靶场上向任意角度拖动上排按钮可感受凝胶拉伸；将相邻按钮拉近至 6px 以内会自动产生液滴融合。'
       }}
     </p>
   </DemoStage>
@@ -66,50 +73,86 @@ import DemoStage from '../components/DemoStage.vue'
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
 
-const TICKS = 61
-const ticks = Array.from({ length: TICKS }, (_, i) => ({
-  id: i,
-  height: i % 10 === 0 ? 112 : i % 5 === 0 ? 80 : 40,
-  opacity: Math.min(1, (1 - Math.abs(i - (TICKS - 1) / 2) / ((TICKS - 1) / 2)) / 0.4),
-}))
+const snippet = `<!-- 开启弹性牵引与相邻液滴融合（默认 pull=true） -->
+<GlassButton size="lg" :tint="0.18" round aria-label="上一项"><ChevronLeft /></GlassButton>
+<GlassButton size="lg" :tint="0.18" label="按住向四周拖拽" />
+<GlassButton size="lg" material="tinted" color="#2563eb" round aria-label="下一项"><ChevronRight /></GlassButton>
 
-const snippet = `<GlassButton size="lg" :tint="0.2" round aria-label="添加"><PlusIcon /></GlassButton>
-<GlassButton size="lg" :tint="0.2" label="按住并拖动" />
-<GlassButton size="lg" material="tinted" color="#171717" round aria-label="语音"><MicIcon /></GlassButton>`
+<!-- 关闭拖拽牵引，保持原位 -->
+<GlassButton size="md" :pull="false" label="锁定对照按钮 (pull=false)" />`
 </script>
 
 <style scoped>
-.pull-stage {
+.arena-stage {
   position: relative;
   isolation: isolate;
   width: 100%;
-  height: 244px;
+  height: 256px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
   overflow: hidden;
 }
 
-.pull-ruler {
+.arena-dots {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.2) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse 68% 72% at center, #000 35%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 72% at center, #000 35%, transparent 80%);
+}
+
+.arena-ring {
   position: absolute;
   top: 50%;
   left: 50%;
   z-index: -1;
   transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  gap: 7px;
+  border-radius: 999px;
+  border: 1px dashed rgba(37, 99, 235, 0.2);
   pointer-events: none;
 }
 
-.pull-tick {
-  width: 1px;
-  background: rgba(0, 0, 0, 0.16);
+.arena-ring--inner {
+  width: 240px;
+  height: 120px;
 }
 
-:global(.lg-theme-dark) .pull-tick,
-:global(.dark) .pull-tick {
-  background: rgba(255, 255, 255, 0.2);
+.arena-ring--outer {
+  width: 380px;
+  height: 196px;
+}
+
+.arena-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.arena-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.arena-compare {
+  display: flex;
+  justify-content: center;
+}
+
+:global(.lg-theme-dark) .arena-dots,
+:global(.dark) .arena-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.24) 1.25px, transparent 1.25px);
+}
+
+:global(.lg-theme-dark) .arena-ring,
+:global(.dark) .arena-ring {
+  border-color: rgba(96, 165, 250, 0.28);
 }
 </style>

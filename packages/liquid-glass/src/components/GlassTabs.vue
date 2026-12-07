@@ -1,5 +1,11 @@
 <template>
-  <view :class="layout === 'scroll' ? 'lg-tabs-scroll-frame' : 'lg-tabs-contents'" :style="controlStyle(size)">
+  <view
+    :class="[
+      layout === 'scroll' ? 'lg-tabs-scroll-frame' : 'lg-tabs-contents',
+      { 'lg-tabs-scroll-frame--dark': layout === 'scroll' && dark },
+    ]"
+    :style="controlStyle(size)"
+  >
     <view :class="layout === 'scroll' ? 'lg-tabs-viewport' : 'lg-tabs-contents'">
       <view ref="track" class="lg-tabs" :class="['lg-tabs--' + size, 'lg-tabs--' + layout, { 'lg-tabs--dark': dark }]" data-glass-host="">
         <!-- #ifdef APP-PLUS -->

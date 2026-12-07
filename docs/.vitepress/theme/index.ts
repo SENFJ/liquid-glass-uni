@@ -14,6 +14,8 @@ import ButtonCornersDemo from './demos/ButtonCornersDemo.vue'
 import ButtonPullDemo from './demos/ButtonPullDemo.vue'
 import ActionButtonDemo from './demos/ActionButtonDemo.vue'
 import TabsDemo from './demos/TabsDemo.vue'
+import TabsIconsDemo from './demos/TabsIconsDemo.vue'
+import TabsMobileDemo from './demos/TabsMobileDemo.vue'
 import BadgeDemo from './demos/BadgeDemo.vue'
 import SlideToConfirmDemo from './demos/SlideToConfirmDemo.vue'
 import CardDemo from './demos/CardDemo.vue'
@@ -68,6 +70,8 @@ export default {
     app.component('ButtonPullDemo', ButtonPullDemo)
     app.component('ActionButtonDemo', ActionButtonDemo)
     app.component('TabsDemo', TabsDemo)
+    app.component('TabsIconsDemo', TabsIconsDemo)
+    app.component('TabsMobileDemo', TabsMobileDemo)
     app.component('BadgeDemo', BadgeDemo)
     app.component('SlideToConfirmDemo', SlideToConfirmDemo)
     app.component('CardDemo', CardDemo)
