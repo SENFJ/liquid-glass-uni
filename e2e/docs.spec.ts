@@ -30,10 +30,10 @@ test('homepage showcase renders and responds to interactions with zero errors', 
 test('GlassButton page renders all original demos and live code viewer', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('/components/button', { waitUntil: 'domcontentloaded' })
-  await expect(page.getByRole('button', { name: '启动液态玻璃' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '播放' })).toBeVisible()
 
-  await page.getByRole('button', { name: '启动液态玻璃' }).click()
-  await expect(page.getByRole('button', { name: '引擎运行中' })).toBeVisible()
+  await page.getByRole('button', { name: '播放' }).click()
+  await expect(page.getByRole('button', { name: '暂停' })).toBeVisible()
 
   await expect(page.getByText('暮色山脊', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: '创建应用' })).toBeVisible()

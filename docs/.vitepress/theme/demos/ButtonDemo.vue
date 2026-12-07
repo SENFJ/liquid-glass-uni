@@ -23,44 +23,36 @@
       </div>
 
       <GlassButton
-        :label="running ? (isEn ? 'Engine Live' : '引擎运行中') : isEn ? 'Launch Glass' : '启动液态玻璃'"
+        :label="playing ? (isEn ? 'Pause' : '暂停') : isEn ? 'Play' : '播放'"
         :material="material"
         :size="size"
         :tint="tint"
         :color="material === 'tinted' ? color : undefined"
         :radius="square ? 16 : undefined"
         :pull="pull"
-        @click="running = !running"
+        @click="playing = !playing"
       >
         <template #start>
           <svg
-            v-if="!running"
+            v-if="!playing"
             width="18"
             height="18"
             viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.1"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            fill="currentColor"
             aria-hidden="true"
           >
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" />
           </svg>
           <svg
             v-else
             width="18"
             height="18"
             viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
+            fill="currentColor"
             aria-hidden="true"
           >
-            <circle cx="12" cy="12" r="9" />
-            <path d="M8.5 12.5l2.4 2.4 4.8-5.2" />
+            <rect x="6" y="5" width="4" height="14" rx="1.2" />
+            <rect x="14" y="5" width="4" height="14" rx="1.2" />
           </svg>
         </template>
       </GlassButton>
@@ -111,23 +103,26 @@ import DemoStage from '../components/DemoStage.vue'
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
 
-const running = ref(false)
+const playing = ref(false)
 const material = ref<'clear' | 'tinted'>('clear')
 const size = ref<'sm' | 'md' | 'lg' | 'xl'>('xl')
-const tint = ref(0)
+const tint = ref(0.8)
 const color = ref('#2563eb')
 const square = ref(false)
 const pull = ref(true)
 
 const snippet = computed(
   () => `<GlassButton
-  :label="running ? '引擎运行中' : '启动液态玻璃'"
+  :label="playing ? '暂停' : '播放'"
   material="${material.value}"
   size="${size.value}"
   :tint="${tint.value}"${material.value === 'tinted' ? `\n  color="${color.value}"` : ''}${square.value ? '\n  :radius="16"' : ''}${!pull.value ? '\n  :pull="false"' : ''}
-  @click="running = !running"
+  @click="playing = !playing"
 >
-  <template #start><BoltIcon /></template>
+  <template #start>
+    <PauseIcon v-if="playing" />
+    <PlayIcon v-else />
+  </template>
 </GlassButton>`,
 )
 </script>
