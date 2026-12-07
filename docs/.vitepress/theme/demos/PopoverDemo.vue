@@ -165,19 +165,19 @@ const snippet = computed(
   color: #64748b;
 }
 
-:global(.lg-theme-dark) .pop-grid,
-:global(.dark) .pop-grid {
+:global(.lg-theme-dark .pop-grid),
+:global(.dark .pop-grid) {
   background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
 }
 
-:global(.lg-theme-dark) .pop-slot-card,
-:global(.dark) .pop-slot-card {
+:global(.lg-theme-dark .pop-slot-card),
+:global(.dark .pop-slot-card) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-:global(.lg-theme-dark) .pop-desc,
-:global(.dark) .pop-desc {
+:global(.lg-theme-dark .pop-desc),
+:global(.dark .pop-desc) {
   color: rgba(248, 250, 252, 0.65);
 }
 </style>

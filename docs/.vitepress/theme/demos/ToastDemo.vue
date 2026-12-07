@@ -204,15 +204,15 @@ const snippet = computed(
   color: #64748b;
 }
 
-:global(.lg-theme-dark) .tb-cell::before,
-:global(.dark) .tb-cell::before,
-:global(.lg-theme-dark) .tb-cell::after,
-:global(.dark) .tb-cell::after {
+:global(.lg-theme-dark .tb-cell::before),
+:global(.dark .tb-cell::before),
+:global(.lg-theme-dark .tb-cell::after),
+:global(.dark .tb-cell::after) {
   background: rgba(255, 255, 255, 0.11);
 }
 
-:global(.lg-theme-dark) .tb-note,
-:global(.dark) .tb-note {
+:global(.lg-theme-dark .tb-note),
+:global(.dark .tb-note) {
   color: rgba(248, 250, 252, 0.64);
 }
 </style>

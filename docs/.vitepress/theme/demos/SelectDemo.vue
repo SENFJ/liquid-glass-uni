@@ -181,23 +181,23 @@ const snippet = computed(
   color: #64748b;
 }
 
-:global(.lg-theme-dark) .sel-spec-card,
-:global(.dark) .sel-spec-card {
+:global(.lg-theme-dark .sel-spec-card),
+:global(.dark .sel-spec-card) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-:global(.lg-theme-dark) .sel-spec-card__engine,
-:global(.dark) .sel-spec-card__engine {
+:global(.lg-theme-dark .sel-spec-card__engine),
+:global(.dark .sel-spec-card__engine) {
   color: #f8fafc;
 }
 
-:global(.lg-theme-dark) .sel-spec-card__label,
-:global(.dark) .sel-spec-card__label,
-:global(.lg-theme-dark) .sel-spec-card__fallback,
-:global(.dark) .sel-spec-card__fallback,
-:global(.lg-theme-dark) .sel-note,
-:global(.dark) .sel-note {
+:global(.lg-theme-dark .sel-spec-card__label),
+:global(.dark .sel-spec-card__label),
+:global(.lg-theme-dark .sel-spec-card__fallback),
+:global(.dark .sel-spec-card__fallback),
+:global(.lg-theme-dark .sel-note),
+:global(.dark .sel-note) {
   color: rgba(248, 250, 252, 0.64);
 }
 </style>

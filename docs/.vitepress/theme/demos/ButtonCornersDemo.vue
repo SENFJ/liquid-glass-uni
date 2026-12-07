@@ -117,8 +117,8 @@ const snippet = computed(
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
 }
 
-:global(.lg-theme-dark) .draft-stripes,
-:global(.dark) .draft-stripes {
+:global(.lg-theme-dark .draft-stripes),
+:global(.dark .draft-stripes) {
   background-image: repeating-linear-gradient(
     -45deg,
     rgba(255, 255, 255, 0.12) 0px,

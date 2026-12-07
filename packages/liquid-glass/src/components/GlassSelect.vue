@@ -76,7 +76,9 @@ function pick(item: GlassMenuEntry) {
   margin: 0 0 7px;
   font:
     500 13px/1.4 'PingFang SC',
+    -apple-system,
     sans-serif;
-  color: #383f4a;
+  color: inherit;
+  opacity: 0.85;
 }
 </style>

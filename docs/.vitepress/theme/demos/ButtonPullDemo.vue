@@ -146,13 +146,13 @@ const snippet = `<!-- 开启弹性牵引与相邻液滴融合（默认 pull=true
   justify-content: center;
 }
 
-:global(.lg-theme-dark) .arena-dots,
-:global(.dark) .arena-dots {
+:global(.lg-theme-dark .arena-dots),
+:global(.dark .arena-dots) {
   background-image: radial-gradient(rgba(255, 255, 255, 0.24) 1.25px, transparent 1.25px);
 }
 
-:global(.lg-theme-dark) .arena-ring,
-:global(.dark) .arena-ring {
+:global(.lg-theme-dark .arena-ring),
+:global(.dark .arena-ring) {
   border-color: rgba(96, 165, 250, 0.28);
 }
 </style>

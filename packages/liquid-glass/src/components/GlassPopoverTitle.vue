@@ -14,6 +14,6 @@ defineProps<{ text?: string }>()
   display: block;
   font-size: 16px;
   font-weight: 600;
-  color: #263444;
+  color: inherit;
 }
 </style>

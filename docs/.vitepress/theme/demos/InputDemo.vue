@@ -196,26 +196,26 @@ const snippet = computed(
   transform: translateY(28px);
 }
 
-:global(.lg-theme-dark) .inp-preview,
-:global(.dark) .inp-preview {
+:global(.lg-theme-dark .inp-preview),
+:global(.dark .inp-preview) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-:global(.lg-theme-dark) .inp-preview__url,
-:global(.dark) .inp-preview__url {
+:global(.lg-theme-dark .inp-preview__url),
+:global(.dark .inp-preview__url) {
   color: #e2e8f0;
 }
 
-:global(.lg-theme-dark) .inp-sample-btn,
-:global(.dark) .inp-sample-btn {
+:global(.lg-theme-dark .inp-sample-btn),
+:global(.dark .inp-sample-btn) {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.14);
   color: #cbd5e1;
 }
 
-:global(.lg-theme-dark) .inp-note,
-:global(.dark) .inp-note {
+:global(.lg-theme-dark .inp-note),
+:global(.dark .inp-note) {
   color: rgba(248, 250, 252, 0.64);
 }
 </style>

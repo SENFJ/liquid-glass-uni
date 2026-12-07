@@ -230,20 +230,20 @@ const snippet = computed(
   color: #64748b;
 }
 
-:global(.lg-theme-dark) .sr-kbd,
-:global(.dark) .sr-kbd {
+:global(.lg-theme-dark .sr-kbd),
+:global(.dark .sr-kbd) {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.16);
   color: #e2e8f0;
 }
 
-:global(.lg-theme-dark) .sr-title,
-:global(.dark) .sr-title {
+:global(.lg-theme-dark .sr-title),
+:global(.dark .sr-title) {
   color: #f8fafc;
 }
 
-:global(.lg-theme-dark) .sr-note,
-:global(.dark) .sr-note {
+:global(.lg-theme-dark .sr-note),
+:global(.dark .sr-note) {
   color: rgba(248, 250, 252, 0.64);
 }
 </style>

@@ -196,7 +196,8 @@ function key(e: KeyboardEvent) {
 }
 .lg-range__value {
   font-variant-numeric: tabular-nums;
-  color: #5d6471;
+  color: inherit;
+  opacity: 0.68;
 }
 .lg-range__rail {
   position: relative;

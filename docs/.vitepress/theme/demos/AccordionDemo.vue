@@ -151,10 +151,10 @@ const snippet = computed(
   color: #64748b;
 }
 
-:global(.lg-theme-dark) .acc-eyebrow,
-:global(.dark) .acc-eyebrow,
-:global(.lg-theme-dark) .acc-count,
-:global(.dark) .acc-count {
+:global(.lg-theme-dark .acc-eyebrow),
+:global(.dark .acc-eyebrow),
+:global(.lg-theme-dark .acc-count),
+:global(.dark .acc-count) {
   color: rgba(248, 250, 252, 0.6);
 }
 </style>

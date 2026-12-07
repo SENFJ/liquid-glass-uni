@@ -224,26 +224,26 @@ const snippet = computed(
   background: rgba(15, 23, 42, 0.07);
 }
 
-:global(.lg-theme-dark) .sw-banner,
-:global(.dark) .sw-banner,
-:global(.lg-theme-dark) .sw-list,
-:global(.dark) .sw-list {
+:global(.lg-theme-dark .sw-banner),
+:global(.dark .sw-banner),
+:global(.lg-theme-dark .sw-list),
+:global(.dark .sw-list) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-:global(.lg-theme-dark) .sw-banner__copy strong,
-:global(.dark) .sw-banner__copy strong {
+:global(.lg-theme-dark .sw-banner__copy strong),
+:global(.dark .sw-banner__copy strong) {
   color: #f8fafc;
 }
 
-:global(.lg-theme-dark) .sw-banner__copy span,
-:global(.dark) .sw-banner__copy span {
+:global(.lg-theme-dark .sw-banner__copy span),
+:global(.dark .sw-banner__copy span) {
   color: rgba(248, 250, 252, 0.64);
 }
 
-:global(.lg-theme-dark) .sw-divider,
-:global(.dark) .sw-divider {
+:global(.lg-theme-dark .sw-divider),
+:global(.dark .sw-divider) {
   background: rgba(255, 255, 255, 0.08);
 }
 </style>

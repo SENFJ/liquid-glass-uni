@@ -15,10 +15,11 @@
   border: 0;
   border-radius: 13px;
   background: transparent;
-  color: #232b37;
+  color: inherit;
   text-align: left;
   font:
     500 14px/1.35 'PingFang SC',
+    -apple-system,
     sans-serif;
   cursor: pointer;
 }
@@ -28,17 +29,33 @@
 .lg-menu-row--selected {
   color: #245ea8;
 }
+.dark .lg-menu-row--selected,
+[data-theme='dark'] .lg-menu-row--selected,
+[data-glass-tone='dark'] .lg-menu-row--selected {
+  color: #60a5fa;
+}
+[data-glass-tone='light'] .lg-menu-row--selected {
+  color: #245ea8;
+}
 .lg-menu-row--destructive {
+  color: #dc2626;
+}
+.dark .lg-menu-row--destructive,
+[data-theme='dark'] .lg-menu-row--destructive,
+[data-glass-tone='dark'] .lg-menu-row--destructive {
+  color: #f87171;
+}
+[data-glass-tone='light'] .lg-menu-row--destructive {
   color: #dc2626;
 }
 .lg-menu-row--destructive:hover,
 .lg-menu-row--destructive.lg-menu-row--hover {
-  background: rgba(220, 38, 38, 0.1);
+  background: rgba(220, 38, 38, 0.12);
 }
 .lg-menu-row--hover,
 .lg-menu-row:hover,
 .lg-menu-row:focus-visible {
-  background: #c3d6ee50;
+  background: color-mix(in srgb, currentColor 10%, transparent);
   outline: none;
 }
 .lg-menu-row[disabled] {
@@ -55,7 +72,8 @@
 .lg-menu-label {
   font-size: 12px;
   font-weight: 400;
-  color: #687486;
+  color: inherit;
+  opacity: 0.58;
 }
 .lg-menu-label {
   display: block;
@@ -63,6 +81,6 @@
 }
 .lg-menu-separator {
   height: 1px;
-  background: #2634511a;
+  background: color-mix(in srgb, currentColor 15%, transparent);
   margin: 5px 8px;
 }

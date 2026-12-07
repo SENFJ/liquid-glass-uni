@@ -24,27 +24,27 @@
   >
     <!-- #ifdef MP-WEIXIN -->
     <view class="lg-popup__motion" :class="{ 'lg-wx-painted': painted }" :style="nativeShell">
-    <!-- #endif -->
-    <GlassPopupSurface
-      @drawn="painted = $event"
-      :bounds="surfaceBounds"
-      :pair="p.pair"
-      :opening="p.opening"
-      :from="p.from"
-      :tempo="p.tempo"
-      :match-width="p.matchWidth"
-    />
-    <view
-      class="lg-popup__content"
-      data-glass-list=""
-      :class="{ 'lg-popup__content--branches': p.role === 'menu' }"
-      :style="contentStyle"
-      :role="p.role"
-      :aria-label="p.label"
-    >
-      <slot :close="parts?.close" />
-    </view>
-    <!-- #ifdef MP-WEIXIN -->
+      <!-- #endif -->
+      <GlassPopupSurface
+        @drawn="painted = $event"
+        :bounds="surfaceBounds"
+        :pair="p.pair"
+        :opening="p.opening"
+        :from="p.from"
+        :tempo="p.tempo"
+        :match-width="p.matchWidth"
+      />
+      <view
+        class="lg-popup__content"
+        data-glass-list=""
+        :class="{ 'lg-popup__content--branches': p.role === 'menu' }"
+        :style="contentStyle"
+        :role="p.role"
+        :aria-label="p.label"
+      >
+        <slot :close="parts?.close" />
+      </view>
+      <!-- #ifdef MP-WEIXIN -->
     </view>
     <!-- #endif -->
   </view>
@@ -68,9 +68,8 @@ onBeforeUnmount(() => parts?.registerBox('surface', undefined))
 let contentStyle: StyleValue | undefined
 let surfaceBounds: Ref<Box | undefined> | undefined
 // #ifdef MP-WEIXIN
-const motion = parts && p
-  ? usePopupMotion(p, parts.measureAnchor, measure, (id) => parts.finishClosing?.(id))
-  : undefined
+const motion =
+  parts && p ? usePopupMotion(p, parts.measureAnchor, measure, (id) => parts.finishClosing?.(id)) : undefined
 const nativeShell = motion?.shell
 surfaceBounds = motion?.bounds
 contentStyle = computed(() => ({ opacity: motion?.content.value ?? 1 }))
@@ -97,6 +96,17 @@ const painted = ref(false)
   border-radius: 20px;
   box-sizing: border-box;
   max-width: calc(100vw - 20px);
+  color: #171717;
+}
+.dark .lg-popup__panel,
+[data-theme='dark'] .lg-popup__panel {
+  color: #ffffff;
+}
+.lg-popup__panel[data-glass-tone='dark'] {
+  color: #ffffff;
+}
+.lg-popup__panel[data-glass-tone='light'] {
+  color: #171717;
 }
 /* #ifndef H5 || APP-PLUS */
 /* These targets animate the whole CSS panel, including its background and shadow. */
@@ -139,19 +149,32 @@ const painted = ref(false)
   animation: lg-pop-depart-fallback 0.16s ease forwards;
 }
 @keyframes lg-pop-depart-fallback {
-  to { opacity: 0; }
+  to {
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lg-popup__panel--leaving[data-glass-off] { animation-duration: 0.01s; }
+  .lg-popup__panel--leaving[data-glass-off] {
+    animation-duration: 0.01s;
+  }
 }
 /* #ifdef MP-WEIXIN */
-.lg-popup__panel { background:transparent; box-shadow:none; }
+.lg-popup__panel {
+  background: transparent;
+  box-shadow: none;
+}
 .lg-popup__motion {
-  position:relative; isolation:isolate; border-radius:inherit; transform-origin:center;
-  background:rgba(252,252,255,.75); box-shadow:0 12px 32px #27374726;
+  position: relative;
+  isolation: isolate;
+  border-radius: inherit;
+  transform-origin: center;
+  background: rgba(252, 252, 255, 0.75);
+  box-shadow: 0 12px 32px #27374726;
 }
 .lg-popup__motion.lg-wx-painted {
-  box-shadow: 0 20px 48px rgba(0, 0, 0, .105), 0 3px 10px rgba(0, 0, 0, .045) !important;
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.105),
+    0 3px 10px rgba(0, 0, 0, 0.045) !important;
 }
 /* #endif */
 .lg-popup__content {

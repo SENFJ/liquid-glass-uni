@@ -4,7 +4,11 @@
     tabindex="0"
     role="button"
     class="lg-popup__trigger"
-    :class="{ 'lg-wx-painted': painted, 'lg-popup__trigger--wide': p.matchWidth, 'lg-popup__trigger--covered': p.over && p.open }"
+    :class="{
+      'lg-wx-painted': painted,
+      'lg-popup__trigger--wide': p.matchWidth,
+      'lg-popup__trigger--covered': p.over && p.open,
+    }"
     :style="{ ...controlStyle(), transform: press.style() }"
     data-glass-host=""
     :id="p.pair + '-trigger'"
@@ -21,7 +25,8 @@
     @click="toggle"
     @keydown="key"
   >
-    <GlassPopupAnchor @drawn="painted = $event"
+    <GlassPopupAnchor
+      @drawn="painted = $event"
       :pair="p.pair"
       :contact="press.contact()"
       :opening="p.opening"
@@ -52,7 +57,7 @@ import GlassIcon from './GlassIcon.vue'
 defineProps<{ label?: string }>()
 const parts = inject(popupParts),
   p = parts?.state
-const press = useNativePress('.lg-popup__trigger',()=>!p?.value.disabled)
+const press = useNativePress('.lg-popup__trigger', () => !p?.value.disabled)
 const measure = useMeasure(() => '#' + p?.value.pair + '-trigger')
 onMounted(() => parts?.registerBox('anchor', measure))
 onBeforeUnmount(() => parts?.registerBox('anchor', undefined))
@@ -78,15 +83,32 @@ const painted = ref(false)
   padding: 0 15px;
   box-sizing: border-box;
   max-width: 100%;
-  border: 1px solid #24375222;
+  border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 999px;
-  background: #ffffffbb;
-  color: #26313f;
+  background: rgba(255, 255, 255, 0.65);
+  color: #171717;
   font:
     550 14px/1.3 'PingFang SC',
+    -apple-system,
     sans-serif;
   overflow: visible;
   cursor: pointer;
+}
+.dark .lg-popup__trigger,
+[data-theme='dark'] .lg-popup__trigger {
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+.lg-popup__trigger[data-glass-ready] {
+  border-color: transparent;
+  background: transparent;
+}
+.lg-popup__trigger[data-glass-tone='dark'] {
+  color: #ffffff;
+}
+.lg-popup__trigger[data-glass-tone='light'] {
+  color: #171717;
 }
 .lg-popup__trigger::after {
   border: 0;

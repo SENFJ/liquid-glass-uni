@@ -269,26 +269,26 @@ const snippet = computed(
   color: #64748b;
 }
 
-:global(.lg-theme-dark) .ab-grid,
-:global(.dark) .ab-grid {
+:global(.lg-theme-dark .ab-grid),
+:global(.dark .ab-grid) {
   background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
 }
 
-:global(.lg-theme-dark) .ab-head,
-:global(.dark) .ab-head {
+:global(.lg-theme-dark .ab-head),
+:global(.dark .ab-head) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-:global(.lg-theme-dark) .ab-title-wrap,
-:global(.dark) .ab-title-wrap {
+:global(.lg-theme-dark .ab-title-wrap),
+:global(.dark .ab-title-wrap) {
   color: #f1f5f9;
 }
 
-:global(.lg-theme-dark) .ab-badge,
-:global(.dark) .ab-badge,
-:global(.lg-theme-dark) .ab-hint,
-:global(.dark) .ab-hint {
+:global(.lg-theme-dark .ab-badge),
+:global(.dark .ab-badge),
+:global(.lg-theme-dark .ab-hint),
+:global(.dark .ab-hint) {
   color: rgba(248, 250, 252, 0.68);
 }
 </style>

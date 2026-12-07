@@ -143,14 +143,17 @@ function toggle() {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  color: inherit;
   font:
     500 14px/1.35 'PingFang SC',
+    -apple-system,
     sans-serif;
   cursor: pointer;
 }
 .lg-check-detail {
   font-size: 12px;
-  color: #656c78;
+  color: inherit;
+  opacity: 0.62;
 }
 .lg-check:focus-visible {
   outline: 2px solid #327cee;

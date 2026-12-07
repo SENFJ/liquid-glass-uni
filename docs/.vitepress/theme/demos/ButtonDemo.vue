@@ -227,18 +227,18 @@ const snippet = computed(
   left: calc(50% + 162px);
 }
 
-:global(.lg-theme-dark) .optics-ring,
-:global(.dark) .optics-ring {
+:global(.lg-theme-dark .optics-ring),
+:global(.dark .optics-ring) {
   border-color: rgba(255, 255, 255, 0.16);
 }
 
-:global(.lg-theme-dark) .optics-axis,
-:global(.dark) .optics-axis {
+:global(.lg-theme-dark .optics-axis),
+:global(.dark .optics-axis) {
   background: rgba(255, 255, 255, 0.11);
 }
 
-:global(.lg-theme-dark) .optics-deg,
-:global(.dark) .optics-deg {
+:global(.lg-theme-dark .optics-deg),
+:global(.dark .optics-deg) {
   color: rgba(255, 255, 255, 0.4);
 }
 </style>

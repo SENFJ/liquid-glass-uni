@@ -247,8 +247,8 @@ const snippet = computed(
   width: 100%;
 }
 
-:global(.lg-theme-dark) .bg-canvas-card:not(.bg-canvas-card--night),
-:global(.dark) .bg-canvas-card:not(.bg-canvas-card--night) {
+:global(.lg-theme-dark .bg-canvas-card:not(.bg-canvas-card--night)),
+:global(.dark .bg-canvas-card:not(.bg-canvas-card--night)) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
   color: #f8fafc;

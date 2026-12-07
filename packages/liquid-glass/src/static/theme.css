@@ -24,131 +24,97 @@
   --lg-shadow-panel: 0 24px 62px rgba(0, 0, 0, 0.52);
 }
 
-/* Dark theme component adaptation */
-.dark .lg-button:not(.lg-button--tinted),
-[data-theme='dark'] .lg-button:not(.lg-button--tinted),
-.lg-theme-dark .lg-button:not(.lg-button--tinted) {
+/* Dark theme fallback adaptation (only before WebGL2 glass takes over via data-glass-ready / data-glass-tone) */
+.dark .lg-button:not(.lg-button--tinted):not([data-glass-ready]),
+[data-theme='dark'] .lg-button:not(.lg-button--tinted):not([data-glass-ready]),
+.lg-theme-dark .lg-button:not(.lg-button--tinted):not([data-glass-ready]) {
   background: var(--lg-surface-bg);
   border-color: var(--lg-surface-border);
   color: var(--lg-ink);
 }
 
-.dark .lg-action:not(.lg-action--tinted),
-[data-theme='dark'] .lg-action:not(.lg-action--tinted),
-.lg-theme-dark .lg-action:not(.lg-action--tinted) {
+.dark .lg-action:not(.lg-action--tinted):not([data-glass-ready]),
+[data-theme='dark'] .lg-action:not(.lg-action--tinted):not([data-glass-ready]),
+.lg-theme-dark .lg-action:not(.lg-action--tinted):not([data-glass-ready]) {
   background: var(--lg-surface-bg);
   border-color: var(--lg-surface-border);
   color: var(--lg-ink);
 }
 
-.dark .lg-card:not(.lg-card--tinted),
-[data-theme='dark'] .lg-card:not(.lg-card--tinted),
-.lg-theme-dark .lg-card:not(.lg-card--tinted) {
+.dark .lg-card:not(.lg-card--tinted):not([data-glass-ready]),
+[data-theme='dark'] .lg-card:not(.lg-card--tinted):not([data-glass-ready]),
+.lg-theme-dark .lg-card:not(.lg-card--tinted):not([data-glass-ready]) {
   background: rgba(40, 40, 40, var(--card-tint-dark, 0.62));
   border-color: rgba(255, 255, 255, 0.45);
   color: var(--lg-ink);
 }
 
-.dark .lg-group,
-[data-theme='dark'] .lg-group,
-.lg-theme-dark .lg-group {
+.dark .lg-group:not(.lg-group--tinted):not([data-glass-ready]),
+[data-theme='dark'] .lg-group:not(.lg-group--tinted):not([data-glass-ready]),
+.lg-theme-dark .lg-group:not(.lg-group--tinted):not([data-glass-ready]) {
   background: var(--lg-surface-bg);
   border-color: var(--lg-surface-border);
   color: var(--lg-ink);
 }
 
+/* Non-glass standalone labels & control copy */
 .dark .lg-choice__copy,
 .dark .lg-check-copy,
 .dark .lg-range__heading,
 .dark .lg-field__label,
 .dark .lg-select__label,
-.dark .lg-dialog__title,
-.dark .lg-popover-title,
 [data-theme='dark'] .lg-choice__copy,
 [data-theme='dark'] .lg-check-copy,
 [data-theme='dark'] .lg-range__heading,
 [data-theme='dark'] .lg-field__label,
 [data-theme='dark'] .lg-select__label,
-[data-theme='dark'] .lg-dialog__title,
-[data-theme='dark'] .lg-popover-title,
 .lg-theme-dark .lg-choice__copy,
 .lg-theme-dark .lg-check-copy,
 .lg-theme-dark .lg-range__heading,
 .lg-theme-dark .lg-field__label,
-.lg-theme-dark .lg-select__label,
-.lg-theme-dark .lg-dialog__title,
-.lg-theme-dark .lg-popover-title {
+.lg-theme-dark .lg-select__label {
   color: var(--lg-ink);
 }
 
 .dark .lg-choice__detail,
 .dark .lg-check-detail,
 .dark .lg-range__value,
-.dark .lg-dialog__detail,
-.dark .lg-popover-description,
-.dark .lg-menu-detail,
 [data-theme='dark'] .lg-choice__detail,
 [data-theme='dark'] .lg-check-detail,
 [data-theme='dark'] .lg-range__value,
-[data-theme='dark'] .lg-dialog__detail,
-[data-theme='dark'] .lg-popover-description,
-[data-theme='dark'] .lg-menu-detail,
 .lg-theme-dark .lg-choice__detail,
 .lg-theme-dark .lg-check-detail,
-.lg-theme-dark .lg-range__value,
-.lg-theme-dark .lg-dialog__detail,
-.lg-theme-dark .lg-popover-description,
-.lg-theme-dark .lg-menu-detail {
+.lg-theme-dark .lg-range__value {
   color: var(--lg-ink-muted);
 }
 
-.dark .lg-field__main,
-.dark .lg-field__clear,
-.dark .lg-search__box,
-.dark .lg-accordion__tile,
-[data-theme='dark'] .lg-field__main,
-[data-theme='dark'] .lg-field__clear,
-[data-theme='dark'] .lg-search__box,
-[data-theme='dark'] .lg-accordion__tile,
-.lg-theme-dark .lg-field__main,
-.lg-theme-dark .lg-field__clear,
-.lg-theme-dark .lg-search__box,
-.lg-theme-dark .lg-accordion__tile {
+.dark .lg-search__box:not([data-glass-ready]),
+.dark .lg-accordion__tile:not([data-glass-tone]),
+[data-theme='dark'] .lg-search__box:not([data-glass-ready]),
+[data-theme='dark'] .lg-accordion__tile:not([data-glass-tone]),
+.lg-theme-dark .lg-search__box:not([data-glass-ready]),
+.lg-theme-dark .lg-accordion__tile:not([data-glass-tone]) {
   background: var(--lg-surface-bg);
   border-color: var(--lg-surface-border);
   color: var(--lg-ink);
 }
 
-.dark .lg-field__input,
-.dark .lg-search__input,
-[data-theme='dark'] .lg-field__input,
-[data-theme='dark'] .lg-search__input,
-.lg-theme-dark .lg-field__input,
-.lg-theme-dark .lg-search__input {
-  color: var(--lg-ink);
-}
-
-.dark .lg-dialog__surface,
-.dark .lg-popup__panel,
-.dark .lg-sub-content,
-.dark .lg-popover__body,
-[data-theme='dark'] .lg-dialog__surface,
-[data-theme='dark'] .lg-popup__panel,
-[data-theme='dark'] .lg-sub-content,
-[data-theme='dark'] .lg-popover__body,
-.lg-theme-dark .lg-dialog__surface,
-.lg-theme-dark .lg-popup__panel,
-.lg-theme-dark .lg-sub-content,
-.lg-theme-dark .lg-popover__body {
-  color: var(--lg-ink);
-}
-
-.dark .lg-dialog__surface,
-[data-theme='dark'] .lg-dialog__surface,
-.lg-theme-dark .lg-dialog__surface {
+.dark .lg-dialog__surface:not([data-glass-tone]),
+[data-theme='dark'] .lg-dialog__surface:not([data-glass-tone]),
+.lg-theme-dark .lg-dialog__surface:not([data-glass-tone]) {
   background: var(--lg-panel-bg);
   border-color: var(--lg-panel-border);
   box-shadow: var(--lg-shadow-panel);
+  color: var(--lg-ink);
+}
+
+.dark .lg-popup__panel:not([data-glass-tone]),
+.dark .lg-sub-content:not([data-glass-tone]),
+[data-theme='dark'] .lg-popup__panel:not([data-glass-tone]),
+[data-theme='dark'] .lg-sub-content:not([data-glass-tone]),
+.lg-theme-dark .lg-popup__panel:not([data-glass-tone]),
+.lg-theme-dark .lg-sub-content:not([data-glass-tone]) {
+  color: var(--lg-ink);
 }
 
 .dark .lg-switch__track,

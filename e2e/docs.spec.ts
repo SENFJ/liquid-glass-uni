@@ -58,7 +58,9 @@ test('GlassPopover supports both shortcut title/description props and slot mode'
   expect(errors).toEqual([])
 })
 
-test('GlassTabs page renders original platform, studio icon, and mobile dock demos cleanly', async ({ page }) => {
+test('GlassTabs page renders original platform, studio icon, and mobile dock demos cleanly', async ({
+  page,
+}) => {
   const errors = collectErrors(page)
   await page.goto('/components/tabs', { waitUntil: 'domcontentloaded' })
   await page.getByRole('radiogroup', { name: '运行平台' }).getByRole('radio', { name: '微信小程序' }).click()
@@ -139,6 +141,110 @@ test('all split component docs & English docs load with zero errors', async ({ p
     expect(res?.status()).toBe(200)
     await expect(page.locator('.vp-doc h1').first()).toBeVisible()
   }
+  expect(errors).toEqual([])
+})
+
+test('GlassToast stacks, expands with frosted header, and enforces single-corner exclusivity', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await page.goto('/components/toast', { waitUntil: 'domcontentloaded' })
+
+  const sendBtn = page.getByRole('button', { name: '发送通知' })
+  await sendBtn.click()
+  await page.waitForTimeout(160)
+  await sendBtn.click()
+  await expect(page.locator('.lg-toaster--top [data-glass-toast]')).toHaveCount(2)
+
+  // Click pile to expand list and verify frosted header buttons
+  await page.locator('.lg-toaster--top [data-glass-toast]').first().click()
+  await expect(page.locator('.lg-toaster--top .lg-toaster__bar')).toContainText('通知中心')
+  const clearBtn = page.locator('.lg-toaster--top .lg-toaster__head-btn').last()
+  const clearBox = await clearBtn.boundingBox()
+  expect(Math.round(clearBox?.width ?? 0)).toBeLessThanOrEqual(34)
+
+  // Triggering a toast in bottom-center clears the earlier top-right corner automatically
+  const msgBtn = page.getByRole('button', { name: '收到新消息' })
+  await msgBtn.scrollIntoViewIfNeeded()
+  await msgBtn.click()
+  await expect(page.locator('.lg-toaster--center [data-glass-toast][data-front]')).toBeVisible()
+  await expect(page.locator('.lg-toaster--top [data-glass-toast]')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
+test('GlassDialog, GlassInput error pill, GlassSearch completion/chips, and GlassButtonGroup reveal work cleanly', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+
+  // GlassDialog: Apple HIG 38px pane, data-glass-skip on scrim/surface, capsule action buttons
+  await page.goto('/components/dialog', { waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: '打开 GlassDialog' }).click()
+  await expect(page.locator('.lg-dialog__surface[data-glass-skip]')).toBeVisible()
+  await expect(page.locator('.lg-dialog__scrim[data-glass-skip]')).toBeVisible()
+  await expect(page.locator('.lg-dialog-close--solid[data-glass-pick]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.lg-dialog__surface')).toHaveCount(0)
+
+  // GlassInput: Lué Studio floating error pill + droplet clear button
+  await page.goto('/components/input', { waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: '触发抖动校验' }).click()
+  await expect(page.locator('.lg-field-error__pill').first()).toContainText('域名中不能包含空格')
+  await expect(page.locator('.lg-field__clear--shown').first()).toBeVisible()
+
+  // GlassSearch: inline ghost completion + matching-layer filter chips
+  await page.goto('/components/search', { waitUntil: 'domcontentloaded' })
+  const searchInput = page.locator('.lg-search__input').first()
+  await searchInput.click()
+  await searchInput.fill('gl')
+  await expect(page.locator('.lg-search__ghost')).toContainText('assButton')
+  await expect(page.locator('.lg-search__filter-chip')).toHaveCount(2)
+
+  // GlassButtonGroup: nested toolbar + hover reveal expansion
+  await page.goto('/components/button-group', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('[role="toolbar"] [role="group"]')).toHaveCount(2)
+  const revealBtn = page.locator('.lg-group__item--reveal').first()
+  await revealBtn.hover()
+  await page.waitForTimeout(420)
+  const revealBox = await revealBtn.boundingBox()
+  expect(revealBox?.width ?? 0).toBeGreaterThan(75)
+  expect(errors).toEqual([])
+})
+
+test('Dark Mode keeps high-contrast ink, inline SVG icons, and dark demo cards across overlays', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await page.addInitScript(() => localStorage.setItem('vitepress-theme-appearance', 'dark'))
+
+  // GlassSelect dark mode: menu rows & trigger inherit crisp light ink, icons render inline <svg>
+  await page.goto('/components/select', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  await page.locator('.lg-popup__trigger').first().click()
+  await page.waitForTimeout(350)
+  const rowColor = await page
+    .locator('.lg-menu-row')
+    .nth(1)
+    .evaluate((el) => getComputedStyle(el).color)
+  const m = rowColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/)
+  const lum = m ? 0.2126 * Number(m[1]) + 0.7152 * Number(m[2]) + 0.0722 * Number(m[3]) : 0
+  expect(lum).toBeGreaterThan(180)
+
+  // GlassButtonGroup dark mode: demo card adapts dark & GlassIcon renders inline SVG inheriting currentColor
+  await page.goto('/components/button-group', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('svg.lg-icon').first()).toBeVisible()
+  const cardBg = await page.locator('.bg-canvas-card').evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(cardBg).not.toBe('rgba(255, 255, 255, 0.8)')
+
+  // GlassPopover dark mode: translucent dark demo card alpha-composites to dark tone (never washed-out light glass)
+  await page.goto('/components/popover', { waitUntil: 'domcontentloaded' })
+  const popoverTrigger = page.locator('.lg-popup__trigger').first()
+  await expect(popoverTrigger).toBeVisible()
+  await popoverTrigger.click()
+  const popoverPanel = page.locator('.lg-popup__panel[data-open]').first()
+  await expect(popoverPanel).toBeVisible()
+  await expect(popoverTrigger).toHaveAttribute('data-glass-tone', 'dark')
+  await expect(popoverPanel).toHaveAttribute('data-glass-tone', 'dark')
   expect(errors).toEqual([])
 })
 

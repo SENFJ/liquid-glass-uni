@@ -71,7 +71,17 @@ export type GlassLens = {
      * shows through it is (left out: the lens's own) and `borderShade` the line's grey, from
      * 0 black to 1 white (left out: white).
      */
-    material?: { frost: number; blur: number; bendCurve: number; bendDepth: number; borderAlpha: number; borderWidth: number; color?: Rgb; saturation?: number; borderShade?: number }
+    material?: {
+      frost: number
+      blur: number
+      bendCurve: number
+      bendDepth: number
+      borderAlpha: number
+      borderWidth: number
+      color?: Rgb
+      saturation?: number
+      borderShade?: number
+    }
   }
   /** Bevel width (design units). */
   bevel: number
@@ -156,7 +166,11 @@ export type GlassLens = {
    * rarely: when sizes and colours are re-read and when the canvas changes size, a few times a
    * second at most. `live` takes it again while the glass moves, too.
    */
-  reflection?: { paint: (around: CanvasRenderingContext2D, reach: number) => void; height: number; live?: boolean }
+  reflection?: {
+    paint: (around: CanvasRenderingContext2D, reach: number) => void
+    height: number
+    live?: boolean
+  }
   /** Fine-tuning of the look. Every field defaults to the kit's own value, noted in brackets. */
   tune?: {
     /** × rim light [1] and × its line's thickness [1]. */
@@ -185,7 +199,14 @@ export type GlassLens = {
    * spill past one edge, the body's or the blob's (0–1, how much): there
    * it brightens the page's colour the same way. Without it nothing shows outside the glass.
    */
-  glow?: { x: number; y: number; r: number; amount: number; blob?: number; halo?: { around: 'body' | 'blob'; amount: number } }
+  glow?: {
+    x: number
+    y: number
+    r: number
+    amount: number
+    blob?: number
+    halo?: { around: 'body' | 'blob'; amount: number }
+  }
   /** `false`: this glass does not take the light under the pointer (see LIGHT). Every other glass does, unless that light is turned off. */
   pointerLight?: boolean
   /**
@@ -300,7 +321,12 @@ export type GlassEngine = {
 
 /** Damped spring. `omega` = speed (rad/s), `zeta` = damping ratio (< 1 bounces). Returns true while moving. */
 export type Spring = { x: number; v: number }
-export function stepSpring(s: Spring, target: number, { omega, zeta }: { omega: number; zeta: number }, dt: number) {
+export function stepSpring(
+  s: Spring,
+  target: number,
+  { omega, zeta }: { omega: number; zeta: number },
+  dt: number,
+) {
   const d = s.x - target
   if (zeta > 0.9995) {
     const b = s.v + omega * d
@@ -596,7 +622,10 @@ export const COHESION = {
 /** The bridge's softness between glass of this height (px) and glass as tall or taller (COHESION); 0 while it is off. */
 export function cohesionSoftness(height: number) {
   if (!COHESION.on) return 0
-  return Math.min(Math.max(COHESION.reach * height, COHESION.reachMin), Math.max(COHESION.reachMin, COHESION.reachMax))
+  return Math.min(
+    Math.max(COHESION.reach * height, COHESION.reachMin),
+    Math.max(COHESION.reachMin, COHESION.reachMax),
+  )
 }
 
 /**
@@ -869,24 +898,66 @@ export const MENU = {
   frostTo: 0.3,
 }
 
-export const lerp =(a: number, b: number, t: number) => a + (b - a) * t
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v))
 export const smooth = (a: number, b: number, v: number) => {
   const t = clamp((v - a) / (b - a))
   return t * t * (3 - 2 * t)
 }
-export const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
-export const rgbCss = (c: Rgb) => `rgb(${Math.round(c[0] * 255)} ${Math.round(c[1] * 255)} ${Math.round(c[2] * 255)})`
+export const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => [
+  lerp(a[0], b[0], t),
+  lerp(a[1], b[1], t),
+  lerp(a[2], b[2], t),
+]
+export const rgbCss = (c: Rgb) =>
+  `rgb(${Math.round(c[0] * 255)} ${Math.round(c[1] * 255)} ${Math.round(c[2] * 255)})`
 
-const isVisibleColor = (c: string) => !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
+const isVisibleColor = (c: string) =>
+  !!c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c) && !/\/\s*0\)$/.test(c)
 
-/** The colour an element sits on: the first ancestor with a painted background. */
+function parseRgba(c: string): [number, number, number, number] | null {
+  if (!c || c === 'transparent') return [0, 0, 0, 0]
+  const m = c.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)/i)
+  if (!m) return null
+  let a = 1
+  if (m[4] !== undefined) {
+    a = m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4])
+  }
+  return [Number(m[1]), Number(m[2]), Number(m[3]), clamp(a)]
+}
+
+/** The colour an element sits on: alpha-composites translucent ancestor backgrounds over the underlying opaque surface. */
 export function surfaceColorOf(el: Element | null): string {
+  const layers: [number, number, number, number][] = []
+  let base: [number, number, number] | null = null
   for (let a = el; a; a = a.parentElement) {
     const c = getComputedStyle(a).backgroundColor
-    if (isVisibleColor(c)) return c
+    const rgba = parseRgba(c)
+    if (!rgba) {
+      if (isVisibleColor(c)) return c
+      continue
+    }
+    if (rgba[3] <= 0) continue
+    if (rgba[3] >= 0.99) {
+      base = [rgba[0], rgba[1], rgba[2]]
+      break
+    }
+    layers.push(rgba)
   }
-  return getComputedStyle(document.documentElement).colorScheme.includes('dark') ? 'black' : 'white'
+  if (!base) {
+    const dark =
+      document.documentElement.classList.contains('dark') ||
+      getComputedStyle(document.documentElement).colorScheme.includes('dark')
+    base = dark ? [0, 0, 0] : [255, 255, 255]
+  }
+  let [r, g, b] = base
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const [lr, lg, lb, la] = layers[i]
+    r = lr * la + r * (1 - la)
+    g = lg * la + g * (1 - la)
+    b = lb * la + b * (1 - la)
+  }
+  return `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`
 }
 
 /** The lens is designed 120 units tall; every optic below is in those units. */
@@ -895,15 +966,28 @@ export const DESIGN_HEIGHT = 120
 /** The shader's uniforms for a row of droplets (GlassLens.droplets): four at most. */
 const DROP_NAMES = ['uDrops[0]', 'uDrops[1]', 'uDrops[2]', 'uDrops[3]']
 
-export type GlassMaterialFrame = Omit<GlassLens, 'left' | 'top' | 'screenX' | 'screenY' | 'cursorLight' | 'reflection' | 'refraction'> & {
+export type GlassMaterialFrame = Omit<
+  GlassLens,
+  'left' | 'top' | 'screenX' | 'screenY' | 'cursorLight' | 'reflection' | 'refraction'
+> & {
   refraction?: Omit<NonNullable<GlassLens['refraction']>, 'paint'>
   reflection?: { height: number }
 }
 export type WriteUniform = (name: string, a: number, b?: number, c?: number, d?: number) => void
 
 /** The shader consumes design units on both a DOM canvas and a mini-program canvas. */
-export function writeGlassMaterial(set: WriteUniform, m: GlassMaterialFrame, devW: number, devH: number, dpr: number, viewportWidth: number, viewportHeight: number, skip = 0) {
-  const unit = m.unit, r = m.refraction
+export function writeGlassMaterial(
+  set: WriteUniform,
+  m: GlassMaterialFrame,
+  devW: number,
+  devH: number,
+  dpr: number,
+  viewportWidth: number,
+  viewportHeight: number,
+  skip = 0,
+) {
+  const unit = m.unit,
+    r = m.refraction
   const clear = r ? clamp((1 - r.frost) / 0.4) : 0
   const mirror = m.strength * Math.max(0, m.tune?.mirror ?? 1) * clear
   set('uTextured', r ? 1 : 0)
@@ -923,7 +1007,13 @@ export function writeGlassMaterial(set: WriteUniform, m: GlassMaterialFrame, dev
   set('uRadial', (radial * viewportWidth) / unit, (radial * viewportHeight) / unit)
   // Bezel bend: the bevel's width and the pull at the edge, in design units.
   const bezel = r?.bezel && r.bezel.depth > 0 ? r.bezel : undefined
-  set('uBezel', bezel ? bezel.depth / unit : 0, bezel ? bezel.bend / unit : 0, bezel ? clamp(bezel.zoom ?? 1, 0.25, 8) : 1, bezel ? Math.max(0, bezel.split ?? 0) : 0)
+  set(
+    'uBezel',
+    bezel ? bezel.depth / unit : 0,
+    bezel ? bezel.bend / unit : 0,
+    bezel ? clamp(bezel.zoom ?? 1, 0.25, 8) : 1,
+    bezel ? Math.max(0, bezel.split ?? 0) : 0,
+  )
   set('uBezelShine', bezel ? clamp(bezel.shine ?? 0) : 0)
   set('uCssPx', 1 / unit)
   set('uSize', devW, devH)
@@ -936,10 +1026,13 @@ export function writeGlassMaterial(set: WriteUniform, m: GlassMaterialFrame, dev
   // (A bezel turns its way in round corners at least as round as it is wide.)
   const band = r ? (bezel ? bezel.depth / unit : (m.band ?? 0)) : 0
   set('uBand', band)
-  const field = (corner: number) => Math.min(Math.max(corner, band), Math.max(0, (Math.min(m.hx, m.hy) - 0.5) / unit))
+  const field = (corner: number) =>
+    Math.min(Math.max(corner, band), Math.max(0, (Math.min(m.hx, m.hy) - 0.5) / unit))
   set('uFieldRadius', field(radius))
   // Each corner's own radius, where the lens gives one; the body's radius in all four otherwise.
-  const [tl, tr, br, bl] = m.corners ? m.corners.map((corner) => Math.max(0, Math.min(corner, m.hx - 0.5, m.hy - 0.5) / unit)) : [radius, radius, radius, radius]
+  const [tl, tr, br, bl] = m.corners
+    ? m.corners.map((corner) => Math.max(0, Math.min(corner, m.hx - 0.5, m.hy - 0.5) / unit))
+    : [radius, radius, radius, radius]
   set('uCorners', tl, tr, br, bl)
   set('uFieldCorners', field(tl), field(tr), field(br), field(bl))
   set('uBodyX', m.bodyX / unit)
@@ -947,15 +1040,28 @@ export function writeGlassMaterial(set: WriteUniform, m: GlassMaterialFrame, dev
   const drops = m.droplets
   const dropCount = drops ? Math.min(DROP_NAMES.length, drops.length) : 0
   set('uDropCount', dropCount)
-  for (let i = 0; i < dropCount; i++) set(DROP_NAMES[i], drops![i].x / unit, drops![i].y / unit, drops![i].r / unit, drops![i].k / unit)
+  for (let i = 0; i < dropCount; i++)
+    set(DROP_NAMES[i], drops![i].x / unit, drops![i].y / unit, drops![i].r / unit, drops![i].k / unit)
   const blob = m.blob
   set('uBlob', (blob?.x ?? 0) / unit, (blob?.y ?? 0) / unit, (blob?.hx ?? 0) / unit, (blob?.hy ?? 0) / unit)
   set('uBlobShape', (blob?.r ?? 0) / unit, (blob?.k ?? 0) / unit)
   set('uBlobNeck', (blob?.neck?.x ?? 0) / unit, (blob?.neck?.w ?? 0) / unit)
   set('uBlobFade', blob?.fade?.amount ?? 0, blob?.fade?.reach ?? 0.5)
   const mat = blob?.material
-  set('uBlobMat', clamp(mat?.frost ?? 0), Math.max(0, mat?.blur ?? 0) / unit, Math.max(0.05, mat?.bendCurve ?? 1.6), 0.35 * Math.max(0.05, mat?.bendDepth ?? 1))
-  set('uBlobLine', Math.max(0, mat?.borderWidth ?? 0) / unit, clamp(mat?.borderAlpha ?? 0), mat ? 1 : 0, clamp(mat?.borderShade ?? 1))
+  set(
+    'uBlobMat',
+    clamp(mat?.frost ?? 0),
+    Math.max(0, mat?.blur ?? 0) / unit,
+    Math.max(0.05, mat?.bendCurve ?? 1.6),
+    0.35 * Math.max(0.05, mat?.bendDepth ?? 1),
+  )
+  set(
+    'uBlobLine',
+    Math.max(0, mat?.borderWidth ?? 0) / unit,
+    clamp(mat?.borderAlpha ?? 0),
+    mat ? 1 : 0,
+    clamp(mat?.borderShade ?? 1),
+  )
   // (Without a colour or a saturation of its own, the blob's glass has the body's.)
   const look = mat?.color ?? m.color
   set('uBlobLook', look[0], look[1], look[2], Math.max(0, mat?.saturation ?? m.tune?.saturation ?? 1))
@@ -969,7 +1075,9 @@ export function writeGlassMaterial(set: WriteUniform, m: GlassMaterialFrame, dev
   set('uRimWidth', Math.max(0.05, k.rimWidth ?? 1))
   set('uFresnel', 0.02 * (k.fresnel ?? 1))
   // The band is as deep as a share of the glass's shorter half, and of its reach on glass taller than that.
-  const reached = m.reflection ? clamp(m.reflection.height * MIRROR.reach, MIRROR.reachMin, Math.max(MIRROR.reachMin, MIRROR.reachMax)) : 0
+  const reached = m.reflection
+    ? clamp(m.reflection.height * MIRROR.reach, MIRROR.reachMin, Math.max(MIRROR.reachMin, MIRROR.reachMax))
+    : 0
   const deep = (Math.max(0.01, MIRROR.depth) * Math.max(1, Math.min(m.hx, m.hy, reached || Infinity))) / unit
   set('uMirror', clamp(MIRROR.line) * mirror, MIRROR.band * mirror, deep, clamp(MIRROR.dim))
   set('uSoft', (Math.max(0, MIRROR.soft) * reached) / unit)
@@ -1733,7 +1841,9 @@ function createEngine(): GlassEngine | null {
   // A shader's own status is asked for only when linking fails: every such question waits for
   // the GPU, and a program that linked has answered it.
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    for (const s of [vs, fs]) if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn('[liquid-glass] shader failed to compile', gl.getShaderInfoLog(s))
+    for (const s of [vs, fs])
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+        console.warn('[liquid-glass] shader failed to compile', gl.getShaderInfoLog(s))
     return null
   }
   gl.useProgram(program)
@@ -1779,7 +1889,12 @@ function createEngine(): GlassEngine | null {
    * that one is uploaded: browsers do not agree on which part of a canvas a sub-rectangle upload
    * takes once it is flipped, as these are.)
    */
-  const upload = (to: Picture, from: HTMLCanvasElement, mipmapped: boolean, part?: Part | null): Part | null => {
+  const upload = (
+    to: Picture,
+    from: HTMLCanvasElement,
+    mipmapped: boolean,
+    part?: Part | null,
+  ): Part | null => {
     const w = from.width
     const h = from.height
     if (!to.tex || to.w !== w || to.h !== h) {
@@ -1787,7 +1902,13 @@ function createEngine(): GlassEngine | null {
       to.tex = gl.createTexture()
       gl.bindTexture(gl.TEXTURE_2D, to.tex)
       filters(mipmapped)
-      gl.texStorage2D(gl.TEXTURE_2D, mipmapped ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1, gl.RGBA8, w, h)
+      gl.texStorage2D(
+        gl.TEXTURE_2D,
+        mipmapped ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1,
+        gl.RGBA8,
+        w,
+        h,
+      )
       to.w = w
       to.h = h
       part = null
@@ -1868,14 +1989,33 @@ function createEngine(): GlassEngine | null {
     return soft > 0 ? clamp(Math.floor(Math.log2(soft * 0.8) - 0.5), 0, BACK_SKIP.most) : 0
   }
   /** `held`: what of the page's picture its texture holds (refraction.part), null = all of it. */
-  type Painted = { back: Picture; front: Picture; w: number; h: number; skip: number; at: number; held: Part | null }
+  type Painted = {
+    back: Picture
+    front: Picture
+    w: number
+    h: number
+    skip: number
+    at: number
+    held: Part | null
+  }
   const painted = new Map<GlassView, Painted>()
   // A third, small one for what surrounds a lens (its reflection), and each view's own texture of it:
   // where the picture was taken (the canvas's box then, CSS px) and how far past it it reaches.
   const around = layer()
   if (!around.ctx) return null
   /** `busy`: a picture is due (or was taken) while something on the page moved or was lit: it is taken once all is still. */
-  type Mirrored = { pic: Picture; w: number; h: number; at: number; left: number; top: number; reach: number; due: boolean; timer: number; busy: boolean }
+  type Mirrored = {
+    pic: Picture
+    w: number
+    h: number
+    at: number
+    left: number
+    top: number
+    reach: number
+    due: boolean
+    timer: number
+    busy: boolean
+  }
   /** The pictures of the surroundings taken on this frame. */
   const pictured: Mirrored[] = []
   const mirrored = new Map<GlassView, Mirrored>()
@@ -1921,7 +2061,13 @@ function createEngine(): GlassEngine | null {
   const frostPassAt = gl.getUniformLocation(program, 'uFrostPass')
   /** What uFrostPass.x holds now. */
   let frostPassHeld = 0
-  const frostPic = { tex: null as WebGLTexture | null, fbo: null as WebGLFramebuffer | null, w: 0, h: 0, broken: false }
+  const frostPic = {
+    tex: null as WebGLTexture | null,
+    fbo: null as WebGLFramebuffer | null,
+    w: 0,
+    h: 0,
+    broken: false,
+  }
   /** Makes room in the frost's picture for w × h texels (it only grows). False where this GPU cannot draw into it. */
   const frostRoom = (w: number, h: number) => {
     if (frostPic.broken) return false
@@ -1993,7 +2139,8 @@ function createEngine(): GlassEngine | null {
   const probe = probeCanvas.getContext('2d', { willReadFrequently: true })
   // A colour that means the same on every page and in every theme is resolved once: a scroll
   // or a hover asks for the same few again and again, and asking touches the DOM.
-  const ABSOLUTE = /^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)|black|white|transparent)$/i
+  const ABSOLUTE =
+    /^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)|black|white|transparent)$/i
   const resolved = new Map<string, Rgba>()
   const resolveColor = (css: string): Rgba => {
     if (!probe) return [1, 1, 1, 1]
@@ -2048,19 +2195,37 @@ function createEngine(): GlassEngine | null {
   let relit = false
   const hostOf = (v: GlassView) => v.canvas.parentElement
   /** The pointer is on this glass: inside its body, and on its host (not on something lying over it). */
-  const onBlob = (s: Lit) => !!s.blob && Math.abs(beam.x - (s.sx - s.bodyX + s.blob.x)) <= s.blob.hx && Math.abs(beam.y - (s.sy + s.blob.y)) <= s.blob.hy
+  const onBlob = (s: Lit) =>
+    !!s.blob &&
+    Math.abs(beam.x - (s.sx - s.bodyX + s.blob.x)) <= s.blob.hx &&
+    Math.abs(beam.y - (s.sy + s.blob.y)) <= s.blob.hy
   const under = (v: GlassView, s: Lit) => {
     if ((Math.abs(beam.x - s.sx) > s.hx || Math.abs(beam.y - s.sy) > s.hy) && !onBlob(s)) return false
     if (s.free) return true
     const host = hostOf(v)
-    return !!host && beam.over instanceof Node && host.contains(beam.over) && !host.matches(':disabled, [data-disabled], [aria-disabled="true"]')
+    return (
+      !!host &&
+      beam.over instanceof Node &&
+      host.contains(beam.over) &&
+      !host.matches(':disabled, [data-disabled], [aria-disabled="true"]')
+    )
   }
   /** A press belongs to the innermost glass under it: a button on a card lights up, the card does not. */
   const innermost = (v: GlassView) => {
     const host = hostOf(v)
     for (const [other, s] of lights) {
       const inner = hostOf(other)
-      if (other !== v && !s.free && other.visible && host && inner && inner !== host && host.contains(inner) && under(other, s)) return false
+      if (
+        other !== v &&
+        !s.free &&
+        other.visible &&
+        host &&
+        inner &&
+        inner !== host &&
+        host.contains(inner) &&
+        under(other, s)
+      )
+        return false
     }
     return true
   }
@@ -2076,7 +2241,14 @@ function createEngine(): GlassEngine | null {
       s.glow.v = 0
       return changed
     }
-    return stepSpring(s.glow, target, held ? { omega: (2 * Math.PI) / Math.max(LIGHT.rise, 0.01), zeta: clamp(1 - LIGHT.riseBounce, 0.05, 1) } : { omega: (2 * Math.PI) / Math.max(LIGHT.fade, 0.01), zeta: 1 }, dt)
+    return stepSpring(
+      s.glow,
+      target,
+      held
+        ? { omega: (2 * Math.PI) / Math.max(LIGHT.rise, 0.01), zeta: clamp(1 - LIGHT.riseBounce, 0.05, 1) }
+        : { omega: (2 * Math.PI) / Math.max(LIGHT.fade, 0.01), zeta: 1 },
+      dt,
+    )
   }
 
   // The flash of a press on a button (GLOW): the rule above GLOW, applied. A view that says
@@ -2087,7 +2259,21 @@ function createEngine(): GlassEngine | null {
   // small the glass is (which set of values it takes), its height, and what holds it.
   // A surface keeps one too, for a choice pressed in it (`choice`): the same light with GLOW's
   // `select` values, measured in the choice's own height.
-  type Flash = { glow: Spring; spread: Spring; x: number; y: number; hold: number; level: number; small: number; height: number; by: number; key: boolean; choice: boolean; halo: boolean; brief: boolean }
+  type Flash = {
+    glow: Spring
+    spread: Spring
+    x: number
+    y: number
+    hold: number
+    level: number
+    small: number
+    height: number
+    by: number
+    key: boolean
+    choice: boolean
+    halo: boolean
+    brief: boolean
+  }
   /** What counts as a choice inside a surface. */
   const CHOICES = ':is([role=option],[role=menuitem],[data-glass-item],[data-glass-pick])'
   const flashes = new Map<GlassView, Flash>()
@@ -2096,18 +2282,45 @@ function createEngine(): GlassEngine | null {
     if (small <= 0) return GLOW
     if (small >= 1) return GLOW_SMALL
     const mixed = { ...GLOW }
-    for (const name of Object.keys(mixed) as (keyof typeof GLOW)[]) mixed[name] = lerp(GLOW[name], GLOW_SMALL[name], small)
+    for (const name of Object.keys(mixed) as (keyof typeof GLOW)[])
+      mixed[name] = lerp(GLOW[name], GLOW_SMALL[name], small)
     return mixed
   }
   /**
    * Light on this glass at this point (viewport px), or at its centre. Presses that land before
    * the last has faded add up. `choice`: the element chosen inside a surface, whose light it is.
    */
-  const flash = (v: GlassView, x?: number, y?: number, choice?: HTMLElement, on?: HTMLElement, halo = false, brief = false) => {
+  const flash = (
+    v: GlassView,
+    x?: number,
+    y?: number,
+    choice?: HTMLElement,
+    on?: HTMLElement,
+    halo = false,
+    brief = false,
+  ) => {
     const host = hostOf(v)
     if (!host) return null
     let f = flashes.get(v)
-    if (!f) flashes.set(v, (f = { glow: { x: 0, v: 0 }, spread: { x: 0, v: 0 }, x: 0, y: 0, hold: 0, level: 0, small: 0, height: 0, by: -1, key: false, choice: false, halo: false, brief: false }))
+    if (!f)
+      flashes.set(
+        v,
+        (f = {
+          glow: { x: 0, v: 0 },
+          spread: { x: 0, v: 0 },
+          x: 0,
+          y: 0,
+          hold: 0,
+          level: 0,
+          small: 0,
+          height: 0,
+          by: -1,
+          key: false,
+          choice: false,
+          halo: false,
+          brief: false,
+        }),
+      )
     const r = host.getBoundingClientRect()
     // A light that is still bright keeps spreading from where it is: only a fresh one starts small.
     if (f.glow.x < 0.08) f.spread.x = f.spread.v = 0
@@ -2139,7 +2352,12 @@ function createEngine(): GlassEngine | null {
     const holding = f.hold > 0
     f.hold = Math.max(0, f.hold - dt)
     const tune = flashTune(f.small, f.brief)
-    const a = stepSpring(f.glow, lit ? f.level : 0, { omega: lit ? tune.riseSpeed : tune.fadeSpeed, zeta: 1 }, dt)
+    const a = stepSpring(
+      f.glow,
+      lit ? f.level : 0,
+      { omega: lit ? tune.riseSpeed : tune.fadeSpeed, zeta: 1 },
+      dt,
+    )
     const b = stepSpring(f.spread, lit || f.glow.x > 0.004 ? 1 : 0, { omega: tune.spreadSpeed, zeta: 1 }, dt)
     // A press held still changes nothing: the loop rests until the hold runs out or the press ends.
     return holding || a || (b && f.glow.x > 0.004)
@@ -2153,7 +2371,14 @@ function createEngine(): GlassEngine | null {
     const far = clamp(f.spread.x)
     const reach = f.choice ? tune.selectReach + tune.selectSpread * far : tune.reach + tune.spread * far
     // (A thumb's light spills past its edge, as an open surface's does: white glass has nothing left to brighten in itself.)
-    return { x: f.x / k, y: f.y / k, r: f.height * reach, amount: Math.max(0, f.glow.x) * tune.amount, blob: 1, halo: f.halo ? { around: 'body', amount: tune.halo } : undefined }
+    return {
+      x: f.x / k,
+      y: f.y / k,
+      r: f.height * reach,
+      amount: Math.max(0, f.glow.x) * tune.amount,
+      blob: 1,
+      halo: f.halo ? { around: 'body', amount: tune.halo } : undefined,
+    }
   }
 
   // Pull (PULL): glass a held pointer drags after itself, where the view asks for it (buttons).
@@ -2164,7 +2389,18 @@ function createEngine(): GlassEngine | null {
     x: Spring
     y: Spring
     /** The pointer that holds it: where it pressed, where it is, and where the glass rested then. */
-    by: { id: number; x: number; y: number; nowX: number; nowY: number; cx: number; cy: number; lastX: number; lastY: number; size: number } | null
+    by: {
+      id: number
+      x: number
+      y: number
+      nowX: number
+      nowY: number
+      cx: number
+      cy: number
+      lastX: number
+      lastY: number
+      size: number
+    } | null
     /** How fast the glass's own place on the page moves while held (px/s, smoothed). */
     driftX: number
     driftY: number
@@ -2177,7 +2413,20 @@ function createEngine(): GlassEngine | null {
   const pulls = new Map<GlassView, Pulled>()
   const pulledOf = (v: GlassView) => {
     let p = pulls.get(v)
-    if (!p) pulls.set(v, (p = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 }, by: null, driftX: 0, driftY: 0, own: null, moved: '', scaled: '' }))
+    if (!p)
+      pulls.set(
+        v,
+        (p = {
+          x: { x: 0, v: 0 },
+          y: { x: 0, v: 0 },
+          by: null,
+          driftX: 0,
+          driftY: 0,
+          own: null,
+          moved: '',
+          scaled: '',
+        }),
+      )
     return p
   }
   /** The centre of the glass on screen where it rests, without the pull. */
@@ -2202,7 +2451,15 @@ function createEngine(): GlassEngine | null {
     let moving = false
     if (still) {
       s.x.x = s.x.v = s.y.x = s.y.v = s.driftX = s.driftY = 0
-    } else if (s.by || s.x.x !== 0 || s.y.x !== 0 || s.x.v !== 0 || s.y.v !== 0 || s.driftX !== 0 || s.driftY !== 0) {
+    } else if (
+      s.by ||
+      s.x.x !== 0 ||
+      s.y.x !== 0 ||
+      s.x.v !== 0 ||
+      s.y.v !== 0 ||
+      s.driftX !== 0 ||
+      s.driftY !== 0
+    ) {
       const w = Math.max(host.offsetWidth, 1)
       const h = Math.max(host.offsetHeight, 1)
       const size = Math.max(w, h)
@@ -2213,9 +2470,15 @@ function createEngine(): GlassEngine | null {
       if (by) {
         const at = restOf(host, s)
         // Small glass: how far the pointer has gone since the press. Larger: how far past the edge it is.
-        const dx = small ? by.nowX - by.x - (at.x - by.cx) : by.nowX - clamp(by.nowX, at.x - w / 2, at.x + w / 2)
-        const dy = small ? by.nowY - by.y - (at.y - by.cy) : by.nowY - clamp(by.nowY, at.y - h / 2, at.y + h / 2)
-        const limit = small ? PULL.smallReach + PULL.smallReachPerPx * size : Math.min(PULL.reachMax, PULL.reach + PULL.reachPerPx * size)
+        const dx = small
+          ? by.nowX - by.x - (at.x - by.cx)
+          : by.nowX - clamp(by.nowX, at.x - w / 2, at.x + w / 2)
+        const dy = small
+          ? by.nowY - by.y - (at.y - by.cy)
+          : by.nowY - clamp(by.nowY, at.y - h / 2, at.y + h / 2)
+        const limit = small
+          ? PULL.smallReach + PULL.smallReachPerPx * size
+          : Math.min(PULL.reachMax, PULL.reach + PULL.reachPerPx * size)
         tx = rubberBand(dx, limit, PULL.resistance)
         ty = rubberBand(dy, limit, PULL.resistance)
         if (dt > 0) {
@@ -2228,12 +2491,19 @@ function createEngine(): GlassEngine | null {
         s.driftX = Math.abs(s.driftX) < 1 ? 0 : s.driftX * Math.exp(-dt * PULL.driftOut)
         s.driftY = Math.abs(s.driftY) < 1 ? 0 : s.driftY * Math.exp(-dt * PULL.driftOut)
       }
-      const spring = by ? { omega: (2 * Math.PI) / (PULL.follow + PULL.followPerPx * by.size), zeta: 1 } : { omega: (2 * Math.PI) / PULL.release, zeta: 1 - PULL.releaseBounce }
+      const spring = by
+        ? { omega: (2 * Math.PI) / (PULL.follow + PULL.followPerPx * by.size), zeta: 1 }
+        : { omega: (2 * Math.PI) / PULL.release, zeta: 1 - PULL.releaseBounce }
       const mx = stepSpring(s.x, tx, spring, dt)
       const my = stepSpring(s.y, ty, spring, dt)
       const most = small ? PULL.smallStretchMax : PULL.stretchMax
       const along = (pull: Spring, length: number, drift: number) =>
-        Math.min(most, (PULL.stretch * Math.abs(pull.x)) / length + PULL.stretchPerSpeed * Math.abs(pull.v) + PULL.stretchPerDrift * Math.abs(drift))
+        Math.min(
+          most,
+          (PULL.stretch * Math.abs(pull.x)) / length +
+            PULL.stretchPerSpeed * Math.abs(pull.v) +
+            PULL.stretchPerDrift * Math.abs(drift),
+        )
       const kx = along(s.x, w, s.driftX)
       const ky = along(s.y, h, s.driftY)
       sx = (1 + kx) / Math.sqrt(1 + ky)
@@ -2243,14 +2513,22 @@ function createEngine(): GlassEngine | null {
     const on = Math.abs(s.x.x) > 0.01 || Math.abs(s.y.x) > 0.01
     const px = `${s.x.x.toFixed(3)}px`
     const py = `${s.y.x.toFixed(3)}px`
-    const moved = !on ? '' : s.own ? `calc(${s.own[0]} + ${px}) calc(${s.own[1] ?? '0px'} + ${py})` : `${px} ${py}`
+    const moved = !on
+      ? ''
+      : s.own
+        ? `calc(${s.own[0]} + ${px}) calc(${s.own[1] ?? '0px'} + ${py})`
+        : `${px} ${py}`
     const grow = v.grow ?? 1
     const even = Math.abs(sx - 1) < 1e-4 && Math.abs(sy - 1) < 1e-4
-    const scaled = even ? (grow === 1 ? '' : grow.toFixed(4)) : `${(grow * sx).toFixed(5)} ${(grow * sy).toFixed(5)}`
+    const scaled = even
+      ? grow === 1
+        ? ''
+        : grow.toFixed(4)
+      : `${(grow * sx).toFixed(5)} ${(grow * sy).toFixed(5)}`
     // The frame that brings the host to rest is still drawn: a view that draws the pull itself (see `pulled`) must see it end.
     if (moved !== s.moved || scaled !== s.scaled) moving = true
-    if (moved !== s.moved) setViewTranslate(host, s.moved = moved)
-    if (scaled !== s.scaled) setViewScale(host, s.scaled = scaled)
+    if (moved !== s.moved) setViewTranslate(host, (s.moved = moved))
+    if (scaled !== s.scaled) setViewScale(host, (s.scaled = scaled))
     const at = v.pulled ?? (v.pulled = { x: 0, y: 0, sx: 1, sy: 1 })
     at.x = on ? s.x.x : 0
     at.y = on ? s.y.x : 0
@@ -2268,7 +2546,8 @@ function createEngine(): GlassEngine | null {
     // 8-bit screen), and stays put while it is off: a cursor moving far away, or over glass
     // without cursor light, leaves the frame as it is.
     const mix = m.cursorLight ? pointer.mix : 0
-    const aim = mix > 0 && d > 0.5 ? (Math.round(Math.atan2(dy, dx) * (360 / Math.PI)) * Math.PI) / 360 : -Math.PI / 2
+    const aim =
+      mix > 0 && d > 0.5 ? (Math.round(Math.atan2(dy, dx) * (360 / Math.PI)) * Math.PI) / 360 : -Math.PI / 2
     return { aim, mix }
   }
   /** A glass's light of a press (LIGHT) as its shader takes it (uLight): centre and radius (canvas px, from the lens centre) and how white; null while it is out. */
@@ -2279,7 +2558,12 @@ function createEngine(): GlassEngine | null {
     // (A press on a surface beside the control takes the surface's size, not the control's.)
     const side = lit.onBlob && lit.blob ? Math.max(lit.blob.hx, lit.blob.hy) : Math.max(m.hx, m.hy)
     const span = clamp(LIGHT.size * 2 * side, LIGHT.sizeMin, Math.max(LIGHT.sizeMin, LIGHT.sizeMax))
-    return [lit.x, lit.y, span, shine * clamp(lerp(LIGHT.strengthDark, LIGHT.strength, smooth(0.25, 0.6, pageL)))]
+    return [
+      lit.x,
+      lit.y,
+      span,
+      shine * clamp(lerp(LIGHT.strengthDark, LIGHT.strength, smooth(0.25, 0.6, pageL))),
+    ]
   }
 
   // Cohesion (COHESION): buttons near each other melt into one body. On a frame that changes a
@@ -2307,18 +2591,35 @@ function createEngine(): GlassEngine | null {
   }
   const NEAR = 4
   const NEAR_NAMES = Array.from({ length: NEAR }, (_, i) =>
-    ['uNear', 'uNearShape', 'uNearTint', 'uNearLine', 'uNearLook', 'uNearShade', 'uNearMirror', 'uNearGlow', 'uNearLight'].map((name) => `${name}[${i}]`),
+    [
+      'uNear',
+      'uNearShape',
+      'uNearTint',
+      'uNearLine',
+      'uNearLook',
+      'uNearShade',
+      'uNearMirror',
+      'uNearGlow',
+      'uNearLight',
+    ].map((name) => `${name}[${i}]`),
   )
   const NEAR_PAIR = Array.from({ length: NEAR }, (_, i) => `uNearPair[${i}]`)
   /** Per neighbour: its vec4s, then whether its canvas lies over this one's and how joined the two are. */
   const NEAR_VALUES = NEAR_NAMES[0].length * 4 + 2
   /** How much a lens mirrors of its surroundings (see `mirror` in `draw`): only clear glass does. */
-  const mirrorOf = (m: GlassLens) => (m.refraction ? m.strength * Math.max(0, m.tune?.mirror ?? 1) * clamp((1 - m.refraction.frost) / 0.4) : 0)
+  const mirrorOf = (m: GlassLens) =>
+    m.refraction ? m.strength * Math.max(0, m.tune?.mirror ?? 1) * clamp((1 - m.refraction.frost) / 0.4) : 0
   /** How far into the glass the mirrored band goes, how far the rim looks, and how soft the picture is (CSS px; see uMirror.z, uReach and uSoft). */
   const mirrorShapeOf = (m: GlassLens) => {
-    const reached = m.reflection ? clamp(m.reflection.height * MIRROR.reach, MIRROR.reachMin, Math.max(MIRROR.reachMin, MIRROR.reachMax)) : 0
+    const reached = m.reflection
+      ? clamp(m.reflection.height * MIRROR.reach, MIRROR.reachMin, Math.max(MIRROR.reachMin, MIRROR.reachMax))
+      : 0
     const deep = Math.max(0.01, MIRROR.depth) * Math.max(1, Math.min(m.hx, m.hy, reached || Infinity))
-    return { deep, reach: mirrorOf(m) > 0 && m.reflection ? reached : 0, soft: Math.max(0, MIRROR.soft) * reached }
+    return {
+      deep,
+      reach: mirrorOf(m) > 0 && m.reflection ? reached : 0,
+      soft: Math.max(0, MIRROR.soft) * reached,
+    }
   }
   const nears = new Map<GlassView, number[]>()
   /** The buttons that were on screen when they were last measured: one that comes or goes changes its neighbours. */
@@ -2365,14 +2666,31 @@ function createEngine(): GlassEngine | null {
     out.push(m.shadow * m.strength, m.shadowSoftness * b.du * to, m.shadowOffset * b.du * to, b.du * to)
     const shapeB = mirrorShapeOf(m)
     const mine = mirrorOf(a.m)
-    out.push(shapeB.deep * b.g * to, shapeB.reach * b.g * to, shapeB.soft * b.g * to, mine > 0 ? mirrorOf(m) / mine : 0)
+    out.push(
+      shapeB.deep * b.g * to,
+      shapeB.reach * b.g * to,
+      shapeB.soft * b.g * to,
+      mine > 0 ? mirrorOf(m) / mine : 0,
+    )
     // Its light of a press, where it is on screen.
     const glow = m.glow ?? flashOf(b.v)
-    if (glow) out.push((b.sx + glow.x * b.g - a.sx) * to, (b.sy + glow.y * b.g - a.sy) * to, glow.r * b.g * to, Math.max(0, glow.amount))
+    if (glow)
+      out.push(
+        (b.sx + glow.x * b.g - a.sx) * to,
+        (b.sy + glow.y * b.g - a.sy) * to,
+        glow.r * b.g * to,
+        Math.max(0, glow.amount),
+      )
     else out.push(0, 0, 1, 0)
     const lit = lights.get(b.v)
     const light = lit ? shineOf(lit, m) : null
-    if (light) out.push((b.sx + light[0] * b.g - a.sx) * to, (b.sy + light[1] * b.g - a.sy) * to, light[2] * b.g * to, light[3])
+    if (light)
+      out.push(
+        (b.sx + light[0] * b.g - a.sx) * to,
+        (b.sy + light[1] * b.g - a.sy) * to,
+        light[2] * b.g * to,
+        light[3],
+      )
     else out.push(0, 0, 1, 0)
     // Glass later on the page is painted over glass before it.
     out.push(a.host.compareDocumentPosition(b.host) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : 0, join)
@@ -2408,7 +2726,8 @@ function createEngine(): GlassEngine | null {
         const k = soft * (1 - smooth(0.5, 1, gap / soft))
         // Joined from the moment the bridge forms (half of `soft` apart), fully once it has some body
         // (a quarter of `soft` apart); for the light, by as much as COHESION.light lets it run on.
-        if (k > 0.05) found.push({ b, gap, k, join: (1 - smooth(soft / 4, soft / 2, gap)) * clamp(COHESION.light) })
+        if (k > 0.05)
+          found.push({ b, gap, k, join: (1 - smooth(soft / 4, soft / 2, gap)) * clamp(COHESION.light) })
       }
       found.sort((p, q) => p.gap - q.gap)
       const values: number[] = []
@@ -2449,9 +2768,24 @@ function createEngine(): GlassEngine | null {
    * is copied into (which only grows) reaches its size in a few steps.
    */
   const PART = { grain: 32, most: 0.85 }
-  const partOf = (v: GlassView, m: GlassLens, dpr: number, devW: number, devH: number, skip: number): Part | null => {
+  const partOf = (
+    v: GlassView,
+    m: GlassLens,
+    dpr: number,
+    devW: number,
+    devH: number,
+    skip: number,
+  ): Part | null => {
     const r = m.refraction
-    if (!r?.part || skip || (r.blur ?? 0) > 0 || (r.radial ?? 0) > 0 || (r.bezel && r.bezel.depth > 0) || r.magnify <= -1) return null
+    if (
+      !r?.part ||
+      skip ||
+      (r.blur ?? 0) > 0 ||
+      (r.radial ?? 0) > 0 ||
+      (r.bezel && r.bezel.depth > 0) ||
+      r.magnify <= -1
+    )
+      return null
     if (m.blob || (m.droplet && m.droplet.r > 0) || m.droplets?.length) return null
     if (v.button === true && COHESION.on && nears.get(v)?.length) return null
     const unit = m.unit
@@ -2468,13 +2802,22 @@ function createEngine(): GlassEngine | null {
       const length = Math.min(size, Math.ceil((to - from) / PART.grain) * PART.grain)
       return [Math.max(0, Math.min(from, size - length)), length]
     }
-    const [x, w] = span(m.cx + Math.min(0, s * (m.bodyX - hx)) - push, m.cx + Math.max(0, s * (m.bodyX + hx)) + push, devW)
+    const [x, w] = span(
+      m.cx + Math.min(0, s * (m.bodyX - hx)) - push,
+      m.cx + Math.max(0, s * (m.bodyX + hx)) + push,
+      devW,
+    )
     const [y, h] = span(m.cy - s * hy - push, m.cy + s * hy + push, devH)
     return w * h < PART.most * devW * devH ? { x, y, w, h } : null
   }
   /** The texture holds all of what the glass reads (a part of the picture, or all of it). */
   const holds = (held: Part | null, part: Part | null) =>
-    !held || (!!part && held.x <= part.x && held.y <= part.y && held.x + held.w >= part.x + part.w && held.y + held.h >= part.y + part.h)
+    !held ||
+    (!!part &&
+      held.x <= part.x &&
+      held.y <= part.y &&
+      held.x + held.w >= part.x + part.w &&
+      held.y + held.h >= part.y + part.h)
 
   /**
    * Where a frame of the glass is anything but empty, in device px of its canvas (the top row
@@ -2491,7 +2834,14 @@ function createEngine(): GlassEngine | null {
    */
   const SHOWN = { pad: 3, most: 0.85 }
   type Shown = { x: number; y: number; w: number; h: number }
-  const shownOf = (m: GlassLens, dpr: number, devW: number, devH: number, melted: number, halo: boolean): Shown | null => {
+  const shownOf = (
+    m: GlassLens,
+    dpr: number,
+    devW: number,
+    devH: number,
+    melted: number,
+    halo: boolean,
+  ): Shown | null => {
     if (melted || halo || m.blob || (m.droplet && m.droplet.r > 0) || m.droplets?.length) return null
     const unit = m.unit
     // (Design units, as the shader has them: uHalf, uShadowSoft, uShadowOffset.)
@@ -2563,7 +2913,19 @@ function createEngine(): GlassEngine | null {
     const part = r?.part ? partOf(v, m, dpr, devW, devH, skip) : null
     if (r) {
       p = painted.get(v)
-      if (!p) painted.set(v, (p = { back: { tex: null, w: 0, h: 0 }, front: { tex: null, w: 0, h: 0 }, w: 0, h: 0, skip: 0, at: 0, held: null }))
+      if (!p)
+        painted.set(
+          v,
+          (p = {
+            back: { tex: null, w: 0, h: 0 },
+            front: { tex: null, w: 0, h: 0 },
+            w: 0,
+            h: 0,
+            skip: 0,
+            at: 0,
+            held: null,
+          }),
+        )
       const now = performance.now()
       const sized = p.w === devW && p.h === devH && p.skip === skip
       // (A texture that holds only a part of the picture is painted again once the glass reads past it.)
@@ -2618,9 +2980,28 @@ function createEngine(): GlassEngine | null {
     let picture: Mirrored | undefined
     if (f) {
       let a = mirrored.get(v)
-      if (!a) mirrored.set(v, (a = { pic: { tex: null, w: 0, h: 0 }, w: 0, h: 0, at: 0, left: 0, top: 0, reach: 0, due: true, timer: 0, busy: false }))
+      if (!a)
+        mirrored.set(
+          v,
+          (a = {
+            pic: { tex: null, w: 0, h: 0 },
+            w: 0,
+            h: 0,
+            at: 0,
+            left: 0,
+            top: 0,
+            reach: 0,
+            due: true,
+            timer: 0,
+            busy: false,
+          }),
+        )
       const taken = a
-      const reach = clamp(f.height * MIRROR.reach, MIRROR.reachMin, Math.max(MIRROR.reachMin, MIRROR.reachMax))
+      const reach = clamp(
+        f.height * MIRROR.reach,
+        MIRROR.reachMin,
+        Math.max(MIRROR.reachMin, MIRROR.reachMax),
+      )
       const aw = Math.max(2, Math.ceil((m.width + 2 * reach) * AROUND_SCALE))
       const ah = Math.max(2, Math.ceil((m.height + 2 * reach) * AROUND_SCALE))
       const now = performance.now()
@@ -2660,7 +3041,13 @@ function createEngine(): GlassEngine | null {
         pictured.push(a)
         fresh = false
       }
-      set('uAroundBox', (a.left - m.left - a.reach) / unit, (a.top - m.top - a.reach) / unit, a.w / AROUND_SCALE / unit, a.h / AROUND_SCALE / unit)
+      set(
+        'uAroundBox',
+        (a.left - m.left - a.reach) / unit,
+        (a.top - m.top - a.reach) / unit,
+        a.w / AROUND_SCALE / unit,
+        a.h / AROUND_SCALE / unit,
+      )
       set('uAroundScale', AROUND_SCALE * unit)
       set('uReach', reach / unit)
     } else {
@@ -2674,8 +3061,18 @@ function createEngine(): GlassEngine | null {
     set('uLightDir', Math.cos(aim), Math.sin(aim))
     set('uLightMix', lightMix)
     const glow = m.glow ?? flashOf(v)
-    set('uGlow', (glow?.x ?? 0) / unit, (glow?.y ?? 0) / unit, (glow?.r ?? 0) / unit, Math.max(0, glow?.amount ?? 0))
-    set('uGlowHalo', glow?.halo ? (glow.halo.around === 'blob' && blob ? 2 : 1) : 0, clamp(glow?.halo?.amount ?? 0))
+    set(
+      'uGlow',
+      (glow?.x ?? 0) / unit,
+      (glow?.y ?? 0) / unit,
+      (glow?.r ?? 0) / unit,
+      Math.max(0, glow?.amount ?? 0),
+    )
+    set(
+      'uGlowHalo',
+      glow?.halo ? (glow.halo.around === 'blob' && blob ? 2 : 1) : 0,
+      clamp(glow?.halo?.amount ?? 0),
+    )
     set('uGlowBlob', clamp(glow?.blob ?? 1))
     // Pointer light: what the pointer is doing to this glass is worked out here, where the
     // glass's place on screen is fresh; the light itself is advanced once a frame (stepLight).
@@ -2683,11 +3080,29 @@ function createEngine(): GlassEngine | null {
     // A glass that continues another takes that one's light (see `lightOf`), measured from here.
     const shared = m.lightOf && m.lightOf !== v ? lights.get(m.lightOf) : undefined
     if (shared) {
-      lit = { ...shared, x: shared.x + shared.sx - shared.bodyX - m.screenX, y: shared.y + shared.sy - m.screenY }
+      lit = {
+        ...shared,
+        x: shared.x + shared.sx - shared.bodyX - m.screenX,
+        y: shared.y + shared.sy - m.screenY,
+      }
     } else if (LIGHT.on && m.pointerLight !== false) {
       if (!lit) {
         const host = hostOf(v)
-        lit = { glow: { x: 0, v: 0 }, x: 0, y: 0, press: false, key: false, free: !!host && getComputedStyle(host).pointerEvents === 'none', sx: 0, sy: 0, hx: 0, hy: 0, bodyX: 0, blob: null, onBlob: false }
+        lit = {
+          glow: { x: 0, v: 0 },
+          x: 0,
+          y: 0,
+          press: false,
+          key: false,
+          free: !!host && getComputedStyle(host).pointerEvents === 'none',
+          sx: 0,
+          sy: 0,
+          hx: 0,
+          hy: 0,
+          bodyX: 0,
+          blob: null,
+          onBlob: false,
+        }
         lights.set(v, lit)
       }
       lit.sx = m.screenX + m.bodyX
@@ -2704,7 +3119,8 @@ function createEngine(): GlassEngine | null {
         if (press) {
           lit.x = beam.x - m.screenX
           lit.y = beam.y - m.screenY
-          lit.onBlob = onBlob(lit) && (Math.abs(beam.x - lit.sx) > lit.hx || Math.abs(beam.y - lit.sy) > lit.hy)
+          lit.onBlob =
+            onBlob(lit) && (Math.abs(beam.x - lit.sx) > lit.hx || Math.abs(beam.y - lit.sy) > lit.hy)
         }
       }
       lit.press = press
@@ -2748,8 +3164,14 @@ function createEngine(): GlassEngine | null {
     send()
     // The frost's own pass (FROST_PASS): on large, softly frosted glass the frost is drawn first,
     // into a smaller picture that the glass then reads.
-    const sigma = r && !blob?.material ? Math.max(0, r.blur ?? 0) * Math.min(1, Math.max(0.05, m.tune?.frostEdge ?? 1)) * dpr : 0
-    const texel = sigma >= FROST_PASS.sigma && 4 * m.hx * m.hy * dpr * dpr >= FROST_PASS.area ? Math.min(FROST_PASS.most, Math.floor(sigma / FROST_PASS.texel)) : 0
+    const sigma =
+      r && !blob?.material
+        ? Math.max(0, r.blur ?? 0) * Math.min(1, Math.max(0.05, m.tune?.frostEdge ?? 1)) * dpr
+        : 0
+    const texel =
+      sigma >= FROST_PASS.sigma && 4 * m.hx * m.hy * dpr * dpr >= FROST_PASS.area
+        ? Math.min(FROST_PASS.most, Math.floor(sigma / FROST_PASS.texel))
+        : 0
     const fw = texel >= 2 ? Math.ceil(devW / texel) + 1 : 0
     const fh = texel >= 2 ? Math.ceil(devH / texel) + 1 : 0
     if (texel >= 2 && frostRoom(fw, fh)) {
@@ -2783,7 +3205,17 @@ function createEngine(): GlassEngine | null {
     v.ctx.clearRect(0, 0, devW, devH)
     if (only) {
       gl.disable(gl.SCISSOR_TEST)
-      v.ctx.drawImage(glCanvas, only.x, glCanvas.height - devH + only.y, only.w, only.h, only.x, only.y, only.w, only.h)
+      v.ctx.drawImage(
+        glCanvas,
+        only.x,
+        glCanvas.height - devH + only.y,
+        only.w,
+        only.h,
+        only.x,
+        only.y,
+        only.w,
+        only.h,
+      )
     } else v.ctx.drawImage(glCanvas, 0, glCanvas.height - devH, devW, devH, 0, 0, devW, devH)
     v.drawn?.()
   }
@@ -2876,7 +3308,8 @@ function createEngine(): GlassEngine | null {
       // A button whose neighbours moved is drawn again too; one that melts into other glass now (or
       // no longer) paints what lies behind it again, leaving that glass out (or taking it back in).
       for (const d of due) draw(d.v, d.refresh, d.repaint || regrouped.has(d.v), lensOf.get(d.v))
-      for (const v of changed) if (v.visible && !due.some((d) => d.v === v)) draw(v, false, regrouped.has(v), lensOf.get(v))
+      for (const v of changed)
+        if (v.visible && !due.some((d) => d.v === v)) draw(v, false, regrouped.has(v), lensOf.get(v))
     }
     // A view may have woken the engine during this frame (a popup that has just gone back in
     // does): the next frame is then already asked for, and asking again would start a second
@@ -2935,12 +3368,19 @@ function createEngine(): GlassEngine | null {
   window.addEventListener(
     'pointerdown',
     (e) => {
-      if (!PULL.on || e.button !== 0 || reduced.matches || !(e.target instanceof Node) || HANDED_ON.has(e)) return
+      if (!PULL.on || e.button !== 0 || reduced.matches || !(e.target instanceof Node) || HANDED_ON.has(e))
+        return
       let held: GlassView | null = null
       let heldHost: HTMLElement | null = null
       for (const v of views) {
         const host = hostOf(v)
-        if (v.pull !== true || !host || !host.contains(e.target) || host.matches(':disabled, [data-disabled], [aria-disabled="true"]')) continue
+        if (
+          v.pull !== true ||
+          !host ||
+          !host.contains(e.target) ||
+          host.matches(':disabled, [data-disabled], [aria-disabled="true"]')
+        )
+          continue
         if (pulls.get(v)?.by) return
         if (!heldHost || heldHost.contains(host)) {
           held = v
@@ -2955,7 +3395,18 @@ function createEngine(): GlassEngine | null {
         p.own = !own || own === 'none' ? null : own.split(' ')
       }
       const at = restOf(heldHost, p)
-      p.by = { id: e.pointerId, x: e.clientX, y: e.clientY, nowX: e.clientX, nowY: e.clientY, cx: at.x, cy: at.y, lastX: at.x, lastY: at.y, size: Math.max(heldHost.offsetWidth, heldHost.offsetHeight) }
+      p.by = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        nowX: e.clientX,
+        nowY: e.clientY,
+        cx: at.x,
+        cy: at.y,
+        lastX: at.x,
+        lastY: at.y,
+        size: Math.max(heldHost.offsetWidth, heldHost.offsetHeight),
+      }
       p.driftX = p.driftY = 0
       held.held = true
       wake()
@@ -3035,13 +3486,19 @@ function createEngine(): GlassEngine | null {
       for (const v of views) {
         const host = hostOf(v)
         if (!host || host.matches(':disabled, [data-disabled], [aria-disabled="true"]')) continue
-        if (v.button === true ? !(v.pressArea ?? host).contains(e.target) : !chosen || v.choices === false || !v.visible || !host.contains(chosen)) continue
+        if (
+          v.button === true
+            ? !(v.pressArea ?? host).contains(e.target)
+            : !chosen || v.choices === false || !v.visible || !host.contains(chosen)
+        )
+          continue
         if (!hitHost || hitHost.contains(host)) {
           hit = v
           hitHost = host
         }
       }
-      const f = hit && flash(hit, e.clientX, e.clientY, hit.button === true ? undefined : (chosen ?? undefined))
+      const f =
+        hit && flash(hit, e.clientX, e.clientY, hit.button === true ? undefined : (chosen ?? undefined))
       if (f) f.by = e.pointerId
     },
     { passive: true, capture: true },
@@ -3077,7 +3534,13 @@ function createEngine(): GlassEngine | null {
         if (!focused.contains(v.canvas)) continue
         const f = flash(v)
         if (f) f.key = true
-      } else if (chosen && v.choices !== false && v.visible && host.contains(chosen) && (!surfaceHost || surfaceHost.contains(host))) {
+      } else if (
+        chosen &&
+        v.choices !== false &&
+        v.visible &&
+        host.contains(chosen) &&
+        (!surfaceHost || surfaceHost.contains(host))
+      ) {
         surface = v
         surfaceHost = host
       }
@@ -3130,9 +3593,13 @@ function createEngine(): GlassEngine | null {
     attributes: true,
     attributeFilter: ['class', 'data-theme', 'style'],
   })
-  new MutationObserver(invalidateAll).observe(document.body, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
-  const colorScheme=window.matchMedia('(prefers-color-scheme: dark)')
-  if(colorScheme.addEventListener)colorScheme.addEventListener('change',invalidateAll)
+  new MutationObserver(invalidateAll).observe(document.body, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+    subtree: true,
+  })
+  const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
+  if (colorScheme.addEventListener) colorScheme.addEventListener('change', invalidateAll)
   else colorScheme.addListener(invalidateAll)
   // A radial bend scales with the viewport.
   window.addEventListener('resize', invalidateAll, { passive: true })
@@ -3195,7 +3662,16 @@ function createEngine(): GlassEngine | null {
     wake,
     light: (v, how) => {
       // (Not asked whether it takes presses: a button that has just finished its action takes none, and is the one this is for.)
-      if (v.button === true || how?.press) flash(v, undefined, undefined, undefined, how?.on, how?.press === true && v.button !== true, how?.brief)
+      if (v.button === true || how?.press)
+        flash(
+          v,
+          undefined,
+          undefined,
+          undefined,
+          how?.on,
+          how?.press === true && v.button !== true,
+          how?.brief,
+        )
       else flash(v, undefined, undefined, how?.on ?? hostOf(v) ?? undefined, undefined, false, how?.brief)
     },
     lit: (v) => (flashes.get(v)?.glow.x ?? 0) > 0.004 || (lights.get(v)?.glow.x ?? 0) > 0.004,

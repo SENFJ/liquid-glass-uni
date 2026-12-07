@@ -199,27 +199,27 @@ const snippet = computed(
   opacity: 0.68;
 }
 
-:global(.lg-theme-dark) .badge-hero,
-:global(.dark) .badge-hero,
-:global(.lg-theme-dark) .badge-row--light,
-:global(.dark) .badge-row--light {
+:global(.lg-theme-dark .badge-hero),
+:global(.dark .badge-hero),
+:global(.lg-theme-dark .badge-row--light),
+:global(.dark .badge-row--light) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
   color: #f8fafc;
 }
 
-:global(.lg-theme-dark) .badge-word-bar,
-:global(.dark) .badge-word-bar {
+:global(.lg-theme-dark .badge-word-bar),
+:global(.dark .badge-word-bar) {
   background: rgba(255, 255, 255, 0.08);
 }
 
-:global(.lg-theme-dark) .badge-word-chip,
-:global(.dark) .badge-word-chip {
+:global(.lg-theme-dark .badge-word-chip),
+:global(.dark .badge-word-chip) {
   color: rgba(248, 250, 252, 0.68);
 }
 
-:global(.lg-theme-dark) .badge-word-chip--active,
-:global(.dark) .badge-word-chip--active {
+:global(.lg-theme-dark .badge-word-chip--active),
+:global(.dark .badge-word-chip--active) {
   background: #27272f;
   color: #ffffff;
 }

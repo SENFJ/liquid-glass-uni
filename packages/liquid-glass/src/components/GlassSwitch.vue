@@ -138,13 +138,15 @@ const drag = useHorizontalDrag('.lg-switch', {
   flex-direction: column;
   gap: 3px;
   cursor: pointer;
-  color: #272b32;
+  color: inherit;
   font:
     500 14px/1.35 'PingFang SC',
+    -apple-system,
     sans-serif;
 }
 .lg-choice__detail {
-  color: #656c78;
+  color: inherit;
+  opacity: 0.62;
   font-size: 12px;
   font-weight: 400;
 }

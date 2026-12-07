@@ -198,15 +198,15 @@ toast.promise(upload, {
   color: #64748b;
 }
 
-:global(.lg-theme-dark) .tt-cell::before,
-:global(.dark) .tt-cell::before,
-:global(.lg-theme-dark) .tt-cell::after,
-:global(.dark) .tt-cell::after {
+:global(.lg-theme-dark .tt-cell::before),
+:global(.dark .tt-cell::before),
+:global(.lg-theme-dark .tt-cell::after),
+:global(.dark .tt-cell::after) {
   background: rgba(255, 255, 255, 0.11);
 }
 
-:global(.lg-theme-dark) .tt-note,
-:global(.dark) .tt-note {
+:global(.lg-theme-dark .tt-note),
+:global(.dark .tt-note) {
   color: rgba(248, 250, 252, 0.64);
 }
 </style>

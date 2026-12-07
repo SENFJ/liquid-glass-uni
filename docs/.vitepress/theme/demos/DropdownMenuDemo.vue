@@ -202,30 +202,30 @@ const snippet = computed(
   color: #64748b;
 }
 
-:global(.lg-theme-dark) .dd-bar,
-:global(.dark) .dd-bar {
+:global(.lg-theme-dark .dd-bar),
+:global(.dark .dd-bar) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-:global(.lg-theme-dark) .dd-log,
-:global(.dark) .dd-log {
+:global(.lg-theme-dark .dd-log),
+:global(.dark .dd-log) {
   background: rgba(255, 255, 255, 0.05);
 }
 
-:global(.lg-theme-dark) .dd-doc__copy strong,
-:global(.dark) .dd-doc__copy strong,
-:global(.lg-theme-dark) .dd-log__v,
-:global(.dark) .dd-log__v {
+:global(.lg-theme-dark .dd-doc__copy strong),
+:global(.dark .dd-doc__copy strong),
+:global(.lg-theme-dark .dd-log__v),
+:global(.dark .dd-log__v) {
   color: #f8fafc;
 }
 
-:global(.lg-theme-dark) .dd-doc__copy span,
-:global(.dark) .dd-doc__copy span,
-:global(.lg-theme-dark) .dd-log__k,
-:global(.dark) .dd-log__k,
-:global(.lg-theme-dark) .dd-note,
-:global(.dark) .dd-note {
+:global(.lg-theme-dark .dd-doc__copy span),
+:global(.dark .dd-doc__copy span),
+:global(.lg-theme-dark .dd-log__k),
+:global(.dark .dd-log__k),
+:global(.lg-theme-dark .dd-note),
+:global(.dark .dd-note) {
   color: rgba(248, 250, 252, 0.64);
 }
 </style>

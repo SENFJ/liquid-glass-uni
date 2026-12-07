@@ -108,10 +108,25 @@ onBeforeUnmount(() => {
   isolation: isolate;
   box-sizing: border-box;
   border-radius: 18px;
-  background: #fdfdff;
+  background: rgba(255, 255, 255, 0.85);
+  color: #171717;
   box-shadow: 0 12px 32px #27374726;
   transform-origin: left 20px;
   animation: lg-sub-appear 0.15s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.dark .lg-sub-content,
+[data-theme='dark'] .lg-sub-content {
+  background: rgba(24, 24, 27, 0.85);
+  color: #ffffff;
+}
+.lg-sub-content[data-glass-ready] {
+  background: transparent;
+}
+.lg-sub-content[data-glass-tone='dark'] {
+  color: #ffffff;
+}
+.lg-sub-content[data-glass-tone='light'] {
+  color: #171717;
 }
 .lg-sub-rows {
   position: relative;

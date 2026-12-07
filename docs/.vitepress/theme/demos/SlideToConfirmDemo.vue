@@ -330,38 +330,38 @@ const snippet = computed(
   color: #64748b;
 }
 
-:global(.lg-theme-dark) .stc-card,
-:global(.dark) .stc-card {
+:global(.lg-theme-dark .stc-card),
+:global(.dark .stc-card) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-:global(.lg-theme-dark) .stc-tabs,
-:global(.dark) .stc-tabs,
-:global(.lg-theme-dark) .stc-summary,
-:global(.dark) .stc-summary,
-:global(.lg-theme-dark) .stc-status,
-:global(.dark) .stc-status {
+:global(.lg-theme-dark .stc-tabs),
+:global(.dark .stc-tabs),
+:global(.lg-theme-dark .stc-summary),
+:global(.dark .stc-summary),
+:global(.lg-theme-dark .stc-status),
+:global(.dark .stc-status) {
   background: rgba(255, 255, 255, 0.08);
 }
 
-:global(.lg-theme-dark) .stc-tab--active,
-:global(.dark) .stc-tab--active {
+:global(.lg-theme-dark .stc-tab--active),
+:global(.dark .stc-tab--active) {
   background: #27272f;
   color: #ffffff;
 }
 
-:global(.lg-theme-dark) .stc-figure,
-:global(.dark) .stc-figure {
+:global(.lg-theme-dark .stc-figure),
+:global(.dark .stc-figure) {
   color: #f8fafc;
 }
 
-:global(.lg-theme-dark) .stc-eyebrow,
-:global(.dark) .stc-eyebrow,
-:global(.lg-theme-dark) .stc-desc,
-:global(.dark) .stc-desc,
-:global(.lg-theme-dark) .stc-note,
-:global(.dark) .stc-note {
+:global(.lg-theme-dark .stc-eyebrow),
+:global(.dark .stc-eyebrow),
+:global(.lg-theme-dark .stc-desc),
+:global(.dark .stc-desc),
+:global(.lg-theme-dark .stc-note),
+:global(.dark .stc-note) {
   color: rgba(248, 250, 252, 0.65);
 }
 </style>

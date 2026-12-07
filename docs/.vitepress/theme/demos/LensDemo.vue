@@ -257,39 +257,39 @@ const snippet = computed(
   color: #64748b;
 }
 
-:global(.lg-theme-dark) .lens-card,
-:global(.dark) .lens-card {
+:global(.lg-theme-dark .lens-card),
+:global(.dark .lens-card) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-:global(.lg-theme-dark) .lens-price__num,
-:global(.dark) .lens-price__num {
+:global(.lg-theme-dark .lens-price__num),
+:global(.dark .lens-price__num) {
   color: #f8fafc;
 }
 
-:global(.lg-theme-dark) .lens-price__note,
-:global(.dark) .lens-price__note,
-:global(.lg-theme-dark) .lens-card__badge,
-:global(.dark) .lens-card__badge,
-:global(.lg-theme-dark) .lens-mini-label,
-:global(.dark) .lens-mini-label {
+:global(.lg-theme-dark .lens-price__note),
+:global(.dark .lens-price__note),
+:global(.lg-theme-dark .lens-card__badge),
+:global(.dark .lens-card__badge),
+:global(.lg-theme-dark .lens-mini-label),
+:global(.dark .lens-mini-label) {
   color: rgba(248, 250, 252, 0.66);
 }
 
-:global(.lg-theme-dark) .lens-switch,
-:global(.dark) .lens-switch {
+:global(.lg-theme-dark .lens-switch),
+:global(.dark .lens-switch) {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(255, 255, 255, 0.12);
 }
 
-:global(.lg-theme-dark) .lens-switch__btn,
-:global(.dark) .lens-switch__btn {
+:global(.lg-theme-dark .lens-switch__btn),
+:global(.dark .lens-switch__btn) {
   color: rgba(255, 255, 255, 0.65);
 }
 
-:global(.lg-theme-dark) .lens-switch__btn--active,
-:global(.dark) .lens-switch__btn--active {
+:global(.lg-theme-dark .lens-switch__btn--active),
+:global(.dark .lens-switch__btn--active) {
   color: #0f172a;
 }
 </style>

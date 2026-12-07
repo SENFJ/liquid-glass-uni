@@ -193,26 +193,26 @@ const snippet = computed(
   padding-top: 4px;
 }
 
-:global(.lg-theme-dark) .cb-card,
-:global(.dark) .cb-card {
+:global(.lg-theme-dark .cb-card),
+:global(.dark .cb-card) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-:global(.lg-theme-dark) .cb-title,
-:global(.dark) .cb-title {
+:global(.lg-theme-dark .cb-title),
+:global(.dark .cb-title) {
   color: #f8fafc;
 }
 
-:global(.lg-theme-dark) .cb-sub,
-:global(.dark) .cb-sub {
+:global(.lg-theme-dark .cb-sub),
+:global(.dark .cb-sub) {
   color: rgba(248, 250, 252, 0.64);
 }
 
-:global(.lg-theme-dark) .cb-bar,
-:global(.dark) .cb-bar,
-:global(.lg-theme-dark) .cb-progress-pill:not(.cb-progress-pill--done),
-:global(.dark) .cb-progress-pill:not(.cb-progress-pill--done) {
+:global(.lg-theme-dark .cb-bar),
+:global(.dark .cb-bar),
+:global(.lg-theme-dark .cb-progress-pill:not(.cb-progress-pill--done)),
+:global(.dark .cb-progress-pill:not(.cb-progress-pill--done)) {
   background: rgba(255, 255, 255, 0.1);
   color: rgba(248, 250, 252, 0.78);
 }

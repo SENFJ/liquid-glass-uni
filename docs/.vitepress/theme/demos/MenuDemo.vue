@@ -273,14 +273,14 @@ const snippet = computed(
   color: #475569;
 }
 
-:global(.lg-theme-dark) .mn-viewport,
-:global(.dark) .mn-viewport {
+:global(.lg-theme-dark .mn-viewport),
+:global(.dark .mn-viewport) {
   background-color: rgba(255, 255, 255, 0.05);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-:global(.lg-theme-dark) .mn-status,
-:global(.dark) .mn-status {
+:global(.lg-theme-dark .mn-status),
+:global(.dark .mn-status) {
   background: rgba(255, 255, 255, 0.08);
   color: rgba(248, 250, 252, 0.78);
 }

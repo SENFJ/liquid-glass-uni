@@ -262,15 +262,15 @@ const snippet = computed(
   font-weight: 600;
 }
 
-:global(.lg-theme-dark) .tc-cell::before,
-:global(.dark) .tc-cell::before,
-:global(.lg-theme-dark) .tc-cell::after,
-:global(.dark) .tc-cell::after {
+:global(.lg-theme-dark .tc-cell::before),
+:global(.dark .tc-cell::before),
+:global(.lg-theme-dark .tc-cell::after),
+:global(.dark .tc-cell::after) {
   background: rgba(255, 255, 255, 0.11);
 }
 
-:global(.lg-theme-dark) .tc-reply,
-:global(.dark) .tc-reply {
+:global(.lg-theme-dark .tc-reply),
+:global(.dark .tc-reply) {
   color: rgba(248, 250, 252, 0.64);
 }
 </style>

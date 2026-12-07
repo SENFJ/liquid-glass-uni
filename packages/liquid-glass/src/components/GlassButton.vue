@@ -29,7 +29,16 @@
   >
     <GlassLayer
       @drawn="painted = $event"
-      :config="{ material, tint, pull, disabled, color, radius, active: held, contact: native?.contact.value }"
+      :config="{
+        material,
+        tint,
+        pull,
+        disabled,
+        color,
+        radius,
+        active: held,
+        contact: native?.contact.value,
+      }"
     />
     <view class="lg-button__body lg-paint" :data-lg-text="label" data-lg-order="4">
       <slot name="start">
@@ -100,13 +109,21 @@ const props = withDefaults(
     tempo?: 'quick' | 'default'
     pull?: boolean
   }>(),
-  { size: 'md', material: 'clear', tint: 0.6, pull: true, iconPosition: 'end', swap: true, pressed: undefined },
+  {
+    size: 'md',
+    material: 'clear',
+    tint: 0.6,
+    pull: true,
+    iconPosition: 'end',
+    swap: true,
+    pressed: undefined,
+  },
 )
 const pace = useGlassTempo(() => props.tempo)
 const isLightTinted = computed(() => props.material === 'tinted' && isLightHex(props.color))
 const iconSize = computed(() => ({ sm: 14, md: 16, lg: 18, xl: 20 })[props.size])
 const iconColor = computed(() =>
-  props.material === 'tinted' ? (isLightTinted.value ? '#171717' : '#ffffff') : '#1d1d1f',
+  props.material === 'tinted' ? (isLightTinted.value ? '#171717' : '#ffffff') : undefined,
 )
 const emit = defineEmits<{ click: [event: any] }>()
 const held = ref(false)

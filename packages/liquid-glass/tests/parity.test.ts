@@ -33,6 +33,7 @@ import {
   pullPage,
   warmSweep,
 } from '../src/index'
+import { surfaceColorOf } from '../src/render/engine'
 
 describe('upstream parity components, props, and exports', () => {
   afterEach(() => {
@@ -418,5 +419,19 @@ describe('upstream parity components, props, and exports', () => {
     expect(typeof warmSweep).toBe('function')
     expect(typeof pullPage).toBe('function')
     expect(typeof WaveRenderer).toBe('function')
+  })
+
+  it('alpha-composites translucent dark-mode ancestor cards in surfaceColorOf', () => {
+    const backdrop = document.createElement('div')
+    backdrop.style.backgroundColor = 'rgb(20, 21, 23)'
+    const card = document.createElement('div')
+    card.style.backgroundColor = 'rgba(255, 255, 255, 0.06)'
+    const child = document.createElement('div')
+    child.style.backgroundColor = 'rgba(0, 0, 0, 0)'
+    card.appendChild(child)
+    backdrop.appendChild(card)
+    document.body.appendChild(backdrop)
+
+    expect(surfaceColorOf(child)).toBe('rgb(34, 35, 37)')
   })
 })

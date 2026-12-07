@@ -228,19 +228,19 @@ const snippet = computed(
   color: #64748b;
 }
 
-:global(.lg-theme-dark) .dlg-action-card,
-:global(.dark) .dlg-action-card {
+:global(.lg-theme-dark .dlg-action-card),
+:global(.dark .dlg-action-card) {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-:global(.lg-theme-dark) .dlg-copy strong,
-:global(.dark) .dlg-copy strong {
+:global(.lg-theme-dark .dlg-copy strong),
+:global(.dark .dlg-copy strong) {
   color: #f8fafc;
 }
 
-:global(.lg-theme-dark) .dlg-copy span,
-:global(.dark) .dlg-copy span {
+:global(.lg-theme-dark .dlg-copy span),
+:global(.dark .dlg-copy span) {
   color: rgba(248, 250, 252, 0.64);
 }
 </style>
