@@ -95,3 +95,44 @@ useGlassAndroidBack()
 useGlassBackdrop()
 </script>
 ```
+
+---
+
+## Auto-Import Resolver & Volar Global Types
+
+### 1. `unplugin-vue-components` Resolver
+
+Use the zero-dependency `LiquidGlassResolver` (`liquid-glass-uni/resolver`) to auto-import all `Glass*` components on demand in Vite / Nuxt / uni-app:
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import Components from 'unplugin-vue-components/vite'
+import { LiquidGlassResolver } from 'liquid-glass-uni/resolver'
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    Components({
+      resolvers: [
+        // Pure Vue 3 Web (defaults to target: 'web' and auto-imports liquid-glass-uni/web/style.css)
+        LiquidGlassResolver(),
+        // For uni-app projects: LiquidGlassResolver({ target: 'uni' })
+      ],
+    }),
+  ],
+})
+```
+
+### 2. Volar Global Component Types
+
+Add `liquid-glass-uni/global` to `tsconfig.json` to get full IDE autocomplete and template type-checking for all 77 `Glass*` components (ideal for uni-app `easycom` or auto-import setups):
+
+```json
+{
+  "compilerOptions": {
+    "types": ["liquid-glass-uni/global"]
+  }
+}
+```

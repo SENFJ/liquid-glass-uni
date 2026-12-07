@@ -261,12 +261,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useSlots, watch } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  useSlots,
+  watch,
+} from 'vue'
 import { useData } from 'vitepress'
-import { ShikiMagicMove } from '@shikijs/magic-move/vue'
 import type { HighlighterCore } from 'shiki/core'
 import { setGlassLocale, setGlassTempo, useGlassTempo, type GlassTempo } from 'liquid-glass-uni/web'
 import { detectSnippetLang, getDemoHighlighter } from '../utils/shiki'
+
+const ShikiMagicMove = defineAsyncComponent(() =>
+  import('@shikijs/magic-move/vue').then((m) => m.ShikiMagicMove),
+)
 
 const props = withDefaults(
   defineProps<{

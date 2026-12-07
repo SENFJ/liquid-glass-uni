@@ -9,6 +9,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const pkgRoot = resolve(__dirname, '..')
 const srcDir = resolve(pkgRoot, 'src')
 const outDir = resolve(pkgRoot, 'dist/web')
+const enableSourcemap = process.env.LIQUID_GLASS_SOURCEMAP === 'true'
 
 if (existsSync(outDir)) {
   rmSync(outDir, { recursive: true, force: true })
@@ -24,9 +25,12 @@ await build({
     outDir,
     emptyOutDir: true,
     cssCodeSplit: false,
-    sourcemap: true,
+    sourcemap: enableSourcemap,
     lib: {
-      entry: resolve(srcDir, 'index.ts'),
+      entry: {
+        index: resolve(srcDir, 'index.ts'),
+        resolver: resolve(srcDir, 'resolver.ts'),
+      },
       formats: ['es'],
     },
     rollupOptions: {
@@ -46,5 +50,8 @@ await build({
 })
 
 writeFileSync(resolve(outDir, 'index.d.ts'), `export * from './types/index'\n`, 'utf8')
+writeFileSync(resolve(outDir, 'resolver.d.ts'), `export * from './types/resolver'\n`, 'utf8')
 
-console.log('[liquid-glass-uni] Built tree-shakeable pure Vue 3 Web modules -> dist/web/')
+console.log(
+  `[liquid-glass-uni] Built tree-shakeable pure Vue 3 Web modules -> dist/web/ (sourcemap: ${enableSourcemap ? 'on' : 'off'})`,
+)

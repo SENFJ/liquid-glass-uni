@@ -25,6 +25,35 @@ const EXCLUDED_MP_ONLY = new Set([
   'GlassSlideNative.vue',
 ])
 
+function extractGlassComponentNames(indexSource) {
+  const names = []
+  const re = /^export\s+\{\s*default\s+as\s+(Glass[A-Za-z0-9_]+)\s*\}\s+from\s+['"][^'"]+\.vue['"]/gm
+  let match
+  while ((match = re.exec(indexSource)) !== null) {
+    names.push(match[1])
+  }
+  return Array.from(new Set(names)).sort()
+}
+
+function generateGlobalDts(componentNames) {
+  const entries = componentNames
+    .map((name) => `    ${name}: typeof LiquidGlass.${name}`)
+    .join('\n')
+  return `// Auto-generated Volar global component declarations for liquid-glass-uni.
+// Add "liquid-glass-uni/global" to tsconfig.json "compilerOptions.types" (or use \`/// <reference types="liquid-glass-uni/global" />\`)
+// to enable IDE autocomplete & template typechecking for easycom / unplugin-vue-components.
+import type * as LiquidGlass from './index'
+
+declare module 'vue' {
+  export interface GlobalComponents {
+${entries}
+  }
+}
+
+export {}
+`
+}
+
 function copyTransformed(from, to) {
   mkdirSync(to, { recursive: true })
   for (const name of readdirSync(from)) {
@@ -38,7 +67,12 @@ function copyTransformed(from, to) {
     const raw = readFileSync(srcPath, 'utf8')
     if (name.endsWith('.vue')) {
       writeFileSync(dstPath, transformUniSfcForWeb(raw), 'utf8')
-    } else if (name.endsWith('.ts') || name.endsWith('.js') || name.endsWith('.css') || name.endsWith('.wxss')) {
+    } else if (
+      name.endsWith('.ts') ||
+      name.endsWith('.js') ||
+      name.endsWith('.css') ||
+      name.endsWith('.wxss')
+    ) {
       writeFileSync(dstPath, stripUniDirectives(raw, ['H5']), 'utf8')
     } else {
       writeFileSync(dstPath, raw, 'utf8')
@@ -76,8 +110,30 @@ try {
   execFileSync(vueTscBin, ['-p', tsconfigPath], { stdio: 'inherit', cwd: pkgRoot })
 
   if (emitDts) {
+    // Strip side-effect CSS imports from emitted .d.ts so strict TS consumers without vite/client never hit TS2307
+    const emittedIndexDts = resolve(dtsOutDir, 'index.d.ts')
+    if (existsSync(emittedIndexDts)) {
+      const cleaned = readFileSync(emittedIndexDts, 'utf8').replace(
+        /^import\s+['"][^'"]+\.css['"];?\r?\n/gm,
+        '',
+      )
+      writeFileSync(emittedIndexDts, cleaned, 'utf8')
+    }
+
     writeFileSync(resolve(pkgRoot, 'dist/web/index.d.ts'), `export * from './types/index'\n`, 'utf8')
-    console.log('[liquid-glass-uni] Emitted clean Web .d.ts declarations -> dist/web/types/')
+    writeFileSync(
+      resolve(pkgRoot, 'dist/web/resolver.d.ts'),
+      `export * from './types/resolver'\n`,
+      'utf8',
+    )
+
+    const indexSrc = readFileSync(resolve(srcDir, 'index.ts'), 'utf8')
+    const componentNames = extractGlassComponentNames(indexSrc)
+    writeFileSync(resolve(pkgRoot, 'dist/web/global.d.ts'), generateGlobalDts(componentNames), 'utf8')
+
+    console.log(
+      `[liquid-glass-uni] Emitted clean Web .d.ts + Volar global.d.ts (${componentNames.length} Glass* components) -> dist/web/`,
+    )
   } else {
     console.log('[liquid-glass-uni] Web TypeScript check passed with 0 errors.')
   }
