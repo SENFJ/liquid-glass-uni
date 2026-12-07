@@ -44,8 +44,8 @@
 .dark .lg-card:not(.lg-card--tinted),
 [data-theme='dark'] .lg-card:not(.lg-card--tinted),
 .lg-theme-dark .lg-card:not(.lg-card--tinted) {
-  background: rgba(26, 32, 44, 0.72);
-  border-color: var(--lg-panel-border);
+  background: rgba(40, 40, 40, var(--card-tint-dark, 0.62));
+  border-color: rgba(255, 255, 255, 0.45);
   color: var(--lg-ink);
 }
 

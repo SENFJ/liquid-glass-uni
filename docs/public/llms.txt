@@ -751,9 +751,17 @@ const onTap = () => console.log('clicked')
 
 带有厚边缘光学弯曲与磨砂折射的容器卡片。当开启 `live` 时，卡片能够持续采样背后滚动或动态变化的内容并实时折射。
 
-## 在线演示
+## 在线演示（动态彩条实时折射）
+
+两行反向移动的高饱和彩色胶囊从卡片背后滑过；卡片开启 `live` 后逐帧采样背景，在圆角边缘呈现真实的色彩弯曲与磨砂弥散效果：
 
 <CardDemo />
+
+## 桌面小组件墙（静态背景零功耗）
+
+当背后是静态壁纸或静止元素时，无需传 `live`；`GlassCard` 仅在首次挂载或尺寸变化时绘制一次，静止状态保持零帧开销：
+
+<CardWidgetsDemo />
 
 ## 基础用法
 
@@ -1498,9 +1506,17 @@ const onTap = () => console.log('clicked')
 
 Frosted refracting container whose thick optical rim bends content moving behind it.
 
-## Live Interactive Demo
+## Live Moving Backdrop Demo
+
+Two colour pill rows slide behind the cards; with `live` enabled, the rims bend and frost the moving colours in real time:
 
 <CardDemo />
+
+## Home Screen Widgets (Static Backdrop)
+
+Over a still wallpaper, omit `live` so the glass repaints only when layout changes and stays idle at rest:
+
+<CardWidgetsDemo />
 
 ## Usage
 

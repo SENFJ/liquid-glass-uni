@@ -37,6 +37,7 @@
         <button type="button" class="lg-pill-btn" @click="toggleLocale">
           {{ lang === 'zh-CN' ? '中文' : 'EN' }}
         </button>
+        <span v-if="filename" class="lg-demo-filename">{{ filename }}</span>
       </div>
     </div>
 
@@ -44,7 +45,11 @@
       class="lg-demo-canvas"
       :class="[
         'lg-demo-canvas--' + wallpaper,
-        { 'lg-theme-dark': isDarkCanvas, 'lg-demo-canvas--has-footer': hasControls || !!code },
+        {
+          'lg-theme-dark': isDarkCanvas,
+          'lg-demo-canvas--bleed': bleed,
+          'lg-demo-canvas--has-footer': hasControls || !!code,
+        },
       ]"
       :style="minHeight ? { minHeight: minHeight + 'px' } : undefined"
     >
@@ -79,12 +84,14 @@ import { setGlassLocale, setGlassTempo, useGlassTempo, type GlassTempo } from 'l
 
 const props = withDefaults(
   defineProps<{
-    defaultWallpaper?: 'aurora' | 'ocean' | 'midnight' | 'minimal'
+    defaultWallpaper?: 'studio' | 'aurora' | 'ocean' | 'midnight' | 'minimal'
     minHeight?: number
     showTempo?: boolean
+    bleed?: boolean
+    filename?: string
     code?: string
   }>(),
-  { defaultWallpaper: 'aurora', showTempo: false },
+  { defaultWallpaper: 'aurora', showTempo: false, bleed: false },
 )
 
 const slots = useSlots()
@@ -93,32 +100,36 @@ const { isDark, lang: siteLang } = useData()
 const isEn = computed(() => siteLang.value.startsWith('en'))
 
 const wallpapers = [
+  { value: 'studio', zh: '纯灰画廊', en: 'Studio' },
   { value: 'aurora', zh: '极光', en: 'Aurora' },
   { value: 'ocean', zh: '海浪条纹', en: 'Ocean' },
   { value: 'midnight', zh: '暗夜霓虹', en: 'Midnight' },
   { value: 'minimal', zh: '极简点阵', en: 'Minimal' },
 ] as const
 
-const wallpaper = ref<'aurora' | 'ocean' | 'midnight' | 'minimal'>(props.defaultWallpaper)
+const wallpaper = ref<'studio' | 'aurora' | 'ocean' | 'midnight' | 'minimal'>(props.defaultWallpaper)
 const manualWallpaper = ref(false)
 const tempo = useGlassTempo()
 const lang = ref<'zh-CN' | 'en-US'>(siteLang.value.startsWith('en') ? 'en-US' : 'zh-CN')
 const showCode = ref(false)
 const copied = ref(false)
 
-const isDarkCanvas = computed(() => wallpaper.value === 'midnight' || wallpaper.value === 'ocean')
+const isDarkCanvas = computed(
+  () => wallpaper.value === 'midnight' || wallpaper.value === 'ocean' || (wallpaper.value === 'studio' && isDark.value),
+)
 
 watch(
   isDark,
   (dark) => {
     if (manualWallpaper.value) return
+    if (props.defaultWallpaper === 'studio') return
     if (dark) wallpaper.value = 'midnight'
     else wallpaper.value = props.defaultWallpaper
   },
   { immediate: true },
 )
 
-function selectWallpaper(next: 'aurora' | 'ocean' | 'midnight' | 'minimal') {
+function selectWallpaper(next: 'studio' | 'aurora' | 'ocean' | 'midnight' | 'minimal') {
   manualWallpaper.value = true
   wallpaper.value = next
 }

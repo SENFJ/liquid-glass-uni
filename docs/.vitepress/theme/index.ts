@@ -13,6 +13,7 @@ import TabsDemo from './demos/TabsDemo.vue'
 import BadgeDemo from './demos/BadgeDemo.vue'
 import SlideToConfirmDemo from './demos/SlideToConfirmDemo.vue'
 import CardDemo from './demos/CardDemo.vue'
+import CardWidgetsDemo from './demos/CardWidgetsDemo.vue'
 import ButtonGroupDemo from './demos/ButtonGroupDemo.vue'
 import SwitchDemo from './demos/SwitchDemo.vue'
 import CheckboxDemo from './demos/CheckboxDemo.vue'
@@ -62,6 +63,7 @@ export default {
     app.component('BadgeDemo', BadgeDemo)
     app.component('SlideToConfirmDemo', SlideToConfirmDemo)
     app.component('CardDemo', CardDemo)
+    app.component('CardWidgetsDemo', CardWidgetsDemo)
     app.component('ButtonGroupDemo', ButtonGroupDemo)
     app.component('SwitchDemo', SwitchDemo)
     app.component('CheckboxDemo', CheckboxDemo)

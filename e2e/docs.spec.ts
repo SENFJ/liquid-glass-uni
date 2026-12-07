@@ -57,6 +57,15 @@ test('GlassPopover supports both shortcut title/description props and slot mode'
   expect(errors).toEqual([])
 })
 
+test('GlassCard page renders live marquee cards and static widgets cleanly', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('/components/card', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByText('16°')).toBeVisible()
+  await expect(page.getByText('Star liquid-glass-uni')).toBeVisible()
+  await expect(page.getByText('Slow Liquid')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
 test('GlassMenu supports checkboxes, radio groups, and destructive items', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('/components/menu')
