@@ -9,7 +9,7 @@
 | Component | Key Props | Key Events / Expose |
 | --- | --- | --- |
 | `GlassButton` | `label`, `material` (`clear`/`tinted`), `tint` (`0.6`), `color`, `size` (`sm`/`md`/`lg`), `pull`, `disabled`, `formType` | `@click` |
-| `GlassActionButton` | `label`*, `action`* (`() => unknown`), `sweep`, `pendingLabel`, `successLabel`, `errorLabel`, `resetAfter`, `resetKey`, `size`, `material`, `tint`, `disabled` | `@success`, `@error`, expose `{ state, reset }` |
+| `GlassActionButton` | `label`*, `action`* (`() => unknown`), `sweep`, `pendingLabel`, `successLabel`, `errorLabel`, `resetAfter`, `resetKey`, `size`, `material`, `tint`, `tempo` (`default`/`quick`), `disabled` | `@success`, `@error`, expose `{ state, reset }` |
 | `GlassTabs` | `options`*, `modelValue`, `label`*, `size` (`sm`/`md`/`lg`), `layout` (`auto`/`equal`/`scroll`), `dark`, `action`, `name` | `@update:modelValue`, `@action` |
 | `GlassBadge` | `label`*, `color` (`#3291ff`), `dotColor`, `speed` (`0.4`), `tint` (`0.82`) | — |
 | `GlassSlideToConfirm` | `action`*, `label`, `pendingLabel`, `successLabel`, `errorLabel`, `threshold` (`0.9`), `size` (`sm`/`md`/`lg`/`xl`), `color`, `fill`, `hint`, `shimmer`, `resetAfter`, `sweep`, `disabled` | `@confirm`, `@error`, expose `{ state, reset }` |

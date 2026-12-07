@@ -63,7 +63,7 @@ provideGlassLocale('en-US')
 
 ## 动画节奏（Tempo）
 
-所有基于弹簧物理的动效（浮层展开、手风琴、动作按钮等）都支持两档节奏：`default`（优雅弹性）与 `quick`（高频效率场景，更利落）：
+展开/收起浮层、手风琴与文案切换动效支持两档节奏：`default`（标准弹性）与 `quick`（疾速高频，约 200–300ms 到位）：
 
 ```ts
 import { glassTempo, setGlassTempo, useGlassTempo } from 'liquid-glass-uni'
@@ -72,4 +72,11 @@ setGlassTempo('quick')
 console.log(glassTempo()) // 'quick'
 ```
 
-单个组件也可以通过 `:tempo="'quick'"` 独立覆盖全局设置。
+### 支持 `:tempo` 单独覆写的组件
+
+以下组件均提供 `tempo?: 'default' | 'quick'` Prop，未传时自动跟随全局 `setGlassTempo()`：
+
+- **浮层与菜单**：`GlassSelect`、`GlassDropdownMenu`、`GlassMenu`、`GlassPopover`、`GlassPopup`
+- **折叠与状态切换**：`GlassAccordion`、`GlassActionButton`、`GlassSwap`
+
+> 其余直接跟随指针/手势物理阻尼的控件（如 `GlassButton`、`GlassTabs`、`GlassSwitch`、`GlassRangeSlider`、`GlassSlideToConfirm`、`GlassCard`）由实时物理弹簧驱动，不需要配置 `tempo`。

@@ -51,6 +51,12 @@ const onSelect = (item: GlassMenuEntry) => console.log(item.value)
 </script>
 ```
 
+## 常用浮层 Props 速查
+
+- **GlassDialog**：`modelValue`、`title`、`description`、`triggerLabel`、`variant`（`'modal' | 'alert'`）、`confirmLabel`、`cancelLabel`、`dim`、`tint`、`blur`；事件 `@confirm` / `@cancel`
+- **GlassPopover**：`label`*、`modelValue`、`align`、`width`、`from`、`over`、`side`、`tempo`（`'default' | 'quick'`，默认跟随全局 `setGlassTempo`）
+- **GlassDropdownMenu / GlassMenu**：`label`*、`items`、`modelValue`、`align`、`width`、`from`、`over`、`tempo`（`'default' | 'quick'`，默认跟随全局 `setGlassTempo`）；事件 `@select`
+
 ## 组合式子组件（Composable Parts）
 
 除数组快捷用法外，所有浮层组件同样导出完整的命名子组件以支持完全自定义布局：

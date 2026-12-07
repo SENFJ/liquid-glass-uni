@@ -1,5 +1,5 @@
 <template>
-  <DemoStage default-wallpaper="aurora" :min-height="300">
+  <DemoStage default-wallpaper="aurora" :min-height="300" show-tempo>
     <div class="lg-demo-col">
       <GlassInput
         v-model="email"

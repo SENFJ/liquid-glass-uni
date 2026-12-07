@@ -45,6 +45,7 @@ const onError = (err: unknown) => console.error(err)
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 按钮尺寸 |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | 玻璃材质 |
 | `tint` | `number` | `0.6` | 着色强度 |
+| `tempo` | `'default' \| 'quick'` | 跟随全局 `setGlassTempo` | 文案切换与动画节奏（单独覆盖全局设置） |
 | `disabled` | `boolean` | `false` | 禁用状态 |
 
 ## Events / Expose / Slots

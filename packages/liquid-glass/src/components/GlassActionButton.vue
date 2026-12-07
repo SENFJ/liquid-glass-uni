@@ -11,7 +11,7 @@
       { 'lg-wx-painted': drawn && !disabled, 'lg-action--drawn': drawn, 'lg-action--merged': busy, 'lg-action--tinted': material === 'tinted' },
     ]"
     data-glass-host=""
-    data-glass-tempo="quick"
+    :data-glass-tempo="pace"
     :style="{ ...controlStyle(size), transform: press.style(), '--action-label-width': labelWidth ? labelWidth + 'px' : undefined }"
     :disabled="disabled"
     :aria-disabled="disabled || busy"
@@ -77,6 +77,7 @@ import GlassIcon from './GlassIcon.vue'
 import GlassSwap from './GlassSwap.vue'
 import { useGlassAction } from '../logic/interaction'
 import { useGlassLocale } from '../logic/locale'
+import { useGlassTempo } from '../logic/tempo'
 const locale = useGlassLocale()
 const p = withDefaults(
   defineProps<{
@@ -92,6 +93,7 @@ const p = withDefaults(
     disabled?: boolean
     material?: 'clear' | 'tinted'
     tint?: number
+    tempo?: 'quick' | 'default'
   }>(),
   {
     resetAfter: 0,
@@ -122,7 +124,14 @@ const caption = computed(
       error: p.errorLabel ?? locale.value.actionError,
     })[state.value],
 )
-const pulseHold = computed(()=>Math.max(0.54, 0.25 + Math.max(0,Array.from(caption.value).length - 1)*0.01) + 0.6)
+const pace = useGlassTempo(() => p.tempo)
+const pulseHold = computed(
+  () =>
+    Math.max(
+      0.54,
+      (pace.value === 'quick' ? 0.25 : 0.4) + Math.max(0, Array.from(caption.value).length - 1) * 0.01,
+    ) + 0.6,
+)
 // #ifdef MP-WEIXIN
 watch(state, value=>{ if(value==='success') press.pulse(pulseHold.value) })
 // #endif
@@ -145,8 +154,8 @@ defineExpose({ reset, state })
   --apart: 65px;
   --merged: 36px;
   --action-pad: 20px;
-  --glass-letter-time: 0.25s;
-  --glass-letter-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --glass-letter-time: 0.4s;
+  --glass-letter-ease: ease-out;
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -169,6 +178,10 @@ defineExpose({ reset, state })
 }
 .lg-action::after {
   border: 0;
+}
+.lg-action[data-glass-tempo='quick'] {
+  --glass-letter-time: 0.25s;
+  --glass-letter-ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 .lg-action--sm {
   --apart: 52px;

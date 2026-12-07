@@ -27,6 +27,7 @@ import GlassPopupContent from './GlassPopupContent.vue'
 import GlassPopupText from './GlassPopupText.vue'
 import { dismissPopup, popupParts } from '../logic/parts'
 import { stepFocus, useGlassPopup, type PopupOpening, type PopupFrom } from '../logic/popup'
+import { useGlassTempo } from '../logic/tempo'
 const p = withDefaults(
   defineProps<{
     label: string
@@ -74,6 +75,7 @@ const root = ref(),
   panel = ref(),
   side = ref<'top' | 'bottom'>(p.preferredSide),
   offset = ref(0)
+const pace = useGlassTempo(() => p.tempo)
 const panelStyle = computed(() => ({
   width: p.matchWidth ? '100%' : p.width + 'px',
   '--popup-shift': offset.value + 'px',
@@ -97,7 +99,7 @@ provide(popupParts, {
     role: p.role,
     opening: p.opening,
     from: p.from,
-    tempo: p.tempo,
+    tempo: pace.value,
     matchWidth: !!p.matchWidth,
     chevron: p.chevron,
     disabled: !!p.disabled,

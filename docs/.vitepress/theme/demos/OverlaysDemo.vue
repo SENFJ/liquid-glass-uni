@@ -1,5 +1,5 @@
 <template>
-  <DemoStage default-wallpaper="aurora" :min-height="240">
+  <DemoStage default-wallpaper="aurora" :min-height="240" show-tempo>
     <div class="lg-demo-row">
       <GlassDialog
         title="确认启用液态玻璃主题？"

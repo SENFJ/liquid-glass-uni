@@ -1,5 +1,5 @@
 <template>
-  <view class="lg-swap" :aria-label="text">
+  <view class="lg-swap" :data-glass-tempo="pace" :aria-label="text">
     <template v-if="text">
       <view
         :key="text"
@@ -26,7 +26,9 @@ defineOptions({ options: { virtualHost: true, styleIsolation: 'shared' } })
 // #endif
 
 import { computed, ref, watch } from 'vue'
-const p = defineProps<{ text?: string }>()
+import { useGlassTempo } from '../logic/tempo'
+const p = defineProps<{ text?: string; tempo?: 'quick' | 'default' }>()
+const pace = useGlassTempo(() => p.tempo)
 const letters = computed(() => Array.from(p.text || ''))
 const changed = ref(false)
 watch(
@@ -45,6 +47,14 @@ watch(
 }
 .lg-swap__letter {
   display: inline-block;
+}
+.lg-swap[data-glass-tempo='quick'] {
+  --glass-letter-time: 0.25s;
+  --glass-letter-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.lg-swap[data-glass-tempo='default'] {
+  --glass-letter-time: 0.4s;
+  --glass-letter-ease: ease-out;
 }
 .lg-swap__run--new .lg-swap__letter {
   animation: lg-letter var(--glass-letter-time, 0.4s) var(--glass-letter-ease, ease-out) both;

@@ -15,23 +15,25 @@
         </button>
       </div>
       <div class="lg-demo-toolbar__group">
-        <span class="lg-demo-toolbar__label">节奏</span>
-        <button
-          type="button"
-          class="lg-pill-btn"
-          :class="{ 'lg-pill-btn--active': tempo === 'default' }"
-          @click="switchTempo('default')"
-        >
-          标准
-        </button>
-        <button
-          type="button"
-          class="lg-pill-btn"
-          :class="{ 'lg-pill-btn--active': tempo === 'quick' }"
-          @click="switchTempo('quick')"
-        >
-          疾速
-        </button>
+        <template v-if="showTempo">
+          <span class="lg-demo-toolbar__label">节奏</span>
+          <button
+            type="button"
+            class="lg-pill-btn"
+            :class="{ 'lg-pill-btn--active': tempo === 'default' }"
+            @click="switchTempo('default')"
+          >
+            标准
+          </button>
+          <button
+            type="button"
+            class="lg-pill-btn"
+            :class="{ 'lg-pill-btn--active': tempo === 'quick' }"
+            @click="switchTempo('quick')"
+          >
+            疾速
+          </button>
+        </template>
         <button type="button" class="lg-pill-btn" @click="toggleLocale">
           {{ lang === 'zh-CN' ? '中文' : 'EN' }}
         </button>
@@ -52,14 +54,15 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { setGlassLocale, setGlassTempo, type GlassTempo } from 'liquid-glass-uni/web'
+import { setGlassLocale, setGlassTempo, useGlassTempo, type GlassTempo } from 'liquid-glass-uni/web'
 
 const props = withDefaults(
   defineProps<{
     defaultWallpaper?: 'aurora' | 'ocean' | 'midnight' | 'minimal'
     minHeight?: number
+    showTempo?: boolean
   }>(),
-  { defaultWallpaper: 'aurora' },
+  { defaultWallpaper: 'aurora', showTempo: false },
 )
 
 const wallpapers = [
@@ -70,11 +73,10 @@ const wallpapers = [
 ] as const
 
 const wallpaper = ref<'aurora' | 'ocean' | 'midnight' | 'minimal'>(props.defaultWallpaper)
-const tempo = ref<GlassTempo>('default')
+const tempo = useGlassTempo()
 const lang = ref<'zh-CN' | 'en-US'>('zh-CN')
 
 function switchTempo(next: GlassTempo) {
-  tempo.value = next
   setGlassTempo(next)
 }
 

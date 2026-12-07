@@ -1,5 +1,5 @@
 <template>
-  <DemoStage default-wallpaper="aurora">
+  <DemoStage default-wallpaper="aurora" show-tempo>
     <div class="lg-demo-row">
       <GlassActionButton
         label="发布更新"

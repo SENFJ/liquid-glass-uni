@@ -1,5 +1,5 @@
 <template>
-  <DemoStage default-wallpaper="aurora" :min-height="280">
+  <DemoStage default-wallpaper="aurora" :min-height="280" show-tempo>
     <div class="lg-demo-col">
       <div class="lg-demo-row" style="justify-content: flex-start;">
         <button
