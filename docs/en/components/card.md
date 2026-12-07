@@ -24,4 +24,16 @@ Over a still wallpaper, omit `live` so the glass repaints only when layout chang
 </template>
 ```
 
-- **Props**: `material`, `tint` (`0.85`), `blur` (`3`), `radius` (`28`), `live` (`false`), `backdrop`, `backdropImage`, `optics`
+## Props & Slots
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | Clear refracting glass or tinted glass |
+| `tint` | `number` | `0.85` (dark `0.62`) | Frosted tint coverage (`0–1`) |
+| `blur` | `number` | `3` | Backdrop blur radius (px) |
+| `radius` | `number` | `28` | Card border radius (px) |
+| `live` | `boolean` | `false` | Continuously sample animated/scrolling backdrop |
+| `backdrop` / `backdropImage` | `string` | — | Explicit backdrop selector or WeChat static image |
+| `optics` | `GlassOptics` | — | Optical overrides (dispersion, bend depth, dark theme) |
+
+- **Slots**: `#default`

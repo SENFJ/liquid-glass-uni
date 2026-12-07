@@ -30,7 +30,9 @@ const enabled = ref(true)
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸规格 |
 | `color` | `string` | `'#3478f6'` | 开启态主题色 |
 | `labelSide` | `'left' \| 'right'` | `'right'` | 文字排列方向 |
+| `name` | `string` | — | 表单隐藏域字段名 |
 | `disabled` | `boolean` | `false` | 禁用状态 |
 | `lensScale` / `refraction` / `knobBounce` | `number` | — | 光学透镜缩放、折射率与弹性微调 |
 
-- `@update:modelValue(value: boolean)` / `@change(value: boolean)`
+- **Events**: `@update:modelValue(value: boolean)`、`@change(value: boolean)`
+- **别名导出**：同时导出 `Switch` 别名与上游命名保持一致

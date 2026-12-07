@@ -31,6 +31,8 @@ const agreed = ref(false)
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 控件尺寸 |
 | `color` | `string` | `'#3478f6'` | 勾选主题色 |
 | `swell` | `number` | — | 按压膨胀系数 |
+| `name` | `string` | — | 表单隐藏域字段名 |
 | `disabled` | `boolean` | `false` | 禁用状态 |
 
-- `@update:modelValue(value: boolean)` / `@change(value: boolean)`
+- **Events**: `@update:modelValue(value: boolean)`、`@change(value: boolean)`
+- **别名导出**：同时导出 `Checkbox` 别名与上游命名保持一致

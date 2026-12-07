@@ -26,20 +26,38 @@ const email = ref('')
 </script>
 ```
 
-## Props / Events / Expose
+## Props / Events / Slots / Expose
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `modelValue` / `defaultValue` | `string` | `''` | 输入值 |
+| `modelValue` / `defaultValue` | `string` | `''` | 输入值（受控 `v-model` / 非受控默认值） |
 | `label` / `placeholder` | `string` | — | 标题与占位文字 |
 | `start` / `end` | `string` | — | 输入框内左右固定前后缀文案（亦可用 `#start` / `#end` 插槽） |
-| `type` | `'text' \| 'number' \| 'digit' \| 'idcard'` | `'text'` | 键盘输入类型 |
+| `name` | `string` | — | 原生表单字段名 |
+| `type` | `'text' \| 'email' \| 'url' \| 'search' \| 'tel' \| 'number' \| 'digit' \| 'idcard' \| 'password'` | `'text'` | 输入与键盘类型 |
 | `password` | `boolean` | `false` | 密码掩码模式 |
-| `clearable` | `boolean` | `true` | 有内容时是否分裂显示清除水滴 |
-| `error` / `check` | `string` / `(val: string) => string \| undefined` | — | 外部错误或校验函数 |
-| `shake` | `boolean` | `true` | 校验失败时是否触发横向轻抖 |
+| `disabled` / `readOnly` | `boolean` | `false` | 禁用或只读状态 |
+| `maxlength` | `number` | `-1` | 最大输入字符数（`-1` 不限制） |
+| `clearable` / `clearLabel` | `boolean` / `string` | `true` / i18n | 有内容时是否分裂显示清除水滴及其无障碍标签 |
+| `error` / `check` | `string` / `(val: string) => string \| undefined` | — | 外部错误文案或内联校验函数 |
+| `shake` | `boolean` | `true` | 校验失败时是否触发横向轻抖反馈 |
+| `hideErrorAfter` | `number` | `2000` | Lué 风格错误提示胶囊自动隐藏毫秒数（`0` 为常驻） |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸规格 |
 | `material` / `tint` / `blur` / `optics` | `'clear' \| 'tinted'` / `number` / `GlassOptics` | `'clear'` / `0.74` / `3.5` | 磨砂玻璃材质（默认与 `GlassSearch` 保持一致） |
 
-- **Events**: `@update:modelValue`, `@clear`, `@confirm`, `@blur`
+- **Events**: `@update:modelValue(value: string)`、`@clear`、`@confirm(value: string)`、`@blur(value: string)`、`@error-shown-change(shown: boolean)`
+- **Slots**: `#start`、`#end`
 - **Expose**: `{ focus, validate, clear }`
+
+## 子组件 `GlassInputError`
+
+可单独复用与 `GlassInput` 同款的浮出式错误提示胶囊：
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `id` | `string` | — | 关联表单项 `aria-describedby` 的 DOM ID |
+| `message` | `string` | — | 错误文案（为空时自动隐藏） |
+| `hideAfter` | `number` | `2000` | 自动收起延迟（ms，`0` 保持常驻） |
+| `triggerKey` | `number` | `0` | 递增后可在相同错误信息下重新触发弹出提示 |
+
+- **Events**: `@shown-change(shown: boolean)`

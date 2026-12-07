@@ -31,7 +31,12 @@ const volume = ref(64)
 | `showValue` | `boolean` | `true` | 是否在右侧显示实时值 |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | 轨道尺寸 |
 | `color` | `string` | `'#3478f6'` | 填充色 |
+| `name` | `string` | — | 表单隐藏域字段名 |
+| `restFrost` / `rimIntensity` | `number` | — | 静止态磨砂度与高光边缘强度 |
 | `refraction` / `dispersion` / `magnification` | `number` | — | 光学折射、色散、放大倍率微调 |
+| `motionStretch` / `motionSmoothing` | `number` | — | 拖动速度拉伸幅度与平滑阻尼 |
+| `pressSpeed` / `pressBounce` | `number` | — | 按压膨胀速度与弹性回弹系数 |
 | `disabled` | `boolean` | `false` | 禁用状态 |
 
-- `@update:modelValue(value: number)` / `@change(value: number)`
+- **Events**: `@update:modelValue(value: number)`、`@change(value: number)`
+- **别名导出**：同时导出 `RangeSlider` 别名与上游命名保持一致

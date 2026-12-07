@@ -39,9 +39,11 @@ const onError = (e: unknown) => console.error(e)
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | 轨道高度规格 |
 | `color` | `string` | `'#3291ff'` | 轨道填充与确认主题色 |
 | `fill` | `boolean` | `true` | 是否在滑块左侧显示跟手彩色填充 |
+| `mirror` | `boolean` | `false` | 按住滑块拖动时是否开启边缘环境反射（反射轨道周围页面内容） |
 | `hint` | `boolean` | `true` | 静止时定期轻推滑块提示用户向右滑动 |
 | `shimmer` | `boolean` | `true` | 文字流光扫过提示 |
 | `resetAfter` | `number` | `0` | 完成后自动复位的毫秒数 |
+| `resetKey` | `unknown` | — | 值变化时主动将滑块复位到初始状态 |
 | `sweep` | `GlassActionSweep` | — | 确认成功后触发全屏水波转场 |
 | `disabled` | `boolean` | `false` | 禁用交互 |
 

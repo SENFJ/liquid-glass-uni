@@ -52,13 +52,14 @@ const options = [
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `options` | `Array<{ value: string; label: string; icon?: string; selectedIcon?: string }>` | 必填 | 分段选项列表 |
+| `options` | `Array<{ value: string; label: string; icon?: string; selectedIcon?: string; popup?: 'dialog' \| 'menu' \| 'listbox' \| 'tree' \| 'grid' \| boolean }>` | 必填 | 分段选项列表 |
 | `modelValue` | `string \| null` | `null` | 当前选中值（支持 `v-model`） |
 | `label` | `string` | 必填 | 无障碍 `radiogroup` 名称 |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸规格 |
 | `layout` | `'auto' \| 'equal' \| 'scroll'` | `'auto'` | 自适应宽度 / 等宽铺满 / 横向滚动 |
 | `dark` | `boolean` | `false` | 暗色底轨风格 |
 | `action` | `Option` | — | 右侧附加独立操作按钮（触发 `@action`） |
+| `flight` | `{ from: string; to: string; remaining: number; time: number }` | — | 跨路由或编程式驱动透镜起飞的交接飞行状态 |
 | `name` | `string` | — | H5/Web 表单隐藏域字段名 |
 
 ## Events

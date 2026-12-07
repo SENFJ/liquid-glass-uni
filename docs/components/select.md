@@ -36,4 +36,5 @@ const options = [
 | `disabled` | `boolean` | `false` | 禁用状态 |
 | `name` | `string` | — | 表单隐藏域字段名 |
 
-- **Events**: `@update:modelValue(value: string)`, `@change(value: string)`
+- **Events**: `@update:modelValue(value: string)`、`@change(value: string)`
+- **`GlassOption` 字段**：`{ value: string; label: string; description?: string; icon?: IconName; disabled?: boolean }`

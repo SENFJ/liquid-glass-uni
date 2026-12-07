@@ -37,5 +37,20 @@ const onTap = () => console.log('clicked')
 </script>
 ```
 
-- **Props**: `label`, `material` (`'clear' | 'tinted'`), `tint` (`0.6`), `color`, `size` (`'sm' | 'md' | 'lg' | 'xl'`), `icon`, `iconPosition`, `radius`, `round`, `swap`, `tempo`, `pull` (`true`), `disabled`, `pressed`, `formType`
-- **Events**: `@click`
+## Props, Events & Slots
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | — | Button label and accessible `aria-label` |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | Refracting clear glass or tinted glass |
+| `tint` | `number` | `0.6` | Surface tint coverage (`0–1`) |
+| `color` | `string` | — | Custom tint color (light hues auto-contrast text and rim) |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Button height (`32 / 40 / 48 / 64px`) |
+| `icon` / `iconPosition` | `IconName` / `'start' \| 'end'` | — / `'end'` | Built-in icon and placement |
+| `radius` / `round` | `number` / `boolean` | pill / `false` | Custom corner radius (px) or circular icon button |
+| `swap` / `tempo` | `boolean` / `'default' \| 'quick'` | `true` / global | Word-blur `GlassSwap` label transition and motion pace |
+| `pull` | `boolean` | `true` | Elastic 360° pointer drag pull and neighbor fusion |
+| `disabled` / `pressed` / `formType` | `boolean` / `boolean` / `'submit' \| 'reset'` | `false` / — / — | Interactive and form button states |
+
+- **Events**: `@click(event)`
+- **Slots**: `#start`, `#default`, `#end`

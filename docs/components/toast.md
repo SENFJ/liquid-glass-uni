@@ -52,15 +52,41 @@ await toast.promise(uploadPhotos, {
 
 ## GlassToaster Props
 
-| 参数               | 类型                                           | 默认值          | 说明                                                  |
-| ------------------ | ---------------------------------------------- | --------------- | ----------------------------------------------------- |
-| `toaster`          | `GlassToasterApi`                              | 全局 `toast`    | 绑定 `createGlassToaster()` 创建的独立队列            |
-| `side`             | `'top' \| 'bottom'`                            | `'top'`         | 停靠边（自动避让状态栏与安全区）                      |
-| `align`            | `'start' \| 'center' \| 'end'`                 | `'end'`         | 水平对齐位置                                          |
-| `maxVisible`       | `number`                                       | `3`             | 同时展示的最大堆叠数                                  |
-| `expanded`         | `boolean`                                      | `false`         | 是否始终保持展开列表态                                |
-| `offset`           | `number`                                       | `16`            | 距离屏幕边缘间距（px）                                |
-| `title` / `labels` | `string` / `{ less?: string; clear?: string }` | —               | 展开列表顶部虚化头栏标题及「收起 / 清空」玻璃按钮文案 |
-| `tint` / `blur`    | `number` / `number`                            | `0.6` / `10.25` | 磨砂玻璃着色覆盖度与模糊半径（px）                    |
-| `optics`           | `GlassOptics`                                  | 浮层预设        | 自定义光学折射与暗色描边覆盖                          |
-| `gather`           | `boolean`                                      | `true`          | H5/Web 端新通知到达时是否触发页面吸聚与水波扩散       |
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `toaster` | `GlassToasterApi` | 全局 `toast` | 绑定 `createGlassToaster()` 创建的独立队列 |
+| `side` | `'top' \| 'bottom'` | `'top'` | 停靠边（自动避让状态栏与安全区） |
+| `align` | `'start' \| 'center' \| 'end'` | `'end'` | 水平对齐位置 |
+| `maxVisible` | `number` | `3` | 同时展示的最大堆叠数 |
+| `expanded` | `boolean` | `false` | 是否始终保持展开列表态 |
+| `offset` | `number` | `16` | 距离屏幕边缘间距（px） |
+| `label` | `string` | i18n | 无障碍通知区域 `aria-label` |
+| `title` / `labels` | `string` / `{ less?: string; clear?: string }` | — | 展开列表顶部虚化头栏标题及「收起 / 清空」玻璃按钮文案 |
+| `tint` / `blur` | `number` / `number` | `0.6` / `10.25` | 磨砂玻璃着色覆盖度与模糊半径（px） |
+| `optics` | `GlassOptics` | 浮层预设 | 自定义光学折射与暗色描边覆盖 |
+| `gather` | `boolean` | `true` | H5/Web 端新通知到达时是否触发页面吸聚与水波扩散 |
+
+- **Slots**: `#default="{ item, api, front }"`（自定义每条通知卡片渲染，配合 `<GlassToast>` 使用）
+
+## GlassToast Props & 组合子组件
+
+| 组件 | Props / 默认值 | Slots | 说明 |
+| --- | --- | --- | --- |
+| `GlassToast` | `item`* (`GlassToastItem`), `api?` (`GlassToasterApi`), `front?` (`boolean \| null`, 默认 `null`), `icon?` (`null` 隐藏默认语义图标), `tint?`, `blur?`, `optics?` | `#icon`、`#default` | 单条通知玻璃卡片；`front` 默认为 `null` 以继承外部堆叠状态 |
+| `GlassToastTitle` | `text?` (`string`) | `#default` | 通知标题 |
+| `GlassToastDescription` | `text?` (`string`) | `#default` | 通知说明正文 |
+| `GlassToastAction` | `label?` (`string`) | `#default` | 主操作按钮（自动绑定 `item.action` 或自定义点击） |
+| `GlassToastClose` | `label?` (`string`), `action?` (`() => unknown`) | `#default` | 取消/关闭按钮 |
+
+## 命令式 API（`toast` / `createGlassToaster`）
+
+| 方法 / 配置 | 签名 | 说明 |
+| --- | --- | --- |
+| `createGlassToaster(options?)` | `({ duration?: number }) => GlassToasterApi` | 创建独立通知队列（默认每条持续 `5000ms`） |
+| `toast.show(title, options?)` | `(title: string, opts?: GlassToastOptions) => string` | 发送默认通知并返回 `id` |
+| `toast.success / info / warning / error / loading` | `(title: string, opts?: GlassToastOptions) => string` | 发送对应语义图标的通知（`loading` 默认 `duration: 0`） |
+| `toast.promise(work, labels, options?)` | `(work: Promise<T> \| (() => Promise<T>), { loading?, pending?, success, error }, opts?) => Promise<T>` | 同一张玻璃卡片内原地流转加载 → 成功 / 失败 |
+| `toast.dismiss(id?)` | `(id?: string, swipeDirection?) => void` | 关闭指定通知，不传参数时清空队列 |
+| `toast.pause / resume / pauseAll / resumeAll` | `(id: string) => void` / `() => void` | 暂停或恢复倒计时（鼠标悬停堆叠时自动触发） |
+
+- **`GlassToastOptions` 字段**：`id?`、`description?`、`kind?`（`'default' | 'info' | 'success' | 'warning' | 'error' | 'loading' | 'pending'`）、`duration?`（`0` 不自动消失）、`data?`（自定义插槽负载）、`action?: { label, onAction?, run? }`、`cancel?: { label, onCancel? }`

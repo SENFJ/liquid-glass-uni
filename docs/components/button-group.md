@@ -26,15 +26,47 @@ const items = [
 </script>
 ```
 
+## 组合式用法（支持嵌套分组与悬停展开文案）
+
+```vue
+<template>
+  <GlassButtonGroup label="编辑工具栏">
+    <GlassButtonGroup aria-label="视图切换" material="clear">
+      <GlassButtonGroupItem icon="sun" label="浅色" reveal :selected="mode === 'sun'" @click="mode = 'sun'" />
+      <GlassButtonGroupSeparator />
+      <GlassButtonGroupItem icon="moon" label="深色" reveal :selected="mode === 'moon'" @click="mode = 'moon'" />
+    </GlassButtonGroup>
+    <GlassButtonGroup aria-label="状态">
+      <GlassButtonGroupText text="WebGL2" />
+    </GlassButtonGroup>
+  </GlassButtonGroup>
+</template>
+```
+
 ## Props & Events
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `label` | `string` | 必填 | 无障碍 `toolbar` 标签 |
-| `items` | `Array<{ value: string; label: string; icon?: IconName; reveal?: boolean; disabled?: boolean }>` | `[]` | 快捷配置数组（亦可用默认插槽自由组合） |
-| `modelValue` | `string` | — | 当前选中项（支持 `v-model`） |
+| `label` | `string` | — | 无障碍 `toolbar` / `group` 标签（`aria-label`） |
+| `items` | `Array<{ value: string; label: string; icon?: IconName; reveal?: boolean \| string; disabled?: boolean }>` | `[]` | 快捷配置数组（留空则使用默认插槽组合，亦支持嵌套 `GlassButtonGroup`） |
+| `modelValue` / `defaultValue` | `string` | `''` | 当前选中项（支持 `v-model` 受控与非受控默认值） |
 | `selectable` | `boolean` | `true` | 是否保持选中状态 |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 排列方向 |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 排列方向（纵向自动收紧阴影深度） |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 按钮组高度与字号规格 |
+| `material` | `'tinted' \| 'clear'` | `'tinted'` | 共享胶囊的玻璃材质 |
+| `tint` / `color` | `number` / `string` | — | 着色强度与自定义主色（`tinted` 默认瓷白并自动适配深浅色文字） |
 | `iconOnly` | `boolean` | `false` | 仅展示图标 |
+| `disabled` | `boolean` | `false` | 整体禁用状态 |
+| `loop` | `boolean` | `true` | 键盘方向键切换焦点时是否首尾循环 |
+| `tempo` | `'default' \| 'quick'` | 全局节奏 | 悬停展开与交互过渡节奏 |
 
-- `@update:modelValue(value: string)` / `@action(value: string)`
+- **Events**: `@update:modelValue(value: string)`、`@action(value: string)`
+- **Slots**: `#default`（放入子组件或嵌套 `GlassButtonGroup`）
+
+## 组合子组件
+
+| 子组件 | Props | Events / Slots | 说明 |
+| --- | --- | --- | --- |
+| `GlassButtonGroupItem` | `label?` (`string`), `icon?` (`IconName`), `iconOnly?` (`boolean`), `reveal?` (`boolean \| string`), `selected?` (`boolean`), `tabindex?` (`number`, 默认 `0`), `disabled?` (`boolean`) | `@click`、`@focus`；`#default` | 单个按钮项；传入 `reveal` 时悬停/聚焦平滑展开图标旁文案 |
+| `GlassButtonGroupSeparator` | `vertical?` (`boolean \| null`, 默认自动跟随父组方向) | — | 按钮组内部分割线 |
+| `GlassButtonGroupText` | `text?` (`string`) | `#default` | 按钮组内只读标签或静态信息段 |

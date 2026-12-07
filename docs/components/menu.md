@@ -36,13 +36,33 @@
 </template>
 ```
 
-## Props & 子组件清单
+## GlassMenu Props / Events / Slots
 
-| 组件 | 关键 Props / 说明 |
-| --- | --- |
-| `GlassMenu` | `label`*、`items`（快捷数组）、`modelValue`、`align`、`width`（`235`）、`tempo`、`disabled`；事件 `@select` / `@check` |
-| `GlassMenuItem` | `value`*、`label`、`description`、`icon`、`shortcut`、`destructive`、`disabled` |
-| `GlassMenuCheckboxItem` | `value`*、`label`*、`modelValue`（`v-model`）、`defaultChecked`、`disabled` |
-| `GlassMenuRadioGroup` / `GlassMenuRadioItem` | `modelValue`（`v-model`）、`value`*、`label`* |
-| `GlassMenuSub` / `SubTrigger` / `SubContent` | 支持鼠标悬浮与方向键展开多级侧边子菜单，自动计算屏幕边缘避让 |
-| `GlassMenuGroup` / `Label` / `Separator` / `Shortcut` | 语义化分组、分割线与快捷键展示 |
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `label` | `string` | 必填 | 触发按钮文案与无障碍名称 |
+| `items` | `GlassMenuEntry[]` | `[]` | 快捷菜单数组（留空则使用默认插槽组合） |
+| `modelValue` / `defaultOpen` | `boolean` | `false` | 展开状态（受控 `v-model` / 非受控默认值） |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | 水平对齐方式 |
+| `width` | `number` | `235` | 菜单面板宽度（px） |
+| `tempo` | `'default' \| 'quick'` | 全局节奏 | 生长与回缩动画节奏 |
+| `disabled` | `boolean` | `false` | 禁用状态 |
+
+- **Events**: `@update:modelValue(open: boolean)`、`@select(item: GlassMenuEntry)`、`@check(value: string, checked: boolean)`
+- **Slots**: `#default`、`#trigger`、`#anchor`、`#surface`
+
+## 组合子组件清单
+
+| 子组件 | Props / 默认值 | Events / Slots | 说明 |
+| --- | --- | --- | --- |
+| `GlassMenuTrigger` / `GlassMenuContent` | `label?`（`GlassPopupTrigger` / `GlassPopupContent` 别名） | `#default` | 菜单触发按钮与生长面板 |
+| `GlassMenuItem` | `value`* (`string`), `label?`, `description?`, `icon?` (`IconName`), `shortcut?`, `destructive?`, `checked?`, `disabled?`, `role?` (`'menuitem' \| 'menuitemcheckbox' \| 'menuitemradio' \| 'option'`) | `@select(value)`；`#default`、`#end` | 通用菜单操作项 |
+| `GlassMenuCheckboxItem` | `value`* (`string`), `label`* (`string`), `modelValue?` (`boolean`), `defaultChecked?` (`boolean`), `disabled?` | `@update:modelValue(checked)`；`#default` | 多选勾选菜单项 |
+| `GlassMenuRadioGroup` | `modelValue?` (`string`), `defaultValue?` (`''`), `label?`, `name?` | `@update:modelValue(value)`；`#default` | 单选菜单分组容器 |
+| `GlassMenuRadioItem` | `value`* (`string`), `label`* (`string`), `disabled?` | `#default` | 单选菜单项 |
+| `GlassMenuSub` | `modelValue?` (`boolean`), `defaultOpen?`, `disabled?` | `@update:modelValue(open)`；`#default` | 多级嵌套子菜单根容器 |
+| `GlassMenuSubTrigger` | `label`* (`string`), `disabled?` | `#default` | 子菜单触发项（悬停或方向键展开） |
+| `GlassMenuSubContent` | `label?`, `width?` (`216`), `sideOffset?` (`14`), `alignOffset?` (`-6`) | `#default` | 侧边玻璃子菜单面板（自动屏幕边缘避让） |
+| `GlassMenuGroup` / `GlassMenuLabel` | `text?` (`string`) | `#default` | 语义化分组与分组小标题 |
+| `GlassMenuSeparator` | — | — | 分割线 |
+| `GlassMenuShortcut` | `text?` (`string`) | `#default` | 右侧快捷键提示文字 |
