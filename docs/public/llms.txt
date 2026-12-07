@@ -577,20 +577,35 @@ const items = [
 </script>
 ```
 
-## Props & 组合子组件
+## Props & Events / Expose
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `items` | `Array<{ value: string; label: string; content?: string; icon?: IconName; disabled?: boolean }>` | `[]` | 折叠项数据 |
-| `modelValue` / `defaultValue` | `string \| string[] \| null` | `null` | 当前展开项 |
+| `items` | `Array<{ value: string; label: string; content?: string; icon?: IconName; disabled?: boolean }>` | `[]` | 折叠项数据（传入后走快捷模式，留空则使用默认插槽组合） |
+| `modelValue` / `defaultValue` | `string \| string[] \| null` | `null` | 当前展开项（受控 `v-model` / 非受控默认值） |
 | `multiple` | `boolean` | `false` | 是否允许同时展开多项 |
-| `collapsible` | `boolean` | `true` | 是否允许全部折叠 |
-| `variant` | `'pills' \| 'tiles'` | `'pills'` | 胶囊或卡片样式 |
-| `bounce` | `boolean` | `true` | 是否启用弹性回弹 |
-| `tempo` | `'default' \| 'quick'` | 全局节奏 | 展开动画节奏 |
+| `collapsible` | `boolean` | `true` | 单选模式下是否允许全部折叠 |
+| `variant` | `'pills' \| 'tiles' \| 'pill' \| 'tile'` | `'pills'` | 胶囊或连续卡片样式 |
+| `bounce` | `boolean` | `true` | 展开与收起是否启用弹性回弹 |
+| `tint` / `blur` | `number` / `number` | `0.6` / `10.25` | 面板磨砂玻璃着色覆盖度与模糊半径（px） |
+| `optics` | `GlassOptics` | 面板预设 | 自定义光学折射与暗色描边覆盖 |
+| `tempo` | `'default' \| 'quick'` | 全局节奏 | 展开与收起动画节奏 |
 
-- **组合子组件**：`GlassAccordionList`、`GlassAccordionItem`、`GlassAccordionTrigger`、`GlassAccordionContent`、`GlassAccordionPrevious`、`GlassAccordionNext`、`GlassAccordionClose`
-- **Expose**：`{ previous, next, close }`
+- **Events**: `@update:modelValue(value: string | string[] | null)`
+- **Slots**: `#default`（组合式子组件）、`#content="{ item, index }"`（自定义快捷项正文）、`#controls`（自定义上下项/收起控制区）
+- **Expose**: `{ previous, next, close }`
+
+## 组合子组件
+
+| 子组件 | Props | Slots | 说明 |
+| --- | --- | --- | --- |
+| `GlassAccordionList` | — | `#default` | 折叠项列表容器 |
+| `GlassAccordionItem` | `value`* (`string`), `label?` (`string`), `disabled?` (`boolean`) | `#default` | 单个折叠项作用域 |
+| `GlassAccordionTrigger` | `label?` (`string`), `icon?` (`IconName`) | `#default` | 折叠项触发头部按钮 |
+| `GlassAccordionContent` | `text?` (`string`) | `#default` | 折叠展开内容区 |
+| `GlassAccordionPrevious` | `label?` (`string`), `disabled?` (`boolean`) | `#default` | 切换上一项的玻璃辅助按钮 |
+| `GlassAccordionNext` | `label?` (`string`), `disabled?` (`boolean`) | `#default` | 切换下一项的玻璃辅助按钮 |
+| `GlassAccordionClose` | `label?` (`string`), `disabled?` (`boolean`) | `#default` | 收起当前展开项的玻璃辅助按钮 |
 
 ---
 <!-- Source: docs/components/action-button.md -->
@@ -716,53 +731,85 @@ const items = [
 </script>
 ```
 
+## 组合式用法（支持嵌套分组与悬停展开文案）
+
+```vue
+<template>
+  <GlassButtonGroup label="编辑工具栏">
+    <GlassButtonGroup aria-label="视图切换" material="clear">
+      <GlassButtonGroupItem icon="sun" label="浅色" reveal :selected="mode === 'sun'" @click="mode = 'sun'" />
+      <GlassButtonGroupSeparator />
+      <GlassButtonGroupItem icon="moon" label="深色" reveal :selected="mode === 'moon'" @click="mode = 'moon'" />
+    </GlassButtonGroup>
+    <GlassButtonGroup aria-label="状态">
+      <GlassButtonGroupText text="WebGL2" />
+    </GlassButtonGroup>
+  </GlassButtonGroup>
+</template>
+```
+
 ## Props & Events
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `label` | `string` | 必填 | 无障碍 `toolbar` 标签 |
-| `items` | `Array<{ value: string; label: string; icon?: IconName; reveal?: boolean; disabled?: boolean }>` | `[]` | 快捷配置数组（亦可用默认插槽自由组合） |
-| `modelValue` | `string` | — | 当前选中项（支持 `v-model`） |
+| `label` | `string` | — | 无障碍 `toolbar` / `group` 标签（`aria-label`） |
+| `items` | `Array<{ value: string; label: string; icon?: IconName; reveal?: boolean \| string; disabled?: boolean }>` | `[]` | 快捷配置数组（留空则使用默认插槽组合，亦支持嵌套 `GlassButtonGroup`） |
+| `modelValue` / `defaultValue` | `string` | `''` | 当前选中项（支持 `v-model` 受控与非受控默认值） |
 | `selectable` | `boolean` | `true` | 是否保持选中状态 |
-| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 排列方向 |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | 排列方向（纵向自动收紧阴影深度） |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 按钮组高度与字号规格 |
+| `material` | `'tinted' \| 'clear'` | `'tinted'` | 共享胶囊的玻璃材质 |
+| `tint` / `color` | `number` / `string` | — | 着色强度与自定义主色（`tinted` 默认瓷白并自动适配深浅色文字） |
 | `iconOnly` | `boolean` | `false` | 仅展示图标 |
+| `disabled` | `boolean` | `false` | 整体禁用状态 |
+| `loop` | `boolean` | `true` | 键盘方向键切换焦点时是否首尾循环 |
+| `tempo` | `'default' \| 'quick'` | 全局节奏 | 悬停展开与交互过渡节奏 |
 
-- `@update:modelValue(value: string)` / `@action(value: string)`
+- **Events**: `@update:modelValue(value: string)`、`@action(value: string)`
+- **Slots**: `#default`（放入子组件或嵌套 `GlassButtonGroup`）
+
+## 组合子组件
+
+| 子组件 | Props | Events / Slots | 说明 |
+| --- | --- | --- | --- |
+| `GlassButtonGroupItem` | `label?` (`string`), `icon?` (`IconName`), `iconOnly?` (`boolean`), `reveal?` (`boolean \| string`), `selected?` (`boolean`), `tabindex?` (`number`, 默认 `0`), `disabled?` (`boolean`) | `@click`、`@focus`；`#default` | 单个按钮项；传入 `reveal` 时悬停/聚焦平滑展开图标旁文案 |
+| `GlassButtonGroupSeparator` | `vertical?` (`boolean \| null`, 默认自动跟随父组方向) | — | 按钮组内部分割线 |
+| `GlassButtonGroupText` | `text?` (`string`) | `#default` | 按钮组内只读标签或静态信息段 |
 
 ---
 <!-- Source: docs/components/button.md -->
 
 # GlassButton 按钮（Press）
 
-透明或着色液态玻璃按钮。按压时玻璃主体轻度膨胀并沿手指/指针方向产生弹性牵引，边缘实时折射背后的几何线条与环境色彩。
+透明或着色液态玻璃按钮。按压时玻璃主体轻度膨胀并沿指针方向弹性牵引，边缘实时折射背后的光线与线条。
 
-## 光学同心波纹折射场
+## 清透水光折射与实时调参
 
-将默认 `tint: 0.8` 的透明玻璃置于同心圆环与十字光轴上方，可清晰观察圆弧边缘对直线的弯曲折射；点击「播放 / 暂停」同步体验 `GlassSwap` 逐字模糊切换，下方支持实时调参：
+将默认 `tint: 0.35` 的透明玻璃置于柔和冰川光带与微距光栅上方，点击「播放 / 暂停」体验 `GlassSwap` 逐字模糊切换，并在下方即时调节材质、尺寸与透光度：
 
 <ButtonDemo />
 
-## 材质、透光光谱与图标矩阵
+## 材质、透光度与尺寸规范
 
-集中展示语义材质（含瓷白自动描边）、连续光谱彩带上的 `tint`（`0 → 1`）渐进覆盖、四档标准高度（`32 / 40 / 48 / 64px`）以及图文/圆形可切换图标按钮：
+统一展示语义材质（含瓷白自动描边）、`tint`（`0 → 1`）渐进透光阶梯、四档标准高度（`32 / 40 / 48 / 64px`）以及图文/圆形可切换图标按钮：
 
 <ButtonPropsDemo />
 
-## 暮色山脊深色海报场景
+## 深色云海自适应反色
 
-透明玻璃会自动检测背后画面的亮度并切入 `data-glass-tone="dark"`，在暮色山峦与暖橙霞光之上自动切换高对比白色文字与图标，并在玻璃边缘折射出暖色光晕：
+透明玻璃会自动检测背后画面的亮度并切入 `data-glass-tone="dark"`，在暮色云海之上切换高对比纯白文字与图标，并在弧形边缘折射出柔和天光：
 
 <ButtonScrimDemo />
 
-## 45° 斜纹光栅与自定义圆角
+## 自定义圆角与折光边缘
 
-通过 `:radius` 可切换微方角、现代方角、柔方角或全胶囊形态；背后 45° 制图斜线穿过直边与圆角时的光学折移一目了然：
+通过 `:radius` 可在微方角、现代方角、柔方角与全胶囊形态之间切换，观察背后细斜纹穿过直边与圆角时的光学折移：
 
 <ButtonCornersDemo />
 
-## 二维靶场牵引与液滴融合（`pull`）
+## 弹性牵引与液滴融合（`pull`）
 
-按住上排任意按钮在点阵靶场上向 360° 方向拖动，可感受凝胶般的弹性拉扯；将两个相邻按钮拉近至 6px 以内时还会产生液滴桥接融合，下方附带 `pull=false` 锁定对照：
+按住上排任意按钮向四周拖动可感受凝胶般的弹性拉扯；相邻按钮拉近至 `6px` 以内时会产生液滴桥接融合，下方附带 `pull=false` 静态对照：
 
 <ButtonPullDemo />
 
@@ -771,9 +818,9 @@ const items = [
 ::: code-group
 ```vue [uni-app]
 <template>
-  <GlassButton label="纯透玻璃" @click="onTap" />
-  <GlassButton label="品牌主色" material="tinted" color="#2563eb" size="lg" />
-  <GlassButton label="创建应用" :radius="14" size="xl" :tint="0.25" />
+  <GlassButton label="纯透玻璃" :tint="0.35" @click="onTap" />
+  <GlassButton label="品牌主色" material="tinted" color="#0071e3" size="lg" />
+  <GlassButton label="创建应用" :radius="14" size="lg" :tint="0.24" />
 </template>
 
 <script setup lang="ts">
@@ -783,9 +830,9 @@ const onTap = () => console.log('clicked')
 ```
 ```vue [Vue 3 Web]
 <template>
-  <GlassButton label="纯透玻璃" @click="onTap" />
-  <GlassButton label="品牌主色" material="tinted" color="#2563eb" size="lg" />
-  <GlassButton label="创建应用" :radius="14" size="xl" :tint="0.25" />
+  <GlassButton label="纯透玻璃" :tint="0.35" @click="onTap" />
+  <GlassButton label="品牌主色" material="tinted" color="#0071e3" size="lg" />
+  <GlassButton label="创建应用" :radius="14" size="lg" :tint="0.24" />
 </template>
 
 <script setup lang="ts">
@@ -858,13 +905,15 @@ import { GlassCard } from 'liquid-glass-uni'
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | 透明折射或着色玻璃 |
-| `tint` | `number` | `0.85` | 表面磨砂覆盖度（`0–1`） |
+| `tint` | `number` | `0.85`（深色 `0.62`） | 表面磨砂覆盖度（`0–1`），未传时按背景明暗自动匹配 |
 | `blur` | `number` | `3` | 背景模糊半径（px） |
 | `radius` | `number` | `28` | 卡片圆角半径（px） |
 | `live` | `boolean` | `false` | 是否持续实时采样动态背景 |
 | `backdrop` | `string` | — | 显式指定背景采样选择器 |
 | `backdropImage` | `string` | — | 微信小程序端快捷指定单张静态折射背景图 |
 | `optics` | `GlassOptics` | — | 高级光学参数覆盖（色散、弯曲深度、暗色配置等） |
+
+- **Slots**: `#default`（卡片主体内容）
 
 ---
 <!-- Source: docs/components/checkbox.md -->
@@ -902,9 +951,11 @@ const agreed = ref(false)
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 控件尺寸 |
 | `color` | `string` | `'#3478f6'` | 勾选主题色 |
 | `swell` | `number` | — | 按压膨胀系数 |
+| `name` | `string` | — | 表单隐藏域字段名 |
 | `disabled` | `boolean` | `false` | 禁用状态 |
 
-- `@update:modelValue(value: boolean)` / `@change(value: boolean)`
+- **Events**: `@update:modelValue(value: boolean)`、`@change(value: boolean)`
+- **别名导出**：同时导出 `Checkbox` 别名与上游命名保持一致
 
 ---
 <!-- Source: docs/components/dialog.md -->
@@ -938,21 +989,36 @@ const onCancel = () => console.log('cancel')
 </script>
 ```
 
-## Props / Events / Expose
+## Props / Events / Slots / Expose
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `modelValue` / `defaultOpen` | `boolean` | `false` | 控制显示状态（支持 `v-model`） |
-| `title` / `description` | `string` | — | 标题与正文说明 |
+| `title` / `description` | `string` | — | 快捷标题与正文说明 |
 | `triggerLabel` | `string` | — | 快捷内置触发按钮文案 |
-| `variant` / `alert` | `'modal' \| 'alert'` / `boolean` | `'modal'` / `false` | `alert` 模式下点击遮罩不关闭 |
+| `variant` / `alert` | `'modal' \| 'alert'` / `boolean` | `'modal'` / `false` | `alert` 模式下点击遮罩与按 Esc 不会关闭 |
+| `modal` | `boolean` | `true` | 是否启用模态焦点陷阱与遮罩层 |
+| `inline` | `boolean` | `false` | 是否直接内联渲染在父容器内（不挂载到全屏视口） |
 | `destructive` | `boolean` | `false` | 将默认确认按钮设为红色危险态（`GlassDialogClose` 亦支持 `variant="destructive"`） |
-| `confirmLabel` / `cancelLabel` | `string` | i18n（`确定` / `取消`） | 按钮文案 |
-| `dim` / `tint` / `blur` | `number` | `0.22` / `0.83` / `12` | 遮罩暗度与玻璃表面参数 |
+| `confirmLabel` / `cancelLabel` | `string` | i18n（`确定` / `取消`） | 默认按钮文案 |
+| `dim` / `tint` / `blur` | `number` | `0.3` / `0.6` / `10.25` | 遮罩暗度与玻璃表面磨砂参数 |
+| `optics` | `GlassOptics` | 浮层预设 | 自定义光学折射与暗色描边覆盖 |
 
-- **Events**: `@update:modelValue`, `@confirm`, `@cancel`
+- **Events**: `@update:modelValue(open: boolean)`、`@confirm`、`@cancel`
+- **Slots**: `#trigger`、`#content`、`#icon`、`#default`、`#footer`
 - **Expose**: `{ open, close }`
-- **组合子组件**：`GlassDialogTrigger`、`GlassDialogContent`、`GlassDialogIcon`、`GlassDialogTitle`、`GlassDialogDescription`、`GlassDialogFooter`、`GlassDialogClose`
+
+## 组合子组件
+
+| 子组件 | Props | Slots | 说明 |
+| --- | --- | --- | --- |
+| `GlassDialogTrigger` | `label?` (`string`), `disabled?`, `material?` (`'clear' \| 'tinted'`), `size?` (`'sm' \| 'md' \| 'lg' \| 'xl'`), `icon?` (`IconName`), `iconPosition?` (`'start' \| 'end'`), `tint?`, `pull?` | `#default` | 内置玻璃触发按钮，点击自动打开对话框 |
+| `GlassDialogContent` | — | `#default` | 对话框内容容器 |
+| `GlassDialogIcon` | `name?` (`IconName`), `size?` (`number`, 默认 `24`) | `#default` | 顶部玻璃徽章图标 |
+| `GlassDialogTitle` | `text?` (`string`) | `#default` | 对话框标题（自动绑定 `aria-labelledby`） |
+| `GlassDialogDescription` | `text?` (`string`) | `#default` | 对话框正文描述（自动绑定 `aria-describedby`） |
+| `GlassDialogFooter` | `stack?` (`boolean \| null`, 默认自动按按钮数量判断) | `#default` | 底部操作区，3 个及以上按钮或 `stack=true` 时自动纵向堆叠 |
+| `GlassDialogClose` | `label?` (`string`), `variant?` (`'quiet' \| 'solid' \| 'destructive'`, 默认 `'quiet'`), `action?` (`'confirm' \| 'cancel' \| (() => unknown)`, 默认 `'cancel'`), `onAction?` (`() => unknown`), `disabled?` (`boolean`) | `#default` | 操作/关闭按钮；传入异步函数时在 Promise 结束前保持弹窗开启 |
 
 ---
 <!-- Source: docs/components/dropdown-menu.md -->
@@ -984,20 +1050,33 @@ const onSelect = (item: GlassMenuEntry) => console.log(item.value)
 </script>
 ```
 
-## Props & 组合子组件
+## Props / Events / Slots
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `label` | `string` | 必填 | 触发按钮文案 |
-| `items` | `GlassMenuEntry[]` | `[]` | 快捷菜单数组（支持 `separator`、`icon`、`shortcut`、`disabled`） |
-| `modelValue` / `defaultOpen` | `boolean` | `false` | 展开状态 |
-| `align` | `'start' \| 'center' \| 'end'` | `'start'` | 对齐方式 |
+| `items` | `GlassMenuEntry[]` | `[]` | 快捷菜单数组（留空时可直接使用默认插槽组合） |
+| `modelValue` / `defaultOpen` | `boolean` | `false` | 展开状态（受控 `v-model` / 非受控默认值） |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | 水平对齐方式 |
 | `from` | `'top' \| 'bottom'` | `'top'` | 动效起始边 |
-| `over` | `'center' \| 'edge'` | — | 传入后切换为 `morph` 形态变形展开 |
+| `over` | `'center' \| 'edge'` | — | 传入后由 `stretch` 拉伸切换为 `morph` 形态变形展开 |
 | `width` | `number` | `218` | 菜单面板宽度（px） |
 | `tempo` | `'default' \| 'quick'` | 全局节奏 | 展开/关闭动画节奏 |
+| `disabled` | `boolean` | `false` | 禁用状态 |
 
-- **组合子组件**：`GlassMenu`、`GlassMenuGroup`、`GlassMenuLabel`、`GlassMenuItem`、`GlassMenuCheckboxItem`、`GlassMenuRadioGroup`、`GlassMenuRadioItem`、`GlassMenuSub`、`GlassMenuSubTrigger`、`GlassMenuSubContent`、`GlassMenuSeparator`、`GlassMenuShortcut`
+- **Events**: `@update:modelValue(open: boolean)`、`@select(item: GlassMenuEntry)`
+- **Slots**: `#default`（自定义菜单项组合）、`#trigger`、`#anchor`、`#surface`
+
+## `GlassMenuEntry` 数据项 & 别名子组件
+
+| 字段 / 子组件 | 类型 / 说明 |
+| --- | --- |
+| `value` / `label?` / `description?` | 条目唯一值、主文案与辅助描述 |
+| `type?` | `'item' \| 'checkbox' \| 'radio' \| 'separator' \| 'label'` |
+| `icon?` / `shortcut?` | 内置 `IconName` 图标与右侧快捷键提示 |
+| `separator?` / `destructive?` / `disabled?` | 分割线、危险红字态与禁用态 |
+| `checked?` / `group?` / `children?` | 复选状态、单选分组键与多级子菜单项数组 |
+| 专属别名子组件 | `GlassDropdownMenuTrigger`、`GlassDropdownMenuContent`、`GlassDropdownMenuItem`、`GlassDropdownMenuSeparator`（并与 [GlassMenu 完整子组件表](/components/menu#组合子组件清单) 互通） |
 
 ---
 <!-- Source: docs/components/input.md -->
@@ -1030,23 +1109,41 @@ const email = ref('')
 </script>
 ```
 
-## Props / Events / Expose
+## Props / Events / Slots / Expose
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `modelValue` / `defaultValue` | `string` | `''` | 输入值 |
+| `modelValue` / `defaultValue` | `string` | `''` | 输入值（受控 `v-model` / 非受控默认值） |
 | `label` / `placeholder` | `string` | — | 标题与占位文字 |
 | `start` / `end` | `string` | — | 输入框内左右固定前后缀文案（亦可用 `#start` / `#end` 插槽） |
-| `type` | `'text' \| 'number' \| 'digit' \| 'idcard'` | `'text'` | 键盘输入类型 |
+| `name` | `string` | — | 原生表单字段名 |
+| `type` | `'text' \| 'email' \| 'url' \| 'search' \| 'tel' \| 'number' \| 'digit' \| 'idcard' \| 'password'` | `'text'` | 输入与键盘类型 |
 | `password` | `boolean` | `false` | 密码掩码模式 |
-| `clearable` | `boolean` | `true` | 有内容时是否分裂显示清除水滴 |
-| `error` / `check` | `string` / `(val: string) => string \| undefined` | — | 外部错误或校验函数 |
-| `shake` | `boolean` | `true` | 校验失败时是否触发横向轻抖 |
+| `disabled` / `readOnly` | `boolean` | `false` | 禁用或只读状态 |
+| `maxlength` | `number` | `-1` | 最大输入字符数（`-1` 不限制） |
+| `clearable` / `clearLabel` | `boolean` / `string` | `true` / i18n | 有内容时是否分裂显示清除水滴及其无障碍标签 |
+| `error` / `check` | `string` / `(val: string) => string \| undefined` | — | 外部错误文案或内联校验函数 |
+| `shake` | `boolean` | `true` | 校验失败时是否触发横向轻抖反馈 |
+| `hideErrorAfter` | `number` | `2000` | Lué 风格错误提示胶囊自动隐藏毫秒数（`0` 为常驻） |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸规格 |
 | `material` / `tint` / `blur` / `optics` | `'clear' \| 'tinted'` / `number` / `GlassOptics` | `'clear'` / `0.74` / `3.5` | 磨砂玻璃材质（默认与 `GlassSearch` 保持一致） |
 
-- **Events**: `@update:modelValue`, `@clear`, `@confirm`, `@blur`
+- **Events**: `@update:modelValue(value: string)`、`@clear`、`@confirm(value: string)`、`@blur(value: string)`、`@error-shown-change(shown: boolean)`
+- **Slots**: `#start`、`#end`
 - **Expose**: `{ focus, validate, clear }`
+
+## 子组件 `GlassInputError`
+
+可单独复用与 `GlassInput` 同款的浮出式错误提示胶囊：
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `id` | `string` | — | 关联表单项 `aria-describedby` 的 DOM ID |
+| `message` | `string` | — | 错误文案（为空时自动隐藏） |
+| `hideAfter` | `number` | `2000` | 自动收起延迟（ms，`0` 保持常驻） |
+| `triggerKey` | `number` | `0` | 递增后可在相同错误信息下重新触发弹出提示 |
+
+- **Events**: `@shown-change(shown: boolean)`
 
 ---
 <!-- Source: docs/components/lens.md -->
@@ -1068,10 +1165,10 @@ const email = ref('')
 
 ## Props & Events
 
-| 名称 | 类型 | 说明 |
-| --- | --- | --- |
-| `value` | `string \| null` | 当前选中项标识（变化时驱动透镜弹性飞向新目标） |
-| `@select` | `(key: string) => void` | 在透镜上拖拽松手选中某一项时触发 |
+| 名称 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `value` | `string \| null` | `undefined` | 当前选中项标识（变化时驱动透镜弹性飞向新目标） |
+| `@select` | `(key: string) => void` | — | 在透镜上拖拽松手选中某一项时触发 |
 
 ---
 <!-- Source: docs/components/menu.md -->
@@ -1114,16 +1211,36 @@ const email = ref('')
 </template>
 ```
 
-## Props & 子组件清单
+## GlassMenu Props / Events / Slots
 
-| 组件 | 关键 Props / 说明 |
-| --- | --- |
-| `GlassMenu` | `label`*、`items`（快捷数组）、`modelValue`、`align`、`width`（`235`）、`tempo`、`disabled`；事件 `@select` / `@check` |
-| `GlassMenuItem` | `value`*、`label`、`description`、`icon`、`shortcut`、`destructive`、`disabled` |
-| `GlassMenuCheckboxItem` | `value`*、`label`*、`modelValue`（`v-model`）、`defaultChecked`、`disabled` |
-| `GlassMenuRadioGroup` / `GlassMenuRadioItem` | `modelValue`（`v-model`）、`value`*、`label`* |
-| `GlassMenuSub` / `SubTrigger` / `SubContent` | 支持鼠标悬浮与方向键展开多级侧边子菜单，自动计算屏幕边缘避让 |
-| `GlassMenuGroup` / `Label` / `Separator` / `Shortcut` | 语义化分组、分割线与快捷键展示 |
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `label` | `string` | 必填 | 触发按钮文案与无障碍名称 |
+| `items` | `GlassMenuEntry[]` | `[]` | 快捷菜单数组（留空则使用默认插槽组合） |
+| `modelValue` / `defaultOpen` | `boolean` | `false` | 展开状态（受控 `v-model` / 非受控默认值） |
+| `align` | `'start' \| 'center' \| 'end'` | `'start'` | 水平对齐方式 |
+| `width` | `number` | `235` | 菜单面板宽度（px） |
+| `tempo` | `'default' \| 'quick'` | 全局节奏 | 生长与回缩动画节奏 |
+| `disabled` | `boolean` | `false` | 禁用状态 |
+
+- **Events**: `@update:modelValue(open: boolean)`、`@select(item: GlassMenuEntry)`、`@check(value: string, checked: boolean)`
+- **Slots**: `#default`、`#trigger`、`#anchor`、`#surface`
+
+## 组合子组件清单
+
+| 子组件 | Props / 默认值 | Events / Slots | 说明 |
+| --- | --- | --- | --- |
+| `GlassMenuTrigger` / `GlassMenuContent` | `label?`（`GlassPopupTrigger` / `GlassPopupContent` 别名） | `#default` | 菜单触发按钮与生长面板 |
+| `GlassMenuItem` | `value`* (`string`), `label?`, `description?`, `icon?` (`IconName`), `shortcut?`, `destructive?`, `checked?`, `disabled?`, `role?` (`'menuitem' \| 'menuitemcheckbox' \| 'menuitemradio' \| 'option'`) | `@select(value)`；`#default`、`#end` | 通用菜单操作项 |
+| `GlassMenuCheckboxItem` | `value`* (`string`), `label`* (`string`), `modelValue?` (`boolean`), `defaultChecked?` (`boolean`), `disabled?` | `@update:modelValue(checked)`；`#default` | 多选勾选菜单项 |
+| `GlassMenuRadioGroup` | `modelValue?` (`string`), `defaultValue?` (`''`), `label?`, `name?` | `@update:modelValue(value)`；`#default` | 单选菜单分组容器 |
+| `GlassMenuRadioItem` | `value`* (`string`), `label`* (`string`), `disabled?` | `#default` | 单选菜单项 |
+| `GlassMenuSub` | `modelValue?` (`boolean`), `defaultOpen?`, `disabled?` | `@update:modelValue(open)`；`#default` | 多级嵌套子菜单根容器 |
+| `GlassMenuSubTrigger` | `label`* (`string`), `disabled?` | `#default` | 子菜单触发项（悬停或方向键展开） |
+| `GlassMenuSubContent` | `label?`, `width?` (`216`), `sideOffset?` (`14`), `alignOffset?` (`-6`) | `#default` | 侧边玻璃子菜单面板（自动屏幕边缘避让） |
+| `GlassMenuGroup` / `GlassMenuLabel` | `text?` (`string`) | `#default` | 语义化分组与分组小标题 |
+| `GlassMenuSeparator` | — | — | 分割线 |
+| `GlassMenuShortcut` | `text?` (`string`) | `#default` | 右侧快捷键提示文字 |
 
 ---
 <!-- Source: docs/components/popover.md -->
@@ -1161,19 +1278,35 @@ import {
 </script>
 ```
 
-## Props & Expose
+## Props / Events / Slots / Expose
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `label` | `string` | 必填 | 触发按钮文案 |
 | `title` / `description` | `string` | — | 快捷标题与说明文案（无默认插槽时生效） |
 | `showClose` | `boolean` | `true` | 快捷模式下是否显示关闭按钮 |
+| `modelValue` / `defaultOpen` | `boolean` | `false` | 展开状态（支持 `v-model` 受控与非受控默认值） |
 | `side` | `'top' \| 'bottom'` | `'bottom'` | 首选弹出方向（空间不足自动翻转） |
+| `from` | `'top' \| 'bottom'` | `'bottom'` | 形态变形展开的起始边 |
 | `align` | `'start' \| 'center' \| 'end'` | `'center'` | 水平对齐方式 |
+| `over` | `'center' \| 'edge'` | `'center'` | 气泡面板相对于触发胶囊的覆盖对齐方式 |
 | `width` | `number` | `252` | 气泡宽度（px） |
-| `tempo` | `'default' \| 'quick'` | 全局节奏 | 展开/回缩动画节奏 |
+| `tempo` | `'default' \| 'quick'` | 全局节奏 | 展开与回缩动画节奏 |
+| `disabled` | `boolean` | `false` | 禁用状态 |
 
+- **Events**: `@update:modelValue(open: boolean)`
+- **Slots**: `#default`（自定义气泡主体）、`#trigger`（自定义触发元素）、`#anchor` / `#surface`（低级玻璃层覆盖）
 - **Expose**: `{ open, close }`
+
+## 组合子组件
+
+| 子组件 | Props | Slots | 说明 |
+| --- | --- | --- | --- |
+| `GlassPopoverTrigger` | `label?` (`string`) | `#default` | 气泡触发按钮（`GlassPopupTrigger` 别名） |
+| `GlassPopoverContent` | — | `#default` | 气泡玻璃面板（`GlassPopupContent` 别名） |
+| `GlassPopoverTitle` | `text?` (`string`) | `#default` | 气泡标题 |
+| `GlassPopoverDescription` | `text?` (`string`) | `#default` | 气泡说明正文 |
+| `GlassPopoverClose` | `label?` (`string`), `variant?` (`'quiet' \| 'solid'`, 默认 `'quiet'`), `size?` (`'sm' \| 'md' \| 'lg'`, 默认 `'md'`) | `#default` | 内置点击后自动收起气泡的玻璃关闭按钮 |
 
 ---
 <!-- Source: docs/components/search.md -->
@@ -1210,21 +1343,31 @@ const onSelect = (item: any) => console.log(item)
 </script>
 ```
 
-## Props & Events
+## Props / Events / Expose
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `layers` | `GlassSearchLayer[]` | 必填 | 搜索层级与条目数据（支持异步 `search(query)`） |
+| `layers` | `GlassSearchLayer[]` | 必填 | 搜索层级与条目数据（支持本地 `items` 与异步 `search(query, signal?)`） |
 | `label` | `string` | 必填 | 无障碍名称 |
 | `modelValue` | `string` | — | 搜索词（支持 `v-model`） |
+| `defaultLayer` | `string \| null` | `null` | 初始激活的筛选层级 `value` |
 | `placeholder` / `empty` | `string` | i18n | 占位文字与空结果文案 |
-| `layersAfter` | `number` | `2000` | 聚焦后弹出层级水滴的延迟毫秒数 |
+| `layersAfter` | `number` | `2000` | 聚焦后弹出层级水滴胶囊的延迟毫秒数 |
 | `limit` | `number` | `50` | 最大返回条数 |
+| `action` / `onAction` | `(item: GlassSearchItem, layer: GlassSearchLayer) => unknown` | — | 选中某条结果时执行的同步或异步回调（抛错时触发 `@error`） |
 | `arrive` | `boolean` | `false` | 挂载时播放由模糊缩放浮现的入场动效（适合快捷键唤起搜索） |
 | `tempo` | `'default' \| 'quick'` | 全局节奏 | 展开与水滴过渡节奏 |
-| `material` / `tint` / `blur` | `'clear' \| 'tinted'` / `number` | `'clear'` / `0.74` / `3.5` | 玻璃材质参数 |
+| `material` / `tint` / `blur` / `optics` | `'clear' \| 'tinted'` / `number` / `GlassOptics` | `'clear'` / `0.74` / `3.5` | 磨砂玻璃材质与光学覆盖参数 |
 
-- **Events**: `@update:modelValue`, `@layer-change`, `@select(item, layer)`, `@error`
+- **Events**: `@update:modelValue(query: string)`、`@layer-change(layer: string | null)`、`@select(item, layer)`、`@error(error)`
+- **Expose**: `{ focus, clear, close, setLayer }`
+
+## `GlassSearchLayer` 与 `GlassSearchItem` 结构
+
+| 类型 | 字段 | 说明 |
+| --- | --- | --- |
+| `GlassSearchLayer` | `value`*, `label`*, `icon?`, `items?`, `search?: (query, signal?) => Promise<GlassSearchItem[]>` | 分类筛选水滴配置；传入 `search` 可对接远程搜索并自动取消过期请求 |
+| `GlassSearchItem` | `value`*, `label`*, `description?`, `icon?`, `disabled?`, `keywords?: string[]` | 匹配条目；前缀命中优先并驱动输入框内联灰色幽灵补全（按 `Tab` / `→` 采纳） |
 
 ---
 <!-- Source: docs/components/select.md -->
@@ -1267,7 +1410,8 @@ const options = [
 | `disabled` | `boolean` | `false` | 禁用状态 |
 | `name` | `string` | — | 表单隐藏域字段名 |
 
-- **Events**: `@update:modelValue(value: string)`, `@change(value: string)`
+- **Events**: `@update:modelValue(value: string)`、`@change(value: string)`
+- **`GlassOption` 字段**：`{ value: string; label: string; description?: string; icon?: IconName; disabled?: boolean }`
 
 ---
 <!-- Source: docs/components/slide-to-confirm.md -->
@@ -1313,9 +1457,11 @@ const onError = (e: unknown) => console.error(e)
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | 轨道高度规格 |
 | `color` | `string` | `'#3291ff'` | 轨道填充与确认主题色 |
 | `fill` | `boolean` | `true` | 是否在滑块左侧显示跟手彩色填充 |
+| `mirror` | `boolean` | `false` | 按住滑块拖动时是否开启边缘环境反射（反射轨道周围页面内容） |
 | `hint` | `boolean` | `true` | 静止时定期轻推滑块提示用户向右滑动 |
 | `shimmer` | `boolean` | `true` | 文字流光扫过提示 |
 | `resetAfter` | `number` | `0` | 完成后自动复位的毫秒数 |
+| `resetKey` | `unknown` | — | 值变化时主动将滑块复位到初始状态 |
 | `sweep` | `GlassActionSweep` | — | 确认成功后触发全屏水波转场 |
 | `disabled` | `boolean` | `false` | 禁用交互 |
 
@@ -1361,10 +1507,15 @@ const volume = ref(64)
 | `showValue` | `boolean` | `true` | 是否在右侧显示实时值 |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | 轨道尺寸 |
 | `color` | `string` | `'#3478f6'` | 填充色 |
+| `name` | `string` | — | 表单隐藏域字段名 |
+| `restFrost` / `rimIntensity` | `number` | — | 静止态磨砂度与高光边缘强度 |
 | `refraction` / `dispersion` / `magnification` | `number` | — | 光学折射、色散、放大倍率微调 |
+| `motionStretch` / `motionSmoothing` | `number` | — | 拖动速度拉伸幅度与平滑阻尼 |
+| `pressSpeed` / `pressBounce` | `number` | — | 按压膨胀速度与弹性回弹系数 |
 | `disabled` | `boolean` | `false` | 禁用状态 |
 
-- `@update:modelValue(value: number)` / `@change(value: number)`
+- **Events**: `@update:modelValue(value: number)`、`@change(value: number)`
+- **别名导出**：同时导出 `RangeSlider` 别名与上游命名保持一致
 
 ---
 <!-- Source: docs/components/sweep.md -->
@@ -1401,6 +1552,31 @@ await glassSweep(triggerRef.value, asyncWork, () => {
 
 > **多端提示**：在 **iOS/Android App** 与 **微信小程序** 使用 `glassSweep` 时，必须在当前页面挂载 `<GlassSweepHost />`；H5 和纯 Vue 3 Web 端无需额外配置即可自动运行。
 
+## API 与类型说明
+
+### `glassSweep(control, work, change, from?, look?)`
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `control` | `Element \| ComponentPublicInstance \| unknown` | 必填 | 触发水波的控件元素或组件实例引用（决定波源落点） |
+| `work` | `Promise<unknown>` | 必填 | 转场前需要等待完成的异步任务 |
+| `change` | `() => unknown` | 必填 | 水波扫过瞬间执行的界面状态或路由切换回调 |
+| `from` | `'top' \| 'bottom' \| 'left' \| 'right' \| 'center'` (`SweepFrom`) | `'bottom'` | 水波扩散起点方向 |
+| `look` | `'wave' \| 'band'` (`SweepLook`) | `'wave'` | 折射水波风格（不支持 WebGL2 时自动降级为 `'band'`） |
+
+### `GlassActionSweep`（用于 `GlassActionButton` / `GlassSlideToConfirm`）
+
+| 字段 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `change` | `() => unknown` | 必填 | 动作完成并同步扫过屏幕时触发的回调 |
+| `from` | `SweepFrom` | `'bottom'` | 波源起点方向 |
+| `look` | `SweepLook` | `'wave'` | 水波视觉类型 |
+
+### 组件与高级导出
+
+- `<GlassSweepHost />`：App-Plus 与微信小程序端水波宿主组件（无 Props，在页面根部挂载一次即可）。
+- Web 端高级函数与常量：`sweepPage`、`sweepFrom`、`warmSweep`、`pullPage`、`SWEEP`、`SWEEP_CSS`、`PALETTES`、`WaveRenderer`。
+
 ---
 <!-- Source: docs/components/switch.md -->
 
@@ -1436,10 +1612,12 @@ const enabled = ref(true)
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸规格 |
 | `color` | `string` | `'#3478f6'` | 开启态主题色 |
 | `labelSide` | `'left' \| 'right'` | `'right'` | 文字排列方向 |
+| `name` | `string` | — | 表单隐藏域字段名 |
 | `disabled` | `boolean` | `false` | 禁用状态 |
 | `lensScale` / `refraction` / `knobBounce` | `number` | — | 光学透镜缩放、折射率与弹性微调 |
 
-- `@update:modelValue(value: boolean)` / `@change(value: boolean)`
+- **Events**: `@update:modelValue(value: boolean)`、`@change(value: boolean)`
+- **别名导出**：同时导出 `Switch` 别名与上游命名保持一致
 
 ---
 <!-- Source: docs/components/tabs.md -->
@@ -1498,13 +1676,14 @@ const options = [
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `options` | `Array<{ value: string; label: string; icon?: string; selectedIcon?: string }>` | 必填 | 分段选项列表 |
+| `options` | `Array<{ value: string; label: string; icon?: string; selectedIcon?: string; popup?: 'dialog' \| 'menu' \| 'listbox' \| 'tree' \| 'grid' \| boolean }>` | 必填 | 分段选项列表 |
 | `modelValue` | `string \| null` | `null` | 当前选中值（支持 `v-model`） |
 | `label` | `string` | 必填 | 无障碍 `radiogroup` 名称 |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸规格 |
 | `layout` | `'auto' \| 'equal' \| 'scroll'` | `'auto'` | 自适应宽度 / 等宽铺满 / 横向滚动 |
 | `dark` | `boolean` | `false` | 暗色底轨风格 |
 | `action` | `Option` | — | 右侧附加独立操作按钮（触发 `@action`） |
+| `flight` | `{ from: string; to: string; remaining: number; time: number }` | — | 跨路由或编程式驱动透镜起飞的交接飞行状态 |
 | `name` | `string` | — | H5/Web 表单隐藏域字段名 |
 
 ## Events
@@ -1569,43 +1748,69 @@ await toast.promise(uploadPhotos, {
 
 ## GlassToaster Props
 
-| 参数               | 类型                                           | 默认值          | 说明                                                  |
-| ------------------ | ---------------------------------------------- | --------------- | ----------------------------------------------------- |
-| `toaster`          | `GlassToasterApi`                              | 全局 `toast`    | 绑定 `createGlassToaster()` 创建的独立队列            |
-| `side`             | `'top' \| 'bottom'`                            | `'top'`         | 停靠边（自动避让状态栏与安全区）                      |
-| `align`            | `'start' \| 'center' \| 'end'`                 | `'end'`         | 水平对齐位置                                          |
-| `maxVisible`       | `number`                                       | `3`             | 同时展示的最大堆叠数                                  |
-| `expanded`         | `boolean`                                      | `false`         | 是否始终保持展开列表态                                |
-| `offset`           | `number`                                       | `16`            | 距离屏幕边缘间距（px）                                |
-| `title` / `labels` | `string` / `{ less?: string; clear?: string }` | —               | 展开列表顶部虚化头栏标题及「收起 / 清空」玻璃按钮文案 |
-| `tint` / `blur`    | `number` / `number`                            | `0.6` / `10.25` | 磨砂玻璃着色覆盖度与模糊半径（px）                    |
-| `optics`           | `GlassOptics`                                  | 浮层预设        | 自定义光学折射与暗色描边覆盖                          |
-| `gather`           | `boolean`                                      | `true`          | H5/Web 端新通知到达时是否触发页面吸聚与水波扩散       |
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `toaster` | `GlassToasterApi` | 全局 `toast` | 绑定 `createGlassToaster()` 创建的独立队列 |
+| `side` | `'top' \| 'bottom'` | `'top'` | 停靠边（自动避让状态栏与安全区） |
+| `align` | `'start' \| 'center' \| 'end'` | `'end'` | 水平对齐位置 |
+| `maxVisible` | `number` | `3` | 同时展示的最大堆叠数 |
+| `expanded` | `boolean` | `false` | 是否始终保持展开列表态 |
+| `offset` | `number` | `16` | 距离屏幕边缘间距（px） |
+| `label` | `string` | i18n | 无障碍通知区域 `aria-label` |
+| `title` / `labels` | `string` / `{ less?: string; clear?: string }` | — | 展开列表顶部虚化头栏标题及「收起 / 清空」玻璃按钮文案 |
+| `tint` / `blur` | `number` / `number` | `0.6` / `10.25` | 磨砂玻璃着色覆盖度与模糊半径（px） |
+| `optics` | `GlassOptics` | 浮层预设 | 自定义光学折射与暗色描边覆盖 |
+| `gather` | `boolean` | `true` | H5/Web 端新通知到达时是否触发页面吸聚与水波扩散 |
+
+- **Slots**: `#default="{ item, api, front }"`（自定义每条通知卡片渲染，配合 `<GlassToast>` 使用）
+
+## GlassToast Props & 组合子组件
+
+| 组件 | Props / 默认值 | Slots | 说明 |
+| --- | --- | --- | --- |
+| `GlassToast` | `item`* (`GlassToastItem`), `api?` (`GlassToasterApi`), `front?` (`boolean \| null`, 默认 `null`), `icon?` (`null` 隐藏默认语义图标), `tint?`, `blur?`, `optics?` | `#icon`、`#default` | 单条通知玻璃卡片；`front` 默认为 `null` 以继承外部堆叠状态 |
+| `GlassToastTitle` | `text?` (`string`) | `#default` | 通知标题 |
+| `GlassToastDescription` | `text?` (`string`) | `#default` | 通知说明正文 |
+| `GlassToastAction` | `label?` (`string`) | `#default` | 主操作按钮（自动绑定 `item.action` 或自定义点击） |
+| `GlassToastClose` | `label?` (`string`), `action?` (`() => unknown`) | `#default` | 取消/关闭按钮 |
+
+## 命令式 API（`toast` / `createGlassToaster`）
+
+| 方法 / 配置 | 签名 | 说明 |
+| --- | --- | --- |
+| `createGlassToaster(options?)` | `({ duration?: number }) => GlassToasterApi` | 创建独立通知队列（默认每条持续 `5000ms`） |
+| `toast.show(title, options?)` | `(title: string, opts?: GlassToastOptions) => string` | 发送默认通知并返回 `id` |
+| `toast.success / info / warning / error / loading` | `(title: string, opts?: GlassToastOptions) => string` | 发送对应语义图标的通知（`loading` 默认 `duration: 0`） |
+| `toast.promise(work, labels, options?)` | `(work: Promise<T> \| (() => Promise<T>), { loading?, pending?, success, error }, opts?) => Promise<T>` | 同一张玻璃卡片内原地流转加载 → 成功 / 失败 |
+| `toast.dismiss(id?)` | `(id?: string, swipeDirection?) => void` | 关闭指定通知，不传参数时清空队列 |
+| `toast.pause / resume / pauseAll / resumeAll` | `(id: string) => void` / `() => void` | 暂停或恢复倒计时（鼠标悬停堆叠时自动触发） |
+
+- **`GlassToastOptions` 字段**：`id?`、`description?`、`kind?`（`'default' | 'info' | 'success' | 'warning' | 'error' | 'loading' | 'pending'`）、`duration?`（`0` 不自动消失）、`data?`（自定义插槽负载）、`action?: { label, onAction?, run? }`、`cancel?: { label, onCancel? }`
 
 ---
 <!-- Source: docs/en/components/button.md -->
 
 # GlassButton (Press)
 
-Clear or tinted refracting glass button that swells under pointer/touch contact, bends lines behind its rim, and tracks elastic drag pull.
+Clear or tinted refracting glass button that swells under contact, bends light and hairlines along its rim, and follows elastic drag pull.
 
-## Concentric Optical Field
+## Crystal Refraction & Live Controls
 
 <ButtonDemo />
 
-## Material, Spectrum Tint & Icon Matrix
+## Material, Tint Scale & Sizes
 
 <ButtonPropsDemo />
 
-## Dusk Ridge Dark Poster
+## Adaptive Dark Scrim Contrast
 
 <ButtonScrimDemo />
 
-## Diagonal Stripes & Custom Corners
+## Custom Corners & Edge Refraction
 
 <ButtonCornersDemo />
 
-## 360° Pull Arena & Liquid Fusion
+## Elastic Pull & Droplet Fusion
 
 <ButtonPullDemo />
 
@@ -1613,9 +1818,9 @@ Clear or tinted refracting glass button that swells under pointer/touch contact,
 
 ```vue
 <template>
-  <GlassButton label="Clear Glass" @click="onTap" />
-  <GlassButton label="Brand Primary" material="tinted" color="#2563eb" size="lg" />
-  <GlassButton label="Create App" :radius="14" size="xl" :tint="0.25" />
+  <GlassButton label="Clear Glass" :tint="0.35" @click="onTap" />
+  <GlassButton label="Brand Primary" material="tinted" color="#0071e3" size="lg" />
+  <GlassButton label="Create App" :radius="14" size="lg" :tint="0.24" />
 </template>
 
 <script setup lang="ts">
@@ -1624,8 +1829,23 @@ const onTap = () => console.log('clicked')
 </script>
 ```
 
-- **Props**: `label`, `material` (`'clear' | 'tinted'`), `tint` (`0.6`), `color`, `size` (`'sm' | 'md' | 'lg' | 'xl'`), `icon`, `iconPosition`, `radius`, `round`, `swap`, `tempo`, `pull` (`true`), `disabled`, `pressed`, `formType`
-- **Events**: `@click`
+## Props, Events & Slots
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | — | Button label and accessible `aria-label` |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | Refracting clear glass or tinted glass |
+| `tint` | `number` | `0.6` | Surface tint coverage (`0–1`) |
+| `color` | `string` | — | Custom tint color (light hues auto-contrast text and rim) |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Button height (`32 / 40 / 48 / 64px`) |
+| `icon` / `iconPosition` | `IconName` / `'start' \| 'end'` | — / `'end'` | Built-in icon and placement |
+| `radius` / `round` | `number` / `boolean` | pill / `false` | Custom corner radius (px) or circular icon button |
+| `swap` / `tempo` | `boolean` / `'default' \| 'quick'` | `true` / global | Word-blur `GlassSwap` label transition and motion pace |
+| `pull` | `boolean` | `true` | Elastic 360° pointer drag pull and neighbor fusion |
+| `disabled` / `pressed` / `formType` | `boolean` / `boolean` / `'submit' \| 'reset'` | `false` / — / — | Interactive and form button states |
+
+- **Events**: `@click(event)`
+- **Slots**: `#start`, `#default`, `#end`
 
 ---
 <!-- Source: docs/en/components/card.md -->
@@ -1656,7 +1876,19 @@ Over a still wallpaper, omit `live` so the glass repaints only when layout chang
 </template>
 ```
 
-- **Props**: `material`, `tint` (`0.85`), `blur` (`3`), `radius` (`28`), `live` (`false`), `backdrop`, `backdropImage`, `optics`
+## Props & Slots
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `material` | `'clear' \| 'tinted'` | `'clear'` | Clear refracting glass or tinted glass |
+| `tint` | `number` | `0.85` (dark `0.62`) | Frosted tint coverage (`0–1`) |
+| `blur` | `number` | `3` | Backdrop blur radius (px) |
+| `radius` | `number` | `28` | Card border radius (px) |
+| `live` | `boolean` | `false` | Continuously sample animated/scrolling backdrop |
+| `backdrop` / `backdropImage` | `string` | — | Explicit backdrop selector or WeChat static image |
+| `optics` | `GlassOptics` | — | Optical overrides (dispersion, bend depth, dark theme) |
+
+- **Slots**: `#default`
 
 ---
 <!-- Source: docs/en/components/controls.md -->
@@ -1667,13 +1899,43 @@ Over a still wallpaper, omit `live` so the glass repaints only when layout chang
 
 <SwitchDemo />
 
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modelValue` / `defaultChecked` | `boolean` | `false` | Checked state (`v-model` or uncontrolled) |
+| `label` / `description` | `string` | i18n | Primary label and helper copy |
+| `size` / `color` / `labelSide` | `'sm' \| 'md' \| 'lg'` / `string` / `'left' \| 'right'` | `'md'` / `'#3478f6'` / `'right'` | Size, active fill color, and label side |
+| `lensScale` / `refraction` / `knobBounce` | `number` | — | Optical lens scale, refraction, and spring bounce |
+| `name` / `disabled` | `string` / `boolean` | — / `false` | Hidden input field name and disabled state |
+
+- **Events**: `@update:modelValue`, `@change` (also exported as `Switch`)
+
 ## GlassCheckbox
 
 <CheckboxDemo />
 
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modelValue` / `defaultChecked` | `boolean` | `false` | Checked state |
+| `label` / `description` | `string` | i18n | Label and helper copy |
+| `shape` / `size` / `color` | `'rounded' \| 'circle'` / `'sm' \| 'md' \| 'lg'` / `string` | `'rounded'` / `'md'` / `'#3478f6'` | Visual style and accent color |
+| `swell` / `name` / `disabled` | `number` / `string` / `boolean` | — / — / `false` | Press swell, form field name, and disabled state |
+
+- **Events**: `@update:modelValue`, `@change` (also exported as `Checkbox`)
+
 ## GlassRangeSlider
 
 <SliderDemo />
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modelValue` / `defaultValue` | `number` | `50` | Current numeric value |
+| `min` / `max` / `step` | `number` | `0` / `100` / `1` | Range bounds and step increment |
+| `label` / `showValue` / `size` / `color` | `string` / `boolean` / `'sm' \| 'md' \| 'lg' \| 'xl'` / `string` | i18n / `true` / `'md'` / `'#3478f6'` | Display label, readout, track size, and fill |
+| `restFrost` / `refraction` / `dispersion` / `rimIntensity` / `magnification` | `number` | — | Optical shader tuning |
+| `motionStretch` / `motionSmoothing` / `pressSpeed` / `pressBounce` | `number` | — | Velocity stretch and press physics |
+| `name` / `disabled` | `string` / `boolean` | — / `false` | Hidden input name and disabled state |
+
+- **Events**: `@update:modelValue`, `@change` (also exported as `RangeSlider`)
 
 ## GlassInput, GlassSelect & GlassSearch
 
@@ -1682,6 +1944,14 @@ Over a still wallpaper, omit `live` so the glass repaints only when layout chang
 <SelectDemo />
 
 <SearchDemo />
+
+### API Summary
+
+| Component | Key Props / Defaults | Sub-components / Events / Expose |
+| --- | --- | --- |
+| `GlassInput` | `modelValue`, `defaultValue`, `label`, `placeholder`, `start`, `end`, `name`, `type` (`'text' \| 'email' \| 'url' \| 'search' \| 'tel' \| 'number' \| 'digit' \| 'idcard' \| 'password'`), `password`, `disabled`, `readOnly`, `maxlength` (`-1`), `clearable` (`true`), `clearLabel`, `error`, `check`, `shake` (`true`), `hideErrorAfter` (`2000`), `size` (`'md'`), `material` (`'clear'`), `tint` (`0.74`), `blur` (`3.5`), `optics` | Sub-component: `GlassInputError` (`id`, `message`, `hideAfter=2000`, `triggerKey=0`, `@shown-change`); Events: `@update:modelValue`, `@clear`, `@confirm`, `@blur`, `@error-shown-change`; Slots: `#start`, `#end`; Expose: `{ focus, validate, clear }` |
+| `GlassSelect` | `options`* (`GlassOption[]`), `modelValue`, `defaultValue`, `label`, `placeholder`, `tempo`, `disabled`, `name` | Events: `@update:modelValue`, `@change` |
+| `GlassSearch` | `layers`* (`GlassSearchLayer[]`), `label`*, `modelValue`, `defaultLayer`, `placeholder`, `empty`, `layersAfter` (`2000`), `limit` (`50`), `action` / `onAction`, `arrive`, `tempo`, `material` (`'clear'`), `tint` (`0.74`), `blur` (`3.5`), `optics` | Events: `@update:modelValue`, `@layer-change`, `@select`, `@error`; Expose: `{ focus, clear, close, setLayer }` |
 
 ---
 <!-- Source: docs/en/components/menu.md -->
@@ -1694,11 +1964,28 @@ Unlike `GlassDropdownMenu`, `GlassMenu` uses `opening="grow"` so the trigger's o
 
 <MenuDemo />
 
+### Props & Sub-components
+
+| Component | Props / Defaults | Events / Slots |
+| --- | --- | --- |
+| `GlassMenu` | `label`*, `items` (`GlassMenuEntry[]`), `modelValue`, `defaultOpen`, `align` (`'start'`), `width` (`235`), `tempo`, `disabled` | `@update:modelValue`, `@select`, `@check`; `#default`, `#trigger`, `#anchor`, `#surface` |
+| `GlassMenuTrigger` / `GlassMenuContent` | `label?` (aliases of `GlassPopupTrigger` / `GlassPopupContent`) | `#default` |
+| `GlassMenuItem` | `value`*, `label`, `description`, `icon`, `shortcut`, `destructive`, `checked`, `disabled`, `role` | `@select(value)`; `#default`, `#end` |
+| `GlassMenuCheckboxItem` | `value`*, `label`*, `modelValue`, `defaultChecked`, `disabled` | `@update:modelValue(checked)`; `#default` |
+| `GlassMenuRadioGroup` / `GlassMenuRadioItem` | `modelValue`, `defaultValue`, `label`, `name` / `value`*, `label`*, `disabled` | `@update:modelValue(value)`; `#default` |
+| `GlassMenuSub` / `SubTrigger` / `SubContent` | `modelValue`, `defaultOpen`, `disabled` / `label`*, `disabled` / `label`, `width` (`216`), `sideOffset` (`14`), `alignOffset` (`-6`) | `@update:modelValue(open)`; `#default` |
+| `GlassMenuGroup` / `Label` / `Separator` / `Shortcut` | `text?` | `#default` |
+
 ## GlassLens (Custom Building Block)
 
 Drop `<GlassLens :value="plan" />` inside any custom `radiogroup` or `tablist` with a `data-glass-highlight` indicator to attach the refracting lens to your own markup.
 
 <LensDemo />
+
+| Name | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string \| null` | `undefined` | Selected option key driving the elastic lens travel |
+| `@select` | `(key: string) => void` | — | Emitted when the user drags and releases the lens on an option |
 
 ---
 <!-- Source: docs/en/components/overlays.md -->
@@ -1709,17 +1996,37 @@ Drop `<GlassLens :value="plan" />` inside any custom `radiogroup` or `tablist` w
 
 <DialogDemo />
 
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `modelValue` / `defaultOpen` | `boolean` | `false` | Open state (`v-model` or uncontrolled) |
+| `title` / `description` / `triggerLabel` | `string` | — | Shorthand heading, copy, and trigger button label |
+| `variant` / `alert` / `modal` / `inline` | `'modal' \| 'alert'` / `boolean` | `'modal'` / `false` / `true` / `false` | Dismiss rules, focus-trap backdrop, and inline mounting |
+| `destructive` / `confirmLabel` / `cancelLabel` | `boolean` / `string` | `false` / i18n | Default action styling and labels |
+| `dim` / `tint` / `blur` / `optics` | `number` / `GlassOptics` | `0.3` / `0.6` / `10.25` | Backdrop dimness and frosted glass optics |
+
+- **Events / Expose**: `@update:modelValue`, `@confirm`, `@cancel`; `{ open, close }`
+- **Sub-components**: `GlassDialogTrigger`, `GlassDialogContent`, `GlassDialogIcon` (`name`, `size=24`), `GlassDialogTitle`, `GlassDialogDescription`, `GlassDialogFooter` (`stack`), `GlassDialogClose` (`variant`: `'quiet' | 'solid' | 'destructive'`, `action`: `'confirm' | 'cancel' | (() => unknown)`, `onAction`)
+
 ## GlassPopover
 
 <PopoverDemo />
+
+- **Props**: `label`*, `title`, `description`, `showClose` (`true`), `modelValue`, `defaultOpen`, `side` (`'bottom'`), `from` (`'bottom'`), `align` (`'center'`), `over` (`'center'`), `width` (`252`), `tempo`, `disabled`
+- **Expose / Sub-components**: `{ open, close }`; `GlassPopoverTrigger`, `GlassPopoverContent`, `GlassPopoverTitle`, `GlassPopoverDescription`, `GlassPopoverClose` (`variant`: `'quiet' | 'solid'`, `size`)
 
 ## GlassDropdownMenu
 
 <DropdownMenuDemo />
 
+- **Props**: `label`*, `items` (`GlassMenuEntry[]`), `modelValue`, `defaultOpen`, `align` (`'start'`), `from` (`'top'`), `over` (`'center' | 'edge'` for morph mode), `width` (`218`), `tempo`, `disabled`
+- **Events / Sub-components**: `@update:modelValue`, `@select`; `GlassDropdownMenuTrigger`, `GlassDropdownMenuContent`, `GlassDropdownMenuItem`, `GlassDropdownMenuSeparator` (interoperable with all `GlassMenu*` primitives)
+
 ## GlassAccordion
 
 <AccordionDemo />
+
+- **Props**: `items`, `modelValue`, `defaultValue`, `multiple`, `collapsible` (`true`), `variant` (`'pills' | 'tiles'`), `bounce` (`true`), `tint` (`0.6`), `blur` (`10.25`), `optics`, `tempo`
+- **Expose / Sub-components**: `{ previous, next, close }`; `GlassAccordionList`, `GlassAccordionItem`, `GlassAccordionTrigger`, `GlassAccordionContent`, `GlassAccordionPrevious`, `GlassAccordionNext`, `GlassAccordionClose`
 
 ## GlassToast & GlassSweep
 
@@ -1730,6 +2037,11 @@ Drop `<GlassLens :value="plan" />` inside any custom `radiogroup` or `tablist` w
 <ToastCustomDemo />
 
 <SweepDemo />
+
+- **`GlassToaster` Props**: `toaster`, `side` (`'top'`), `align` (`'end'`), `maxVisible` (`3`), `expanded` (`false`), `offset` (`16`), `label`, `title`, `labels` (`{ less?, clear? }`), `tint` (`0.6`), `blur` (`10.25`), `optics`, `gather` (`true`)
+- **`GlassToast` & Sub-components**: `GlassToast` (`item`*, `api`, `front=null`, `icon`, `tint`, `blur`, `optics`; `#icon`, `#default`), `GlassToastTitle`, `GlassToastDescription`, `GlassToastAction`, `GlassToastClose`
+- **Imperative `toast` / `createGlassToaster`**: `show`, `success`, `info`, `warning`, `error`, `loading`, `promise`, `dismiss`, `pause`, `resume`, `pauseAll`, `resumeAll`
+- **`glassSweep(control, work, change, from = 'bottom', look = 'wave')`**: full-page optical wave transition (`<GlassSweepHost />` required on App-Plus / WeChat Mini Program)
 
 ---
 <!-- Source: docs/en/components/tabs.md -->
@@ -1748,19 +2060,32 @@ Drop `<GlassLens :value="plan" />` inside any custom `radiogroup` or `tablist` w
 
 <TabsMobileDemo />
 
+- **Props**: `options`* (`Array<{ value, label, icon?, selectedIcon?, popup? }>`), `modelValue` (`null`), `label`*, `size` (`'md'`), `layout` (`'auto' | 'equal' | 'scroll'`), `dark` (`false`), `action`, `flight`, `name`
+- **Events**: `@update:modelValue`, `@action`
+
 ## GlassActionButton (Merge)
 
 <ActionButtonDemo />
 
+- **Props**: `label`*, `action`*, `sweep`, `pendingLabel`, `successLabel`, `errorLabel`, `resetAfter` (`0`), `resetKey`, `size` (`'md'`), `material` (`'clear'`), `tint` (`0.6`), `tempo`, `disabled`
+- **Events / Slots / Expose**: `@success`, `@error`; `#icon`; `{ state, reset }`
+
 ## GlassSlideToConfirm (Drag)
 
 <SlideToConfirmDemo />
+
+- **Props**: `action`*, `label`, `pendingLabel`, `successLabel`, `errorLabel`, `threshold` (`0.9`), `size` (`'md'`), `color` (`'#3291ff'`), `fill` (`true`), `mirror` (`false`), `hint` (`true`), `shimmer` (`true`), `resetAfter` (`0`), `resetKey`, `sweep`, `disabled`
+- **Events / Slots / Expose**: `@confirm`, `@error`; `#icon`; `{ state, reset }`
 
 ## GlassBadge (Flow) & GlassButtonGroup (Share)
 
 <BadgeDemo />
 
 <ButtonGroupDemo />
+
+- **`GlassBadge` Props**: `label`*, `color` (`'#3291ff'`), `dotColor`, `speed` (`0.4`), `tint` (`0.82`)
+- **`GlassButtonGroup` Props**: `label`, `items`, `modelValue`, `defaultValue`, `selectable` (`true`), `orientation` (`'horizontal' | 'vertical'`), `size` (`'sm' | 'md' | 'lg'`), `material` (`'tinted' | 'clear'`), `tint`, `color`, `iconOnly`, `disabled`, `loop` (`true`), `tempo`; Events: `@update:modelValue`, `@action`
+- **`GlassButtonGroup` Sub-components**: `GlassButtonGroupItem` (`label`, `icon`, `iconOnly`, `reveal`: `boolean | string`, `selected`, `tabindex`, `disabled`), `GlassButtonGroupSeparator` (`vertical`), `GlassButtonGroupText` (`text`)
 
 ---
 <!-- Source: docs/en/guide/agent-skill.md -->

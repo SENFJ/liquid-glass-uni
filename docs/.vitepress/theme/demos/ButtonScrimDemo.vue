@@ -1,21 +1,40 @@
 <template>
   <DemoStage
     default-wallpaper="studio"
-    :min-height="400"
+    :min-height="392"
     filename="glass-button-poster.vue"
     :code="snippet"
   >
     <div class="ridge-poster">
-      <!-- 原创暮色山脊云海视觉背景：顶部暮蓝夜空 + 暖橙霞光带 + 层叠远山剪影 -->
-      <div class="ridge-glow" aria-hidden="true" />
-      <div class="ridge-sun" aria-hidden="true" />
-      <div class="ridge-hill ridge-hill--far" aria-hidden="true" />
-      <div class="ridge-hill ridge-hill--near" aria-hidden="true" />
+      <!-- 清透暮蓝云海背景：冷调薄雾天光 + 平滑层叠远山剪影 + 底部山谷柔光，使深色透明玻璃边缘折射出柔和天际光晕 -->
+      <div class="ridge-atmosphere" aria-hidden="true" />
+      <svg
+        class="ridge-silhouette"
+        viewBox="0 0 640 340"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0 198 C 96 154, 178 166, 272 192 C 378 220, 488 156, 640 184 L 640 340 L 0 340 Z"
+          fill="rgba(22, 43, 72, 0.56)"
+        />
+        <path
+          d="M0 232 C 132 198, 242 238, 372 214 C 478 194, 562 210, 640 226 L 640 340 L 0 340 Z"
+          fill="rgba(14, 29, 52, 0.72)"
+        />
+        <path
+          d="M0 264 C 156 244, 296 276, 444 252 C 530 238, 594 248, 640 258 L 640 340 L 0 340 Z"
+          fill="rgba(10, 20, 38, 0.84)"
+        />
+      </svg>
+      <div class="ridge-valley-mist" aria-hidden="true" />
 
       <div class="ridge-top">
         <span class="ridge-pill">
-          {{ isEn ? 'ALT 2,680M · CLOUD SEA' : '海拔 2,680m · 云海日落' }}
+          <span class="ridge-pill__dot" aria-hidden="true" />
+          {{ isEn ? 'ALT 2,680M · ALPINE DUSK' : '海拔 2,680m · 云海暮色' }}
         </span>
+        <span class="ridge-coord">31.2°N · 121.4°E</span>
       </div>
 
       <div class="ridge-bottom">
@@ -25,20 +44,30 @@
         <p class="ridge-sub">
           {{
             isEn
-              ? 'Clear glass reads the dark terrain underneath, switches labels to crisp white, and bends the warm horizon glow along its rim.'
-              : '透明玻璃自动感知深色山峦背景，将文案与图标反色为亮白，并在边缘折射出霞光暖晕。'
+              ? 'Clear glass adapts to the twilight backdrop, switching labels to crisp white while catching soft rim light.'
+              : '透明玻璃自动感知深色云海，切为纯白高对比文案，并在边缘折射柔和天光。'
           }}
         </p>
 
         <div class="ridge-actions">
           <GlassButton
             size="lg"
-            :tint="0.28"
+            :tint="0.24"
             :label="isEn ? 'Start route' : '开始导航'"
             @click="toast.success(isEn ? 'Route guidance started' : '已开启山脊离线导航')"
           >
             <template #end>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
                 <path d="M5 12h14M13 5l7 7-7 7" />
               </svg>
             </template>
@@ -46,12 +75,22 @@
 
           <GlassButton
             size="lg"
-            :tint="0.12"
+            :tint="0.14"
             :label="saved ? (isEn ? 'Saved' : '已收藏') : isEn ? 'Save trail' : '收藏路线'"
             @click="saved = !saved"
           >
             <template #start>
-              <svg width="16" height="16" viewBox="0 0 24 24" :fill="saved ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                :fill="saved ? 'currentColor' : 'none'"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
                 <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2" />
               </svg>
             </template>
@@ -64,7 +103,17 @@
             :aria-label="isEn ? 'Share route' : '分享路线'"
             @click="toast.show(isEn ? 'Share link copied' : '已复制路线分享口令')"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
               <circle cx="18" cy="5" r="3" />
               <circle cx="6" cy="12" r="3" />
               <circle cx="18" cy="19" r="3" />
@@ -88,10 +137,10 @@ const isEn = computed(() => lang.value.startsWith('en'))
 const saved = ref(false)
 
 const snippet = `<div class="ridge-poster">
-  <GlassButton size="lg" :tint="0.28" label="开始导航">
+  <GlassButton size="lg" :tint="0.24" label="开始导航">
     <template #end><ArrowRightIcon /></template>
   </GlassButton>
-  <GlassButton size="lg" :tint="0.12" :label="saved ? '已收藏' : '收藏路线'" @click="saved = !saved" />
+  <GlassButton size="lg" :tint="0.14" :label="saved ? '已收藏' : '收藏路线'" @click="saved = !saved" />
   <GlassButton size="lg" :tint="0.16" round aria-label="分享路线"><ShareIcon /></GlassButton>
 </div>`
 </script>
@@ -101,107 +150,121 @@ const snippet = `<div class="ridge-poster">
   position: relative;
   isolation: isolate;
   width: 100%;
-  max-width: 620px;
-  height: 352px;
-  padding: 26px 30px 30px;
+  max-width: 604px;
+  height: 336px;
+  padding: 24px 28px 28px;
   box-sizing: border-box;
-  border-radius: 26px;
+  border-radius: 24px;
   overflow: hidden;
-  background-color: #0b132b;
-  background-image: linear-gradient(180deg, #0b132b 0%, #1c2541 44%, #3a2d4c 72%, #111827 100%);
+  background-color: #0e1c30;
+  background-image: linear-gradient(
+    180deg,
+    #0c1a2e 0%,
+    #163050 38%,
+    #284d72 68%,
+    #14243b 100%
+  );
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 40px -24px rgba(10, 22, 42, 0.55);
 }
 
-.ridge-glow {
+.ridge-atmosphere {
   position: absolute;
   inset: 0;
   z-index: -3;
+  pointer-events: none;
   background:
-    radial-gradient(ellipse 85% 42% at 68% 62%, rgba(251, 146, 60, 0.72), transparent 72%),
-    radial-gradient(ellipse 65% 36% at 24% 48%, rgba(56, 189, 248, 0.34), transparent 70%);
-  pointer-events: none;
+    radial-gradient(ellipse 72% 42% at 72% 48%, rgba(186, 230, 253, 0.34), transparent 72%),
+    radial-gradient(ellipse 50% 34% at 76% 52%, rgba(253, 213, 184, 0.24), transparent 68%),
+    radial-gradient(ellipse 68% 46% at 20% 30%, rgba(56, 189, 248, 0.22), transparent 74%);
 }
 
-.ridge-sun {
+.ridge-silhouette {
   position: absolute;
-  top: 44%;
-  right: 16%;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: -2;
-  width: 148px;
-  height: 148px;
-  border-radius: 999px;
-  background: radial-gradient(circle, #fde68a 0%, #fb923c 55%, rgba(251, 146, 60, 0) 76%);
   pointer-events: none;
 }
 
-.ridge-hill {
+.ridge-valley-mist {
   position: absolute;
-  left: -10%;
-  right: -10%;
+  inset: 0;
   z-index: -1;
-  border-radius: 50% 50% 0 0;
   pointer-events: none;
-}
-
-.ridge-hill--far {
-  bottom: -48px;
-  height: 190px;
-  background: linear-gradient(180deg, rgba(49, 46, 129, 0.78) 0%, rgba(15, 23, 42, 0.92) 100%);
-  transform: translateX(-12%) rotate(-3deg);
-}
-
-.ridge-hill--near {
-  bottom: -68px;
-  height: 180px;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, #090d16 100%);
-  transform: translateX(14%) rotate(4deg);
+  background:
+    radial-gradient(ellipse 78% 36% at 36% 86%, rgba(125, 211, 252, 0.22), transparent 70%),
+    radial-gradient(ellipse 56% 30% at 78% 82%, rgba(165, 243, 252, 0.16), transparent 68%);
 }
 
 .ridge-top {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .ridge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  color: rgba(241, 245, 249, 0.9);
+}
+
+.ridge-pill__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #7dd3fc;
+}
+
+.ridge-coord {
+  font-family: var(--vp-font-family-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgba(226, 232, 240, 0.62);
 }
 
 .ridge-bottom {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .ridge-title {
   margin: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  font-size: 34px;
-  line-height: 1.1 !important;
-  font-weight: 650;
+  font-size: 30px;
+  line-height: 1.15 !important;
+  font-weight: 640;
   letter-spacing: -0.02em;
   color: #ffffff;
 }
 
 .ridge-sub {
   margin: 0 !important;
-  max-width: 440px;
+  max-width: 480px;
   font-size: 13px;
   line-height: 1.55 !important;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(226, 232, 240, 0.8);
 }
 
 .ridge-actions {
-  margin-top: 10px;
+  margin-top: 12px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

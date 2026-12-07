@@ -1,24 +1,24 @@
 # GlassButton (Press)
 
-Clear or tinted refracting glass button that swells under pointer/touch contact, bends lines behind its rim, and tracks elastic drag pull.
+Clear or tinted refracting glass button that swells under contact, bends light and hairlines along its rim, and follows elastic drag pull.
 
-## Concentric Optical Field
+## Crystal Refraction & Live Controls
 
 <ButtonDemo />
 
-## Material, Spectrum Tint & Icon Matrix
+## Material, Tint Scale & Sizes
 
 <ButtonPropsDemo />
 
-## Dusk Ridge Dark Poster
+## Adaptive Dark Scrim Contrast
 
 <ButtonScrimDemo />
 
-## Diagonal Stripes & Custom Corners
+## Custom Corners & Edge Refraction
 
 <ButtonCornersDemo />
 
-## 360° Pull Arena & Liquid Fusion
+## Elastic Pull & Droplet Fusion
 
 <ButtonPullDemo />
 
@@ -26,9 +26,9 @@ Clear or tinted refracting glass button that swells under pointer/touch contact,
 
 ```vue
 <template>
-  <GlassButton label="Clear Glass" @click="onTap" />
-  <GlassButton label="Brand Primary" material="tinted" color="#2563eb" size="lg" />
-  <GlassButton label="Create App" :radius="14" size="xl" :tint="0.25" />
+  <GlassButton label="Clear Glass" :tint="0.35" @click="onTap" />
+  <GlassButton label="Brand Primary" material="tinted" color="#0071e3" size="lg" />
+  <GlassButton label="Create App" :radius="14" size="lg" :tint="0.24" />
 </template>
 
 <script setup lang="ts">

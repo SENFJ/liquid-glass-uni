@@ -264,6 +264,7 @@
 import {
   computed,
   defineAsyncComponent,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -298,11 +299,11 @@ const { isDark, lang: siteLang } = useData()
 const isEn = computed(() => siteLang.value.startsWith('en'))
 
 const wallpapers = [
-  { value: 'studio', zh: '纯灰画廊', en: 'Studio' },
-  { value: 'aurora', zh: '极光', en: 'Aurora' },
-  { value: 'ocean', zh: '海浪条纹', en: 'Ocean' },
-  { value: 'midnight', zh: '暗夜霓虹', en: 'Midnight' },
-  { value: 'minimal', zh: '极简点阵', en: 'Minimal' },
+  { value: 'studio', zh: '清透瓷白', en: 'Porcelain' },
+  { value: 'minimal', zh: '极简细格', en: 'Grid' },
+  { value: 'aurora', zh: '晴空冰蓝', en: 'Glacier' },
+  { value: 'ocean', zh: '静海暮蓝', en: 'Deep Blue' },
+  { value: 'midnight', zh: '墨夜纯黑', en: 'Obsidian' },
 ] as const
 
 const wallpaper = ref<'studio' | 'aurora' | 'ocean' | 'midnight' | 'minimal'>(props.defaultWallpaper)
@@ -378,6 +379,11 @@ onBeforeUnmount(() => {
 function selectWallpaper(next: 'studio' | 'aurora' | 'ocean' | 'midnight' | 'minimal') {
   manualWallpaper.value = true
   wallpaper.value = next
+  void nextTick(() => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('resize'))
+    }
+  })
 }
 
 function switchTempo(next: GlassTempo) {

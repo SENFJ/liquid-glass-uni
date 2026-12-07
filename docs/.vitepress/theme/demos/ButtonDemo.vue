@@ -3,24 +3,18 @@
     default-wallpaper="studio"
     bleed
     show-tempo
-    :min-height="310"
+    :min-height="316"
     filename="glass-button-optics.vue"
     :code="snippet"
   >
-    <div class="optics-stage">
-      <!-- 原创光学同心波纹 + 十字光轴参考场：曲线穿过胶囊玻璃边缘产生双重折射 -->
-      <div class="optics-field" aria-hidden="true">
-        <span class="optics-ring optics-ring--1" />
-        <span class="optics-ring optics-ring--2" />
-        <span class="optics-ring optics-ring--3" />
-        <span class="optics-ring optics-ring--4" />
-        <span class="optics-axis optics-axis--h" />
-        <span class="optics-axis optics-axis--v" />
-        <span class="optics-axis optics-axis--d1" />
-        <span class="optics-axis optics-axis--d2" />
-        <span class="optics-deg optics-deg--top">0°</span>
-        <span class="optics-deg optics-deg--right">90°</span>
+    <div class="crystal-stage">
+      <!-- 清透水光折射场：柔和冰川天光 + 细微棱镜色带与微距光栅，避免厚重工业线条 -->
+      <div class="crystal-glow" aria-hidden="true" />
+      <div class="crystal-prism" aria-hidden="true">
+        <span class="crystal-prism__beam crystal-prism__beam--sky" />
+        <span class="crystal-prism__beam crystal-prism__beam--aqua" />
       </div>
+      <div class="crystal-lines" aria-hidden="true" />
 
       <GlassButton
         :label="playing ? (isEn ? 'Pause' : '暂停') : isEn ? 'Play' : '播放'"
@@ -35,8 +29,8 @@
         <template #start>
           <svg
             v-if="!playing"
-            width="18"
-            height="18"
+            width="17"
+            height="17"
             viewBox="0 0 24 24"
             fill="currentColor"
             aria-hidden="true"
@@ -45,8 +39,8 @@
           </svg>
           <svg
             v-else
-            width="18"
-            height="18"
+            width="17"
+            height="17"
             viewBox="0 0 24 24"
             fill="currentColor"
             aria-hidden="true"
@@ -60,35 +54,66 @@
 
     <template #controls>
       <div class="lg-ctrl-item">
-        <label>材质</label>
-        <select v-model="material">
-          <option value="clear">clear</option>
-          <option value="tinted">tinted</option>
-        </select>
+        <label>{{ isEn ? 'Material' : '材质' }}</label>
+        <div class="lg-segmented" role="group" :aria-label="isEn ? 'Material' : '材质'">
+          <button
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': material === 'clear' }"
+            @click="material = 'clear'"
+          >
+            clear
+          </button>
+          <button
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': material === 'tinted' }"
+            @click="material = 'tinted'"
+          >
+            tinted
+          </button>
+        </div>
       </div>
+
       <div class="lg-ctrl-item">
-        <label>尺寸</label>
-        <select v-model="size">
-          <option value="sm">sm</option>
-          <option value="md">md</option>
-          <option value="lg">lg</option>
-          <option value="xl">xl</option>
-        </select>
+        <label>{{ isEn ? 'Size' : '尺寸' }}</label>
+        <div class="lg-segmented" role="group" :aria-label="isEn ? 'Size' : '尺寸'">
+          <button
+            v-for="s in sizes"
+            :key="s"
+            type="button"
+            class="lg-segmented__btn"
+            :class="{ 'lg-segmented__btn--active': size === s }"
+            @click="size = s"
+          >
+            {{ s }}
+          </button>
+        </div>
       </div>
-      <div class="lg-ctrl-item">
+
+      <div v-if="material === 'clear'" class="lg-ctrl-item">
         <label>tint</label>
         <input v-model.number="tint" type="range" min="0" max="1" step="0.05" />
         <span class="lg-ctrl-val">{{ tint.toFixed(2) }}</span>
       </div>
-      <div class="lg-ctrl-item">
-        <label>主题色</label>
+
+      <div v-else class="lg-ctrl-item">
+        <label>{{ isEn ? 'Color' : '色调' }}</label>
         <input v-model="color" type="color" />
       </div>
+
       <div class="lg-ctrl-item">
-        <label><input v-model="square" type="checkbox" /> 方形圆角</label>
+        <label>
+          <input v-model="square" type="checkbox" />
+          {{ isEn ? 'Rounded rect' : '方角' }}
+        </label>
       </div>
+
       <div class="lg-ctrl-item">
-        <label><input v-model="pull" type="checkbox" /> 拖拽牵引 pull</label>
+        <label>
+          <input v-model="pull" type="checkbox" />
+          {{ isEn ? 'Elastic pull' : '弹性牵引' }}
+        </label>
       </div>
     </template>
   </DemoStage>
@@ -103,11 +128,12 @@ import DemoStage from '../components/DemoStage.vue'
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
 
+const sizes = ['sm', 'md', 'lg', 'xl'] as const
 const playing = ref(false)
 const material = ref<'clear' | 'tinted'>('clear')
 const size = ref<'sm' | 'md' | 'lg' | 'xl'>('xl')
-const tint = ref(0.8)
-const color = ref('#2563eb')
+const tint = ref(0.35)
+const color = ref('#0071e3')
 const square = ref(false)
 const pull = ref(true)
 
@@ -115,8 +141,7 @@ const snippet = computed(
   () => `<GlassButton
   :label="playing ? '暂停' : '播放'"
   material="${material.value}"
-  size="${size.value}"
-  :tint="${tint.value}"${material.value === 'tinted' ? `\n  color="${color.value}"` : ''}${square.value ? '\n  :radius="16"' : ''}${!pull.value ? '\n  :pull="false"' : ''}
+  size="${size.value}"${material.value === 'clear' ? `\n  :tint="${tint.value}"` : `\n  color="${color.value}"`}${square.value ? '\n  :radius="16"' : ''}${!pull.value ? '\n  :pull="false"' : ''}
   @click="playing = !playing"
 >
   <template #start>
@@ -128,117 +153,123 @@ const snippet = computed(
 </script>
 
 <style scoped>
-.optics-stage {
+.crystal-stage {
   position: relative;
   isolation: isolate;
   width: 100%;
-  height: 292px;
+  height: 296px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
-.optics-field {
+.crystal-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 56% 68% at 32% 40%, rgba(125, 211, 252, 0.28), transparent 72%),
+    radial-gradient(ellipse 52% 64% at 68% 60%, rgba(167, 243, 208, 0.24), transparent 70%);
+}
+
+.crystal-prism {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.crystal-prism__beam {
+  width: 340px;
+  max-width: 72%;
+  border-radius: 999px;
+}
+
+.crystal-prism__beam--sky {
+  height: 18px;
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0) 0%,
+    rgba(56, 189, 248, 0.34) 24%,
+    rgba(59, 130, 246, 0.3) 54%,
+    rgba(99, 102, 241, 0.2) 78%,
+    rgba(99, 102, 241, 0) 100%
+  );
+}
+
+.crystal-prism__beam--aqua {
+  width: 260px;
+  height: 10px;
+  background: linear-gradient(
+    90deg,
+    rgba(45, 212, 191, 0) 0%,
+    rgba(45, 212, 191, 0.34) 30%,
+    rgba(56, 189, 248, 0.28) 70%,
+    rgba(56, 189, 248, 0) 100%
+  );
+}
+
+.crystal-lines {
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  mask-image: radial-gradient(circle at center, #000 32%, transparent 74%);
-  -webkit-mask-image: radial-gradient(circle at center, #000 32%, transparent 74%);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(15, 23, 42, 0.055) 0px,
+    rgba(15, 23, 42, 0.055) 1px,
+    transparent 1px,
+    transparent 28px
+  );
+  mask-image: radial-gradient(ellipse 68% 72% at center, #000 32%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 72% at center, #000 32%, transparent 82%);
 }
 
-.optics-ring {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  border-radius: 999px;
-  border: 1px solid rgba(15, 23, 42, 0.13);
+:global(.lg-theme-dark .crystal-glow),
+:global(.dark .crystal-glow) {
+  background:
+    radial-gradient(ellipse 56% 68% at 32% 40%, rgba(56, 189, 248, 0.2), transparent 72%),
+    radial-gradient(ellipse 52% 64% at 68% 60%, rgba(45, 212, 191, 0.16), transparent 70%);
 }
 
-.optics-ring--1 {
-  width: 112px;
-  height: 112px;
-  border-color: rgba(37, 99, 235, 0.24);
+:global(.lg-theme-dark .crystal-prism__beam--sky),
+:global(.dark .crystal-prism__beam--sky) {
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, 0) 0%,
+    rgba(56, 189, 248, 0.42) 24%,
+    rgba(96, 165, 250, 0.36) 54%,
+    rgba(129, 140, 248, 0.24) 78%,
+    rgba(129, 140, 248, 0) 100%
+  );
 }
 
-.optics-ring--2 {
-  width: 196px;
-  height: 196px;
+:global(.lg-theme-dark .crystal-prism__beam--aqua),
+:global(.dark .crystal-prism__beam--aqua) {
+  background: linear-gradient(
+    90deg,
+    rgba(45, 212, 191, 0) 0%,
+    rgba(45, 212, 191, 0.36) 30%,
+    rgba(56, 189, 248, 0.3) 70%,
+    rgba(56, 189, 248, 0) 100%
+  );
 }
 
-.optics-ring--3 {
-  width: 288px;
-  height: 288px;
-  border-style: dashed;
-}
-
-.optics-ring--4 {
-  width: 392px;
-  height: 392px;
-}
-
-.optics-axis {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  background: rgba(15, 23, 42, 0.09);
-}
-
-.optics-axis--h {
-  width: 440px;
-  height: 1px;
-  transform: translate(-50%, -50%);
-}
-
-.optics-axis--v {
-  width: 1px;
-  height: 260px;
-  transform: translate(-50%, -50%);
-}
-
-.optics-axis--d1 {
-  width: 360px;
-  height: 1px;
-  transform: translate(-50%, -50%) rotate(30deg);
-}
-
-.optics-axis--d2 {
-  width: 360px;
-  height: 1px;
-  transform: translate(-50%, -50%) rotate(-30deg);
-}
-
-.optics-deg {
-  position: absolute;
-  font-family: var(--vp-font-family-mono);
-  font-size: 10px;
-  color: rgba(15, 23, 42, 0.36);
-}
-
-.optics-deg--top {
-  top: 22px;
-  left: calc(50% + 6px);
-}
-
-.optics-deg--right {
-  top: calc(50% - 16px);
-  left: calc(50% + 162px);
-}
-
-:global(.lg-theme-dark .optics-ring),
-:global(.dark .optics-ring) {
-  border-color: rgba(255, 255, 255, 0.16);
-}
-
-:global(.lg-theme-dark .optics-axis),
-:global(.dark .optics-axis) {
-  background: rgba(255, 255, 255, 0.11);
-}
-
-:global(.lg-theme-dark .optics-deg),
-:global(.dark .optics-deg) {
-  color: rgba(255, 255, 255, 0.4);
+:global(.lg-theme-dark .crystal-lines),
+:global(.dark .crystal-lines) {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 1px,
+    transparent 1px,
+    transparent 28px
+  );
 }
 </style>
