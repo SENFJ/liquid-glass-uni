@@ -19,6 +19,7 @@ export default defineConfig({
           { text: '指南', link: '/guide/getting-started' },
           { text: '组件与演示', link: '/components/button' },
           { text: '多端适配', link: '/platforms/matrix' },
+          { text: 'H5 移动端演示', link: 'https://senfj.github.io/liquid-glass-uni/playground/' },
           { text: 'Agent Skill', link: '/guide/agent-skill' },
         ],
         sidebar: {
@@ -27,15 +28,15 @@ export default defineConfig({
               text: '开始使用',
               items: [
                 { text: '简介与设计理念', link: '/guide/introduction' },
-                { text: '快速开始（uni-app & Vue 3）', link: '/guide/getting-started' },
-                { text: '国际化与动画节奏', link: '/guide/i18n-tempo' },
-                { text: 'Agent Skill 接入', link: '/guide/agent-skill' },
+                { text: '快速开始（CLI / uni-app / Web）', link: '/guide/getting-started' },
+                { text: '暗黑模式、国际化与节奏', link: '/guide/i18n-tempo' },
+                { text: 'Agent Skill 与 CLI', link: '/guide/agent-skill' },
               ],
             },
             {
               text: '多端适配专题',
               items: [
-                { text: '多端能力与降级矩阵', link: '/platforms/matrix' },
+                { text: '多端能力与兼容报告', link: '/platforms/matrix' },
                 { text: '微信小程序深度适配', link: '/platforms/mp-weixin' },
                 { text: 'iOS / Android App 适配', link: '/platforms/app-plus' },
               ],
@@ -45,7 +46,7 @@ export default defineConfig({
             {
               text: '多端适配专题',
               items: [
-                { text: '多端能力与降级矩阵', link: '/platforms/matrix' },
+                { text: '多端能力与兼容报告', link: '/platforms/matrix' },
                 { text: '微信小程序深度适配', link: '/platforms/mp-weixin' },
                 { text: 'iOS / Android App 适配', link: '/platforms/app-plus' },
               ],
@@ -72,18 +73,25 @@ export default defineConfig({
               ],
             },
             {
-              text: '表单与控件',
+              text: '物理控件与表单',
               items: [
-                { text: 'Switch / Checkbox / Slider', link: '/components/controls' },
-                { text: 'GlassInput / GlassSearch / GlassSelect', link: '/components/inputs' },
+                { text: 'GlassSwitch 开关', link: '/components/switch' },
+                { text: 'GlassCheckbox 复选框', link: '/components/checkbox' },
+                { text: 'GlassRangeSlider 滑块', link: '/components/slider' },
+                { text: 'GlassInput 输入框', link: '/components/input' },
+                { text: 'GlassSearch 分层搜索', link: '/components/search' },
+                { text: 'GlassSelect 下拉选择', link: '/components/select' },
               ],
             },
             {
               text: '浮层、折叠与反馈',
               items: [
-                { text: 'Dialog / Popover / Menu', link: '/components/overlays' },
+                { text: 'GlassDialog 对话框', link: '/components/dialog' },
+                { text: 'GlassPopover 气泡浮层', link: '/components/popover' },
+                { text: 'GlassDropdownMenu 下拉菜单', link: '/components/dropdown-menu' },
                 { text: 'GlassAccordion 手风琴', link: '/components/accordion' },
-                { text: 'GlassToast & GlassSweep 转场', link: '/components/toast-sweep' },
+                { text: 'GlassToast 通知系统', link: '/components/toast' },
+                { text: 'GlassSweep 光学水波转场', link: '/components/sweep' },
               ],
             },
           ],
@@ -101,10 +109,42 @@ export default defineConfig({
       link: '/en/',
       themeConfig: {
         nav: [
-          { text: 'Guide', link: '/en/' },
-          { text: 'Components (CN)', link: '/components/button' },
-          { text: 'Agent Skill', link: '/guide/agent-skill' },
+          { text: 'Guide', link: '/en/guide/getting-started' },
+          { text: 'Components', link: '/en/components/button' },
+          { text: 'Platforms', link: '/en/platforms/matrix' },
+          { text: 'H5 Playground', link: 'https://senfj.github.io/liquid-glass-uni/playground/' },
         ],
+        sidebar: {
+          '/en/': [
+            {
+              text: 'Getting Started',
+              items: [
+                { text: 'Introduction', link: '/en/guide/introduction' },
+                { text: 'Getting Started (CLI / Web / uni-app)', link: '/en/guide/getting-started' },
+                { text: 'Dark Mode, i18n & Tempo', link: '/en/guide/i18n-tempo' },
+                { text: 'Agent Skill & CLI', link: '/en/guide/agent-skill' },
+              ],
+            },
+            {
+              text: 'Platforms',
+              items: [
+                { text: 'Capability & Verification Matrix', link: '/en/platforms/matrix' },
+                { text: 'WeChat Mini Program', link: '/en/platforms/mp-weixin' },
+                { text: 'iOS & Android App', link: '/en/platforms/app-plus' },
+              ],
+            },
+            {
+              text: 'Interactive Components',
+              items: [
+                { text: 'GlassButton', link: '/en/components/button' },
+                { text: 'GlassCard', link: '/en/components/card' },
+                { text: 'Tabs, Action, Slide & Badge', link: '/en/components/tabs' },
+                { text: 'Controls & Inputs', link: '/en/components/controls' },
+                { text: 'Overlays, Accordion & Sweep', link: '/en/components/overlays' },
+              ],
+            },
+          ],
+        },
       },
     },
   },

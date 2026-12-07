@@ -1,25 +1,58 @@
 <template>
-  <DemoStage default-wallpaper="ocean" :min-height="260">
+  <DemoStage default-wallpaper="ocean" :min-height="260" :code="snippet">
     <div class="card-demo-wrap">
       <div class="card-demo-stripes" aria-hidden="true">
         <span>REFRACTION · LIQUID GLASS · WEBGL2 · SPRING PHYSICS</span>
         <span>H5 · iOS · ANDROID · WECHAT MINIPROGRAM · VUE 3</span>
       </div>
-      <GlassCard :tint="0.72" :blur="4" live class="card-demo-surface">
+      <GlassCard :tint="tint" :blur="blur" :radius="radius" :live="live" class="card-demo-surface">
         <div class="card-demo-body">
           <strong>实时折射玻璃卡片</strong>
           <p>
-            开启 <code>live</code> 属性后，边缘透镜会实时采样卡片背后移动的文字与渐变纹理并产生真实光学折射。
+            拖动下方 <code>tint</code>、<code>blur</code> 与 <code>radius</code> 滑块，直观感受光学边缘折射变化。
           </p>
         </div>
       </GlassCard>
     </div>
+
+    <template #controls>
+      <div class="lg-ctrl-item">
+        <label>tint</label>
+        <input v-model.number="tint" type="range" min="0.1" max="0.95" step="0.05" />
+        <span class="lg-ctrl-val">{{ tint.toFixed(2) }}</span>
+      </div>
+      <div class="lg-ctrl-item">
+        <label>blur</label>
+        <input v-model.number="blur" type="range" min="0" max="20" step="1" />
+        <span class="lg-ctrl-val">{{ blur }}px</span>
+      </div>
+      <div class="lg-ctrl-item">
+        <label>radius</label>
+        <input v-model.number="radius" type="range" min="8" max="40" step="2" />
+        <span class="lg-ctrl-val">{{ radius }}px</span>
+      </div>
+      <div class="lg-ctrl-item">
+        <label><input v-model="live" type="checkbox" /> live 实时采样</label>
+      </div>
+    </template>
   </DemoStage>
 </template>
 
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import { GlassCard } from 'liquid-glass-uni/web'
 import DemoStage from '../components/DemoStage.vue'
+
+const tint = ref(0.7)
+const blur = ref(4)
+const radius = ref(28)
+const live = ref(true)
+
+const snippet = computed(
+  () => `<GlassCard :tint="${tint.value}" :blur="${blur.value}" :radius="${radius.value}" :live="${live.value}">
+  <div style="padding: 22px">实时折射玻璃卡片</div>
+</GlassCard>`,
+)
 </script>
 
 <style scoped>
@@ -62,7 +95,6 @@ import DemoStage from '../components/DemoStage.vue'
 }
 .card-demo-body {
   padding: 22px;
-  color: #0f172a;
 }
 .card-demo-body strong {
   display: block;
@@ -73,6 +105,6 @@ import DemoStage from '../components/DemoStage.vue'
   margin: 0;
   font-size: 13px;
   line-height: 1.65;
-  color: #334155;
+  opacity: 0.86;
 }
 </style>

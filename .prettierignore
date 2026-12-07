@@ -1,0 +1,8 @@
+node_modules/
+dist/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+docs/public/llms.txt
+playground/dist/
+packages/liquid-glass/wxcomponents/
+pnpm-lock.yaml

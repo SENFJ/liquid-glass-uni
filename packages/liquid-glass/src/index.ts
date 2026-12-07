@@ -2,6 +2,7 @@
 // Supports uni-app (H5, iOS App, Android App, WeChat Mini Program) and pure Vue 3 Web.
 // Use the option arrays for standard controls, or the named parts in the anchor, surface and content slots.
 import type { App } from 'vue'
+import './static/theme.css'
 import { setGlassLocale, type GlassLocaleInput } from './logic/locale'
 import { setGlassTempo, type GlassTempo } from './render/engine'
 

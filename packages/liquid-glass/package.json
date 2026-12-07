@@ -24,7 +24,14 @@
   "bugs": {
     "url": "https://github.com/SENFJ/liquid-glass-uni/issues"
   },
+  "bin": {
+    "liquid-glass-uni": "./bin/liquid-glass-uni.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
+    "bin",
     "src",
     "dist",
     "wxcomponents",
@@ -52,6 +59,7 @@
     },
     "./web/style.css": "./dist/web/style.css",
     "./style.css": "./dist/web/style.css",
+    "./theme.css": "./src/static/theme.css",
     "./wxcomponents/glass-tabs/*": "./wxcomponents/glass-tabs/*",
     "./package.json": "./package.json"
   },

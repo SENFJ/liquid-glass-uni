@@ -13,8 +13,11 @@ hero:
       text: 快速开始
       link: /guide/getting-started
     - theme: alt
-      text: 浏览组件与演示
+      text: 浏览组件与调参
       link: /components/button
+    - theme: alt
+      text: uni-app H5 移动端体验
+      link: https://senfj.github.io/liquid-glass-uni/playground/
     - theme: alt
       text: Agent Skill 接入
       link: /guide/agent-skill

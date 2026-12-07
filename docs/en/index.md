@@ -4,45 +4,34 @@ layout: home
 hero:
   name: Liquid Glass Uni
   text: Cross-Platform WebGL2 Liquid Glass UI
-  tagline: Interactive optical refraction & spring-physics UI components for uni-app (H5, iOS/Android App, WeChat Mini Program) and pure Vue 3 Web.
+  tagline: One Vue 3 codebase powering uni-app (H5, iOS/Android App, WeChat Mini Program) and standalone Vue 3 Web — with real-time optical refraction, spring physics, unified dark mode, and graceful fallbacks.
   image:
     src: /logo.svg
     alt: Liquid Glass Uni
   actions:
     - theme: brand
-      text: Chinese Docs (Complete)
-      link: /guide/getting-started
+      text: Get Started
+      link: /en/guide/getting-started
     - theme: alt
-      text: Live Demos
-      link: /components/button
+      text: Components & Demos
+      link: /en/components/button
+    - theme: alt
+      text: uni-app H5 Playground
+      link: https://senfj.github.io/liquid-glass-uni/playground/
 
 features:
   - icon: 🔮
-    title: Shared WebGL2 Refraction Engine
-    details: Ported from bilalgursen/liquid-glass (MIT) and extended for Vue 3 & uni-app multi-platform runtimes with idle-pause optimization.
-  - icon: 🌐
-    title: Built-in i18n (`zh-CN` & `en-US`)
-    details: Switch all component labels to English globally with a single call — setGlassLocale('en-US') — or scope per subtree via provideGlassLocale.
-  - icon: ⚡
-    title: Dual Entrypoints
-    details: Import from 'liquid-glass-uni' in uni-app projects or 'liquid-glass-uni/web' in standalone Vue 3 + Vite apps with zero uni-app dependencies.
+    title: Real WebGL2 Refraction
+    details: Shared single WebGL2 context bends background light with chromatic dispersion, specular rims, and frosted blur — automatically pausing at rest for zero idle overhead.
+  - icon: 📱
+    title: True Cross-Platform Reach
+    details: Runs natively across uni-app H5, iOS & Android App (renderjs), WeChat Mini Program (offscreen WebGL2 / Canvas2D fallback), plus a tree-shakeable zero-uni pure Vue 3 Web target.
+  - icon: 🌗
+    title: Dark Mode & i18n Ready
+    details: Built-in --lg-* CSS theme tokens respond to .dark / [data-theme="dark"], alongside reactive zh-CN & en-US locales.
+  - icon: 🤖
+    title: CLI & Agent Skill Included
+    details: Run npx liquid-glass-uni init / doctor or install the bundled SKILL.md so Coding Agents configure multi-platform rules flawlessly.
 ---
 
-## Quick Start (Pure Vue 3 Web)
-
-```bash
-pnpm add liquid-glass-uni
-```
-
-```ts
-import { createApp } from 'vue'
-import { createLiquidGlass } from 'liquid-glass-uni/web'
-import 'liquid-glass-uni/web/style.css'
-import App from './App.vue'
-
-createApp(App)
-  .use(createLiquidGlass({ locale: 'en-US' }))
-  .mount('#app')
-```
-
-> Full component demos and multi-platform guides are currently maintained in [Simplified Chinese](/guide/getting-started); English page translations are planned and contributions are welcome.
+<HomeShowcase />

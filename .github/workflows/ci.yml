@@ -36,14 +36,18 @@ jobs:
       - name: Run unit tests
         run: pnpm test
 
-      - name: Build uni-app H5 playground
-        run: pnpm playground:build:h5
-
       - name: Build uni-app WeChat Mini Program playground
         run: pnpm playground:build:mp-weixin
 
-      - name: Verify Agent Skill setup checker
-        run: node skills/liquid-glass-uni/scripts/check-setup.mjs playground
+      - name: Build complete docs + co-deployed H5 playground site
+        run: pnpm build:site
 
-      - name: Sync llms.txt and build VitePress docs
-        run: pnpm sync:llms && pnpm docs:build
+      - name: Verify CLI doctor on playground & docs
+        run: |
+          node packages/liquid-glass/bin/liquid-glass-uni.mjs doctor --dir playground
+          node packages/liquid-glass/bin/liquid-glass-uni.mjs doctor --dir docs
+
+      - name: Install Playwright Chromium & run E2E regression tests
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:e2e

@@ -11,8 +11,12 @@
   "scripts": {
     "build": "pnpm --filter liquid-glass-uni build",
     "build:all": "pnpm build && pnpm docs:build && pnpm playground:build:h5 && pnpm playground:build:mp-weixin",
+    "build:site": "pnpm sync:llms && pnpm docs:build && pnpm playground:build:h5 && node scripts/assemble-site.mjs",
     "typecheck": "pnpm --filter liquid-glass-uni typecheck",
     "test": "pnpm --filter liquid-glass-uni test",
+    "test:e2e": "playwright test",
+    "format": "prettier --write \"packages/liquid-glass/src/**/*.{ts,vue,css}\" \"docs/**/*.md\"",
+    "format:check": "prettier --check \"packages/liquid-glass/src/logic/locale.ts\" \"docs/.vitepress/config.ts\"",
     "docs:dev": "pnpm --filter @liquid-glass-uni/docs dev",
     "docs:build": "pnpm build && pnpm --filter @liquid-glass-uni/docs build",
     "docs:preview": "pnpm --filter @liquid-glass-uni/docs preview",
@@ -23,6 +27,8 @@
     "sync:llms": "node scripts/generate-llms.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.48.2",
+    "prettier": "^3.3.3",
     "typescript": "^5.6.3"
   }
 }

@@ -14,11 +14,18 @@ import BadgeDemo from './demos/BadgeDemo.vue'
 import SlideToConfirmDemo from './demos/SlideToConfirmDemo.vue'
 import CardDemo from './demos/CardDemo.vue'
 import ButtonGroupDemo from './demos/ButtonGroupDemo.vue'
-import ControlsDemo from './demos/ControlsDemo.vue'
-import InputsDemo from './demos/InputsDemo.vue'
-import OverlaysDemo from './demos/OverlaysDemo.vue'
+import SwitchDemo from './demos/SwitchDemo.vue'
+import CheckboxDemo from './demos/CheckboxDemo.vue'
+import SliderDemo from './demos/SliderDemo.vue'
+import InputDemo from './demos/InputDemo.vue'
+import SearchDemo from './demos/SearchDemo.vue'
+import SelectDemo from './demos/SelectDemo.vue'
+import DialogDemo from './demos/DialogDemo.vue'
+import PopoverDemo from './demos/PopoverDemo.vue'
+import DropdownMenuDemo from './demos/DropdownMenuDemo.vue'
 import AccordionDemo from './demos/AccordionDemo.vue'
-import ToastSweepDemo from './demos/ToastSweepDemo.vue'
+import ToastDemo from './demos/ToastDemo.vue'
+import SweepDemo from './demos/SweepDemo.vue'
 
 const GlobalGlassHost = defineComponent({
   name: 'GlobalGlassHost',
@@ -54,10 +61,17 @@ export default {
     app.component('SlideToConfirmDemo', SlideToConfirmDemo)
     app.component('CardDemo', CardDemo)
     app.component('ButtonGroupDemo', ButtonGroupDemo)
-    app.component('ControlsDemo', ControlsDemo)
-    app.component('InputsDemo', InputsDemo)
-    app.component('OverlaysDemo', OverlaysDemo)
+    app.component('SwitchDemo', SwitchDemo)
+    app.component('CheckboxDemo', CheckboxDemo)
+    app.component('SliderDemo', SliderDemo)
+    app.component('InputDemo', InputDemo)
+    app.component('SearchDemo', SearchDemo)
+    app.component('SelectDemo', SelectDemo)
+    app.component('DialogDemo', DialogDemo)
+    app.component('PopoverDemo', PopoverDemo)
+    app.component('DropdownMenuDemo', DropdownMenuDemo)
     app.component('AccordionDemo', AccordionDemo)
-    app.component('ToastSweepDemo', ToastSweepDemo)
+    app.component('ToastDemo', ToastDemo)
+    app.component('SweepDemo', SweepDemo)
   },
 } satisfies Theme

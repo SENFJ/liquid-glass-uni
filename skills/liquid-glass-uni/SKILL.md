@@ -7,11 +7,17 @@ description: Integrate, configure, and troubleshoot liquid-glass-uni (WebGL2 opt
 
 `liquid-glass-uni` provides WebGL2 liquid-glass UI components with spring physics across **uni-app Vue 3** (H5, iOS App, Android App, WeChat Mini Program) and **pure Vue 3 Web**.
 
-## Step 1 — Detect Project Mode & Audit Setup
+## Step 1 — Detect Project Mode & Auto-Configure
 
-Run the bundled diagnostic script against the target project root before editing files:
+Run the built-in CLI (or bundled diagnostic script) against the target project root:
 
 ```bash
+# Auto-configure vite.config.ts, WeChat wxcomponents/glass-tabs, or Web CSS import
+npx liquid-glass-uni init --dir /path/to/project
+
+# Audit setup and verify zero missing platform hooks
+npx liquid-glass-uni doctor --dir /path/to/project
+# Fallback if CLI isn't installed yet:
 node scripts/check-setup.mjs /path/to/project
 ```
 

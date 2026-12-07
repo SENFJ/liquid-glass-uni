@@ -8,16 +8,23 @@
 - **Node.js**：`>= 20.0.0`
 - **uni-app 项目**：Vue 3 + Vite 模式（**不支持 Vue 2、`.nvue` 与 `uni-app x`**）
 
-## 安装
+## 安装与一键初始化 CLI
 
 ::: code-group
 ```bash [pnpm]
 pnpm add liquid-glass-uni
+npx liquid-glass-uni init
 ```
 ```bash [npm]
 npm install liquid-glass-uni
+npx liquid-glass-uni init
 ```
 :::
+
+`npx liquid-glass-uni init` 会自动识别当前项目是 **uni-app (Vue 3)** 还是 **纯 Vue 3 Web**：
+- **uni-app 项目**：自动补齐 `vite.config.ts` 的 `optimizeDeps.exclude` / `ssr.noExternal`，并复制微信小程序原生 `wxcomponents/glass-tabs` 至 `src/wxcomponents/glass-tabs`。
+- **纯 Vue 3 Web 项目**：自动在 `src/main.ts` 顶部注入 `import 'liquid-glass-uni/web/style.css'`。
+- 随时可运行 `npx liquid-glass-uni doctor` 体检跨端配置是否遗漏。
 
 ---
 

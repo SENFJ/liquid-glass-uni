@@ -2,11 +2,18 @@
 
 > 基于 WebGL2 光学折射与弹簧物理引擎的跨端液态玻璃组件库 —— 一套源码覆盖 **uni-app（H5 / iOS App / Android App / 微信小程序）** 与 **纯 Vue 3 Web**。
 
+[![在线文档与演示](https://img.shields.io/badge/Docs-%E5%9C%A8%E7%BA%BF%E6%96%87%E6%A1%A3%E4%B8%8E%E6%BC%94%E7%A4%BA-2f63eb.svg)](https://senfj.github.io/liquid-glass-uni/)
+[![uni-app H5 在线体验](https://img.shields.io/badge/Playground-uni--app%20H5-7c3aed.svg)](https://senfj.github.io/liquid-glass-uni/playground/)
+[![CI](https://github.com/SENFJ/liquid-glass-uni/actions/workflows/ci.yml/badge.svg)](https://github.com/SENFJ/liquid-glass-uni/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Vue 3](https://img.shields.io/badge/Vue-3.3%2B-42b883.svg)](https://vuejs.org/)
 [![uni-app](https://img.shields.io/badge/uni--app-Vue%203-2b9939.svg)](https://uniapp.dcloud.net.cn/)
 
-*(English summary: **Liquid Glass Uni** is a Vue 3 & uni-app cross-platform port and extension of [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) (MIT). It renders interactive refracting glass lenses with WebGL2 and closed-form spring physics across H5, iOS/Android App via `renderjs`, WeChat Mini Program via offscreen WebGL2/Canvas2D fallback, and standalone pure Vue 3 Web projects via `liquid-glass-uni/web`. Built-in `zh-CN` & `en-US` locale support.)*
+- 📖 **在线文档与交互演示**：https://senfj.github.io/liquid-glass-uni/（[English Docs](https://senfj.github.io/liquid-glass-uni/en/)）
+- 📱 **uni-app H5 移动端体验**：https://senfj.github.io/liquid-glass-uni/playground/
+- 🤖 **LLM 知识索引**：https://senfj.github.io/liquid-glass-uni/llms.txt
+
+*(English summary: **Liquid Glass Uni** is a Vue 3 & uni-app cross-platform port and extension of [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass) (MIT). It renders interactive refracting glass lenses with WebGL2 and closed-form spring physics across H5, iOS/Android App via `renderjs`, WeChat Mini Program via offscreen WebGL2/Canvas2D fallback, and standalone pure Vue 3 Web projects via tree-shakeable `liquid-glass-uni/web`. Built-in `zh-CN` & `en-US` i18n, unified Dark Mode tokens, and `npx liquid-glass-uni init` CLI.)*
 
 ---
 
@@ -17,10 +24,10 @@
   - **uni-app H5**：共享 WebGL2 + CSS 自动降级
   - **iOS / Android App**：`renderjs` 视图层原生帧率渲染 + Android 返回键浮层栈（`useGlassAndroidBack`）
   - **微信小程序**：离屏 WebGL2 → Canvas2D → WXSS 三级自动降级 + `.lg-paint` 背景采样器（`useGlassBackdrop`）+ 自包含原生 `wxcomponents/glass-tabs`
-  - **纯 Vue 3 Web**：预编译 ESM + CSS + `.d.ts`（`liquid-glass-uni/web`），**零 `@dcloudio/uni-app` 依赖**
+  - **纯 Vue 3 Web**：按模块拆分、支持 Tree-Shaking 的 ESM 产物 + CSS + `.d.ts`（`liquid-glass-uni/web`），**零 `@dcloudio/uni-app` 依赖**
 - **20+ 交互组件家族（70+ 组合子组件）**：覆盖 Button、ActionButton（水滴融合）、Tabs（透镜追踪）、Badge、SlideToConfirm、Card、ButtonGroup、Switch、Checkbox、RangeSlider、Input、Search、Select、Dialog、Popover、DropdownMenu、Menu、Accordion、Toast、Sweep（全屏光学水波转场）。
-- **轻量国际化 & 动画节奏**：默认简体中文（`zh-CN`），内置英文（`en-US`）词典与全局/子树动态切换；支持 `default` / `quick` 动画节奏。
-- **原生 AI Agent Skill**：内置 `skills/liquid-glass-uni/`（`SKILL.md` + API 速查 + 一键配置体检脚本），方便 Claude Code / Cursor / Codex / Antigravity 直接协助接入。
+- **统一暗黑模式 & 国际化**：内置 `--lg-*` 主题变量（自动响应 `.dark` / `[data-theme="dark"]`）以及 `zh-CN` / `en-US` 动态切换。
+- **一键 CLI + Agent Skill**：内置 `npx liquid-glass-uni init` / `doctor` CLI 与标准 `skills/liquid-glass-uni/` 技能包，开箱零踩坑接入。
 
 ---
 
@@ -40,24 +47,15 @@
 
 ```bash
 pnpm add liquid-glass-uni
+
+# 一键自动初始化（自动识别 uni-app / 纯 Vue 3 Web 并完成配置与 wxcomponents 拷贝）
+npx liquid-glass-uni init
+
+# 体检当前项目配置
+npx liquid-glass-uni doctor
 ```
 
 ### 1. uni-app（Vue 3 + Vite）
-
-在 `vite.config.ts` 中排除预构建以保留条件编译：
-
-```ts
-import { defineConfig } from 'vite'
-import uni from '@dcloudio/vite-plugin-uni'
-
-export default defineConfig({
-  plugins: [uni()],
-  optimizeDeps: { exclude: ['liquid-glass-uni'] },
-  ssr: { noExternal: ['liquid-glass-uni'] },
-})
-```
-
-页面中使用：
 
 ```vue
 <template>
@@ -106,51 +104,26 @@ createApp(App)
   .mount('#app')
 ```
 
-```vue
-<template>
-  <GlassStyles />
-  <GlassToaster />
-  <GlassButton label="着色玻璃" material="tinted" @click="toast.success('WebGL2 Ready')" />
-</template>
-
-<script setup lang="ts">
-import { GlassButton, GlassStyles, GlassToaster, toast } from 'liquid-glass-uni/web'
-</script>
-```
-
 ---
 
 ## AI Agent Skill 接入
 
 ```bash
-# 使用 Agent Skills CLI 安装
 npx skills add SENFJ/liquid-glass-uni
-
-# 或运行项目配置体检脚本
-node skills/liquid-glass-uni/scripts/check-setup.mjs /path/to/your-project
 ```
 
 ---
-
-## 仓库结构（Monorepo）
-
-```text
-liquid-glass-uni/
-├── packages/liquid-glass/     # 核心组件库（uni-app 源码入口 + Web 预编译产物 + wxcomponents）
-├── playground/                # uni-app (Vue 3 + TS) 多端演示工程（H5 / 微信 / App）
-├── docs/                      # VitePress 开源文档站（内含真实 WebGL2 交互演示）
-├── skills/liquid-glass-uni/   # 标准 Agent Skill（SKILL.md + references + 诊断脚本）
-└── scripts/                   # llms.txt 生成等工程脚本
-```
 
 ## 本地开发命令
 
 ```bash
 pnpm install                     # 安装所有 workspace 依赖
-pnpm build                       # 构建纯 Vue 3 Web 产物与 .d.ts
+pnpm build                       # 构建按模块拆分 Pure Vue 3 Web 产物与 .d.ts
 pnpm test                        # 运行 Vitest 单元测试
+pnpm test:e2e                    # 运行 Playwright 真实浏览器回归测试
 pnpm typecheck                   # 运行 vue-tsc 类型检查
 pnpm docs:dev                    # 启动 VitePress 在线文档与交互演示
+pnpm build:site                  # 构建并合并完整文档站 + /playground/ H5 演示
 pnpm playground:dev:h5           # 启动 uni-app H5 演示工程
 pnpm playground:build:mp-weixin  # 编译微信小程序产物至 playground/dist/build/mp-weixin
 ```

@@ -32,7 +32,7 @@
 | Component / API | Usage |
 | --- | --- |
 | `GlassDialog` | Props: `modelValue`, `title`, `description`, `triggerLabel`, `variant` (`modal`/`alert`), `confirmLabel`, `cancelLabel`, `dim`, `tint`, `blur`. Events: `@confirm`, `@cancel`. Expose: `{ open, close }`. |
-| `GlassPopover` | Props: `label`*, `modelValue`, `align`, `width`, `from`, `over`, `side`, `tempo`. Default slot: `<GlassPopoverTitle />`, `<GlassPopoverDescription />`, `<GlassPopoverClose />`. |
+| `GlassPopover` | Props: `label`*, `title`, `description`, `showClose` (`true`), `modelValue`, `align`, `width`, `from`, `over`, `side`, `tempo`. Default slot overrides shortcut content (`<GlassPopoverTitle />`, `<GlassPopoverDescription />`, `<GlassPopoverClose />`). |
 | `GlassDropdownMenu` / `GlassMenu` | Props: `label`*, `items: GlassMenuEntry[]`, `modelValue`, `align`, `width`, `from`, `over`, `tempo`. Event: `@select`. |
 | `GlassAccordion` | Props: `items`, `modelValue`, `multiple`, `collapsible`, `variant` (`pills`/`tiles`), `bounce`, `tempo`. Expose: `{ previous, next, close }`. |
 | `GlassToaster` + `toast` | Mount `<GlassToaster side="top" align="end" />`; call `toast.show()`, `toast.success()`, `toast.error()`, `toast.promise()`, `toast.dismiss()`, or `createGlassToaster()`. |

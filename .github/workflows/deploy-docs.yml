@@ -1,4 +1,4 @@
-name: Deploy Docs
+name: Deploy Docs & Playground
 
 on:
   push:
@@ -32,6 +32,10 @@ jobs:
       - run: pnpm sync:llms && pnpm docs:build
         env:
           DOCS_BASE: /liquid-glass-uni/
+      - run: pnpm playground:build:h5
+        env:
+          PLAYGROUND_BASE: ./
+      - run: node scripts/assemble-site.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs/.vitepress/dist

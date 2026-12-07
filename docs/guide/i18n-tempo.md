@@ -1,4 +1,22 @@
-# 国际化与动画节奏
+# 暗黑模式、国际化与动画节奏
+
+## 统一暗黑模式与主题变量（Design Tokens）
+
+组件库内置了一套统一的 `--lg-*` CSS 变量（`packages/liquid-glass/src/static/theme.css`，在 `liquid-glass-uni/web/style.css` 与 uni-app 入口中均自动生效）。
+
+只需在 `<html>` 或任意容器上添加 `.dark`、`[data-theme="dark"]` 或 `.lg-theme-dark`，所有玻璃按钮、卡片、输入框、弹窗、浮层、手风琴和表单控件都会自动切换至暗夜玻璃配色（与 VitePress / Tailwind 暗黑模式开箱联动）：
+
+```css
+:root {
+  --lg-accent: #3478f6;
+  --lg-ink: #1d1d1f;
+  --lg-ink-muted: #596776;
+  --lg-surface-bg: rgba(255, 255, 255, 0.72);
+  --lg-surface-border: rgba(60, 60, 67, 0.14);
+}
+```
+
+---
 
 ## 国际化（i18n）
 

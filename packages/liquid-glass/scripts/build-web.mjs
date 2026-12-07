@@ -28,11 +28,14 @@ await build({
     lib: {
       entry: resolve(srcDir, 'index.ts'),
       formats: ['es'],
-      fileName: () => 'index.js',
     },
     rollupOptions: {
       external: ['vue'],
       output: {
+        format: 'es',
+        preserveModules: true,
+        preserveModulesRoot: srcDir,
+        entryFileNames: '[name].js',
         assetFileNames: (assetInfo) => {
           if (assetInfo.name && assetInfo.name.endsWith('.css')) return 'style.css'
           return 'assets/[name]-[hash][extname]'
@@ -42,11 +45,6 @@ await build({
   },
 })
 
-// Re-export exact TypeScript types from the shared source entrypoint
-writeFileSync(
-  resolve(outDir, 'index.d.ts'),
-  `export * from '../../src/index'\n`,
-  'utf8',
-)
+writeFileSync(resolve(outDir, 'index.d.ts'), `export * from './types/index'\n`, 'utf8')
 
-console.log('[liquid-glass-uni] Built pure Vue 3 Web bundle -> dist/web/')
+console.log('[liquid-glass-uni] Built tree-shakeable pure Vue 3 Web modules -> dist/web/')

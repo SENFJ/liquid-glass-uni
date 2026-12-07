@@ -20,7 +20,15 @@
     <template #trigger>
       <slot name="trigger"><GlassPopupText :text="label" /></slot>
     </template>
-    <view class="lg-popover__body"><slot :close="close" /></view>
+    <view class="lg-popover__body">
+      <slot :close="close">
+        <GlassPopoverTitle v-if="title" :text="title" />
+        <GlassPopoverDescription v-if="description" :text="description" />
+        <view v-if="showClose" class="lg-popover__actions">
+          <GlassPopoverClose size="sm" />
+        </view>
+      </slot>
+    </view>
   </GlassPopup>
 </template>
 <script setup lang="ts">
@@ -28,14 +36,21 @@
 defineOptions({ options: { virtualHost: true, styleIsolation: 'shared' } })
 // #endif
 
-import GlassPopup from './GlassPopup.vue'
 import { provide } from 'vue'
-import { dismissPopup } from '../logic/parts'
+import GlassPopup from './GlassPopup.vue'
 import GlassPopupText from './GlassPopupText.vue'
+import GlassPopoverTitle from './GlassPopoverTitle.vue'
+import GlassPopoverDescription from './GlassPopoverDescription.vue'
+import GlassPopoverClose from './GlassPopoverClose.vue'
+import { dismissPopup } from '../logic/parts'
 import { useValue } from '../logic/model'
+
 const p = withDefaults(
   defineProps<{
     label: string
+    title?: string
+    description?: string
+    showClose?: boolean
     modelValue?: boolean
     defaultOpen?: boolean
     disabled?: boolean
@@ -46,7 +61,15 @@ const p = withDefaults(
     over?: 'center' | 'edge'
     side?: 'top' | 'bottom'
   }>(),
-  { modelValue: undefined, from: 'bottom', align: 'center', over: 'center', side: 'bottom', width: 252 },
+  {
+    modelValue: undefined,
+    showClose: true,
+    from: 'bottom',
+    align: 'center',
+    over: 'center',
+    side: 'bottom',
+    width: 252,
+  },
 )
 const emit = defineEmits<{ 'update:modelValue': [boolean] }>(),
   open = useValue(
@@ -59,6 +82,7 @@ function close() {
 }
 // WeChat mounts the page's slotted close button under GlassPopover.
 provide(dismissPopup, close)
+defineExpose({ open, close })
 </script>
 <style>
 .lg-popover__body {
@@ -67,5 +91,10 @@ provide(dismissPopup, close)
   font:
     400 14px/1.5 'PingFang SC',
     sans-serif;
+}
+.lg-popover__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
 }
 </style>
