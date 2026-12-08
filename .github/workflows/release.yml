@@ -24,11 +24,10 @@ jobs:
         with:
           version: 9.6.0
 
-      - name: Setup Node.js
+      - name: Setup Node.js (build & verify)
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          registry-url: 'https://registry.npmjs.org'
           cache: pnpm
 
       - name: Install dependencies
@@ -40,11 +39,14 @@ jobs:
       - name: Verify uni-app builds
         run: pnpm playground:build:h5 && pnpm playground:build:mp-weixin
 
-      - name: Publish to npm
+      - name: Setup Node.js 24 (npm >= 11.5.1 for OIDC Trusted Publishing)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Publish to npm via Trusted Publishing (OIDC)
         working-directory: packages/liquid-glass
-        run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance --access public --ignore-scripts --registry https://registry.npmjs.org
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
