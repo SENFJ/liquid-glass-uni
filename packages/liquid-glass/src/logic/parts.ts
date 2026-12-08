@@ -17,6 +17,7 @@ export interface PopupPartState {
   tempo?: 'quick' | 'default'
   matchWidth: boolean
   chevron: boolean
+  round: boolean
   disabled: boolean
   align: string
   over?: string
@@ -95,5 +96,6 @@ export type ButtonGroupSize = 'sm' | 'md' | 'lg'
 export const buttonGroupContext: InjectionKey<{
   size: ComputedRef<ButtonGroupSize>
   vertical: ComputedRef<boolean>
+  disabled?: ComputedRef<boolean>
   nested: boolean
 }> = Symbol('glass button group')

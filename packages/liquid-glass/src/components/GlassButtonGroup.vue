@@ -13,9 +13,10 @@
     <slot />
   </view>
 
-  <!-- Single shared liquid glass lens body -->
+  <!-- Single shared liquid glass lens body (or popup anchor when wrapped in GlassMenu / GlassDropdownMenu) -->
   <view
     v-else
+    :id="popupState ? popupState.pair + '-trigger' : undefined"
     class="lg-group"
     :class="[
       'lg-group--' + orientation,
@@ -23,6 +24,7 @@
       'lg-group--' + material,
       {
         'lg-group--colored': material === 'tinted' && !!color,
+        'lg-group--light-tint': material === 'tinted' && isLightTinted,
         'lg-group--disabled': disabled,
         'lg-wx-painted': painted,
       },
@@ -30,19 +32,30 @@
     :style="groupStyle"
     data-glass-host=""
     :data-glass-tempo="pace"
+    :data-glass-fill="popupState && material === 'tinted' ? '' : undefined"
     :role="isNested ? 'group' : 'toolbar'"
     :aria-label="label"
     :aria-disabled="disabled || undefined"
     @keydown="moveFocus"
   >
+    <GlassPopupAnchor
+      v-if="popupState"
+      @drawn="painted = $event"
+      :pair="popupState.pair"
+      :opening="popupState.opening"
+      :from="popupState.from"
+      :tempo="popupState.tempo"
+      :match-width="popupState.matchWidth"
+    />
     <GlassLayer
+      v-else
       @drawn="painted = $event"
       :config="{
         material,
         tint,
         color: material === 'tinted' ? color || '#ffffff' : undefined,
         swell: !disabled,
-        pull: false,
+        pull: pull && !disabled,
         disabled,
         optics: orientation === 'vertical' ? STACKED_OPTICS : undefined,
       }"
@@ -55,7 +68,7 @@
         :icon="item.icon"
         :icon-only="iconOnly"
         :reveal="item.reveal"
-        :selected="selectable ? picked === item.value : undefined"
+        :selected="isSelectable ? picked === item.value : undefined"
         :disabled="disabled || item.disabled"
         :tabindex="focusIndex === i ? 0 : -1"
         @focus="focusIndex = i"
@@ -73,17 +86,36 @@ defineOptions({ name: 'GlassButtonGroup', options: { virtualHost: true, styleIso
 defineOptions({ name: 'GlassButtonGroup' })
 // #endif
 
-import { computed, inject, provide, ref, useSlots, type VNode } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, provide, ref, useSlots, type VNode } from 'vue'
 import GlassLayer from './GlassLayer.vue'
+import GlassPopupAnchor from './GlassPopupAnchor.vue'
 import GlassButtonGroupItem from './GlassButtonGroupItem.vue'
 import type { IconName } from '../render/controls/icons'
 import type { GlassOptics } from '../render/layer'
 import { useValue } from '../logic/model'
 import { useGlassTempo } from '../logic/tempo'
-import { buttonGroupContext, type ButtonGroupSize } from '../logic/parts'
+import { useMeasure } from '../logic/platform'
+import { buttonGroupContext, popupParts, type ButtonGroupSize } from '../logic/parts'
 
 /** Vertical groups are several items tall: tame shadow depth to match a single row. */
 const STACKED_OPTICS: GlassOptics = { shadowOffset: 0.35, shadowSoftness: 0.35 }
+
+function isLightHex(hex?: string): boolean {
+  if (!hex) return true
+  const clean = hex.trim().replace(/^#/, '')
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return false
+  const r = parseInt(full.slice(0, 2), 16) / 255
+  const g = parseInt(full.slice(2, 4), 16) / 255
+  const b = parseInt(full.slice(4, 6), 16) / 255
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.72
+}
 
 type Item = {
   value: string
@@ -107,6 +139,7 @@ const p = withDefaults(
     color?: string
     iconOnly?: boolean
     disabled?: boolean
+    pull?: boolean
     loop?: boolean
     tempo?: 'quick' | 'default'
   }>(),
@@ -116,7 +149,8 @@ const p = withDefaults(
     size: 'md',
     material: 'tinted',
     defaultValue: '',
-    selectable: true,
+    selectable: undefined,
+    pull: true,
     loop: true,
   },
 )
@@ -124,6 +158,8 @@ const p = withDefaults(
 const emit = defineEmits<{ 'update:modelValue': [string]; action: [string] }>()
 
 const parentCtx = inject(buttonGroupContext, undefined)
+const popup = inject(popupParts, undefined)
+const popupState = popup?.state
 const isNested = !!parentCtx
 const pace = useGlassTempo(() => p.tempo)
 const slots = useSlots()
@@ -138,6 +174,18 @@ function containsButtonGroup(nodes: VNode[] | undefined): boolean {
     if (Array.isArray(node.children) && containsButtonGroup(node.children as VNode[])) {
       return true
     }
+    if (node.children && typeof node.children === 'object' && !Array.isArray(node.children)) {
+      const slotMap = node.children as Record<string, unknown>
+      for (const fn of Object.values(slotMap)) {
+        if (typeof fn === 'function') {
+          try {
+            if (containsButtonGroup((fn as () => VNode[])())) return true
+          } catch {
+            /* ignore scoped slots requiring args */
+          }
+        }
+      }
+    }
   }
   return false
 }
@@ -146,6 +194,9 @@ const hasNestedGroups = computed(() => {
   if (p.items.length > 0) return false
   return containsButtonGroup(slots.default?.())
 })
+
+const isLightTinted = computed(() => p.material === 'tinted' && isLightHex(p.color))
+const isSelectable = computed(() => p.selectable ?? p.modelValue !== undefined)
 
 const groupStyle = computed(() => {
   if (p.material === 'tinted' && p.color) {
@@ -169,16 +220,30 @@ const focusIndex = ref(
 
 const painted = ref(false)
 
+// Register this GlassButtonGroup as the popup anchor when wrapped inside GlassMenu / GlassDropdownMenu
+const measureAnchor = useMeasure(() => (popupState ? '#' + popupState.value.pair + '-trigger' : ''))
+onMounted(() => {
+  if (popup && !hasNestedGroups.value) {
+    popup.registerBox('anchor', measureAnchor)
+  }
+})
+onBeforeUnmount(() => {
+  if (popup && !hasNestedGroups.value) {
+    popup.registerBox('anchor', undefined)
+  }
+})
+
 provide(buttonGroupContext, {
   size: computed(() => p.size),
   vertical: computed(() => p.orientation === 'vertical'),
+  disabled: computed(() => Boolean(p.disabled || parentCtx?.disabled?.value)),
   nested: true,
 })
 
 function choose(item: Item, i: number) {
   if (p.disabled || item.disabled) return
   focusIndex.value = i
-  if (p.selectable) picked.value = item.value
+  if (isSelectable.value) picked.value = item.value
   emit('action', item.value)
 }
 
@@ -189,22 +254,24 @@ function moveFocus(e: KeyboardEvent) {
   const buttons = Array.from(
     (e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[data-glass-group-item]'),
   )
-  const enabled = buttons.filter((b) => !b.hasAttribute('disabled'))
-  if (!enabled.length) return
+  // Match upstream toolbar accessibility: disabled items stay reachable via arrow keys
+  // (using aria-disabled) so the group keeps its tab stop and screen readers discover them.
+  const reachable = buttons.filter((b) => !b.hasAttribute('disabled'))
+  if (!reachable.length) return
   e.preventDefault()
-  const index = enabled.indexOf(document.activeElement as HTMLElement)
+  const index = reachable.indexOf(document.activeElement as HTMLElement)
   let next: number
   if (e.key === 'Home') {
     next = 0
   } else if (e.key === 'End') {
-    next = enabled.length - 1
+    next = reachable.length - 1
   } else {
     const delta = e.key === step[0] ? -1 : 1
     const raw = (index < 0 ? 0 : index) + delta
-    next = p.loop ? (raw + enabled.length) % enabled.length : Math.min(enabled.length - 1, Math.max(0, raw))
+    next = p.loop ? (raw + reachable.length) % reachable.length : Math.min(reachable.length - 1, Math.max(0, raw))
   }
-  focusIndex.value = buttons.indexOf(enabled[next])
-  enabled[next].focus()
+  focusIndex.value = buttons.indexOf(reachable[next])
+  reachable[next].focus()
 }
 </script>
 
@@ -276,6 +343,10 @@ function moveFocus(e: KeyboardEvent) {
   color: #ffffff;
 }
 
+.lg-group--tinted.lg-group--light-tint {
+  color: #171717;
+}
+
 /* Clear glass fallback until WebGL2 draws */
 .lg-group--clear {
   border: 1px solid rgba(0, 0, 0, 0.1);
@@ -301,11 +372,11 @@ function moveFocus(e: KeyboardEvent) {
   -webkit-backdrop-filter: none;
 }
 
-.lg-group[data-glass-tone='dark'] {
+.lg-group--clear[data-glass-tone='dark'] {
   color: #ffffff;
 }
 
-.lg-group[data-glass-tone='light'] {
+.lg-group--clear[data-glass-tone='light'] {
   color: #171717;
 }
 

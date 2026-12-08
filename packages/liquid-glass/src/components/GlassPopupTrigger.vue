@@ -7,6 +7,7 @@
     :class="{
       'lg-wx-painted': painted,
       'lg-popup__trigger--wide': p.matchWidth,
+      'lg-popup__trigger--round': p.round,
       'lg-popup__trigger--covered': p.over && p.open,
     }"
     :style="{ ...controlStyle(), transform: press.style() }"
@@ -125,6 +126,12 @@ const painted = ref(false)
 .lg-popup__trigger--wide {
   width: 100%;
   justify-content: space-between;
+}
+.lg-popup__trigger--round {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  gap: 0;
 }
 .lg-popup__caption {
   display: inline-flex;

@@ -87,11 +87,22 @@ test('GlassMenu supports checkboxes, radio groups, and destructive items', async
   const errors = collectErrors(page)
   await page.goto('/components/menu')
 
-  await page.getByRole('button', { name: '文档菜单' }).click()
+  // Single circular '...' trigger grows into centered menu
+  await page.getByRole('button', { name: '更多操作' }).click()
+  await expect(page.getByRole('menuitem', { name: '收藏到资料库' })).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  // Scroll to second demo so the menu opens downward over the following doc heading (regression check for stacking context)
+  const docMenuBtn = page.getByRole('button', { name: '文档菜单' })
+  await docMenuBtn.scrollIntoViewIfNeeded()
+  await page.evaluate(() => window.scrollBy(0, 140))
+  await docMenuBtn.click()
   await page.getByRole('menuitemcheckbox', { name: '智能参考线' }).click()
   await expect(page.getByText('参考线：开')).toBeVisible()
 
-  await page.getByRole('menuitem', { name: /删除文件/ }).click()
+  const delItem = page.getByRole('menuitem', { name: /删除文件/ })
+  await delItem.hover()
+  await delItem.click()
   await expect(page.getByText('已触发危险删除操作')).toBeVisible()
   expect(errors).toEqual([])
 })
@@ -200,14 +211,29 @@ test('GlassDialog, GlassInput error pill, GlassSearch completion/chips, and Glas
   await expect(page.locator('.lg-search__ghost')).toContainText('assButton')
   await expect(page.locator('.lg-search__filter-chip')).toHaveCount(2)
 
-  // GlassButtonGroup: nested toolbar + hover reveal expansion
+  // GlassButtonGroup: nested 4-body toolbar + hover reveal expansion + growing GlassMenu + vertical map zoom
   await page.goto('/components/button-group', { waitUntil: 'domcontentloaded' })
-  await expect(page.locator('[role="toolbar"] [role="group"]')).toHaveCount(2)
+  await expect(page.locator('[role="toolbar"] [role="group"]')).toHaveCount(4)
   const revealBtn = page.locator('.lg-group__item--reveal').first()
+  const beforeBox = await revealBtn.boundingBox()
   await revealBtn.hover()
   await page.waitForTimeout(420)
   const revealBox = await revealBtn.boundingBox()
-  expect(revealBox?.width ?? 0).toBeGreaterThan(75)
+  expect(revealBox?.width ?? 0).toBeGreaterThan((beforeBox?.width ?? 32) + 20)
+  await page.mouse.move(10, 10)
+
+  // Click More (...) GlassButtonGroup anchor inside GlassMenu and verify menu grows open
+  await page.getByRole('button', { name: '更多' }).click()
+  await expect(page.getByRole('menuitem', { name: '标为已读' })).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  // Vertical map zoom controls increment and disable at boundary
+  const zoomInBtn = page.getByRole('button', { name: '放大' })
+  await zoomInBtn.scrollIntoViewIfNeeded()
+  await zoomInBtn.click()
+  await zoomInBtn.click()
+  await expect(page.getByText('Zoom 5')).toBeVisible()
+  await expect(zoomInBtn).toHaveAttribute('aria-disabled', 'true')
   expect(errors).toEqual([])
 })
 
@@ -230,11 +256,11 @@ test('Dark Mode keeps high-contrast ink, inline SVG icons, and dark demo cards a
   const lum = m ? 0.2126 * Number(m[1]) + 0.7152 * Number(m[2]) + 0.0722 * Number(m[3]) : 0
   expect(lum).toBeGreaterThan(180)
 
-  // GlassButtonGroup dark mode: demo card adapts dark & GlassIcon renders inline SVG inheriting currentColor
+  // GlassButtonGroup dark mode: map panel adapts dark & GlassIcon renders inline SVG inheriting currentColor
   await page.goto('/components/button-group', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('svg.lg-icon').first()).toBeVisible()
-  const cardBg = await page.locator('.bg-canvas-card').evaluate((el) => getComputedStyle(el).backgroundColor)
-  expect(cardBg).not.toBe('rgba(255, 255, 255, 0.8)')
+  const mapBg = await page.locator('.bg-map').evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(mapBg).not.toBe('rgb(243, 245, 248)')
 
   // GlassPopover dark mode: translucent dark demo card alpha-composites to dark tone (never washed-out light glass)
   await page.goto('/components/popover', { waitUntil: 'domcontentloaded' })

@@ -1,74 +1,75 @@
 <template>
   <DemoStage
     default-wallpaper="studio"
-    :min-height="330"
-    filename="glass-button-group-share.vue"
+    :min-height="310"
+    show-tempo
+    filename="glass-button-group-basic.vue"
     :code="snippet"
   >
-    <div class="bg-studio">
-      <!-- 实时响应按钮组的画布预览板 -->
-      <div class="bg-canvas-card" :class="{ 'bg-canvas-card--night': mode === 'moon' }">
-        <div class="bg-canvas-card__grid" aria-hidden="true" />
-        <div class="bg-canvas-card__info">
-          <span class="bg-canvas-card__tag">{{ activeLabel }}</span>
-          <strong>{{ zoom }}%</strong>
-        </div>
-        <p class="bg-canvas-card__sub">
-          {{
-            isEn
-              ? 'Adjacent controls share a single glass lens, border, and cursor spotlight.'
-              : '相邻按钮共享同一块液态玻璃镜面、边缘描边与指针漫反射高光。'
-          }}
-        </p>
+    <div class="bg-hero">
+      <div class="bg-hero-grid" aria-hidden="true">
+        <span
+          v-for="(opacity, i) in gridCells"
+          :key="i"
+          class="bg-hero-grid__cell"
+          :style="{ opacity }"
+        />
       </div>
 
-      <!-- 嵌套玻璃按钮组：外层负责分组间距，内层各自共享独立液态玻璃透镜与悬停展开 -->
-      <div class="bg-bars">
-        <GlassButtonGroup :label="isEn ? 'Workspace Toolbar' : '工作区工具栏'" :orientation="orientation">
-          <GlassButtonGroup :size="size" :material="material" :orientation="orientation">
-            <GlassButtonGroupItem
-              icon="arrow-right"
-              :reveal="isEn ? 'Next' : '下一步'"
-              @click="zoom = Math.min(200, zoom + 25)"
-            />
-          </GlassButtonGroup>
-
-          <GlassButtonGroup
-            v-model="mode"
-            :items="items"
-            :label="isEn ? 'Workspace Mode' : '工作区模式'"
-            :size="size"
-            :material="material"
-            :orientation="orientation"
-            :icon-only="iconOnly"
-            :selectable="selectable"
+      <GlassButtonGroup :label="isEn ? 'Message' : '消息操作'">
+        <!-- 1. Dark tinted Back pill: square icon at rest, expands on hover/focus -->
+        <GlassButtonGroup color="#171717" :size="size" :label="isEn ? 'Navigation' : '返回'">
+          <GlassButtonGroupItem
+            icon="arrow-left"
+            :reveal="isEn ? 'Back' : '返回'"
+            @click="notify(isEn ? 'Back to inbox' : '返回收件箱')"
           />
         </GlassButtonGroup>
 
-        <!-- 组合插槽模式：Separator + Text + 缩放步进 -->
-        <GlassButtonGroup
-          :label="isEn ? 'Canvas Zoom' : '画布缩放'"
-          :size="size"
-          :material="material"
-          :selectable="false"
+        <!-- 2. White tinted Archive + Report pill: labels open on >= 440px, hover-reveal on narrow screens -->
+        <GlassButtonGroup :size="size" :label="isEn ? 'Message actions' : '主要操作'">
+          <GlassButtonGroupItem
+            icon="archive"
+            :reveal="isEn ? 'Archive' : '归档'"
+            class="bg-hero-open"
+            @click="notify(isEn ? 'Message archived' : '已归档消息')"
+          />
+          <GlassButtonGroupItem
+            icon="flag"
+            :reveal="isEn ? 'Report' : '举报'"
+            class="bg-hero-open"
+            @click="notify(isEn ? 'Reported message' : '已举报该消息')"
+          />
+        </GlassButtonGroup>
+
+        <!-- 3. Clear glass Snooze pill: bends the grid/wallpaper behind it -->
+        <GlassButtonGroup material="clear" :size="size" :label="isEn ? 'Schedule' : '稍后处理'">
+          <GlassButtonGroupItem
+            icon="clock"
+            :reveal="isEn ? 'Snooze' : '稍后'"
+            @click="notify(isEn ? 'Snoozed until tomorrow' : '已推迟至明天提醒')"
+          />
+        </GlassButtonGroup>
+
+        <!-- 4. White tinted More (...) pill wrapped in GlassMenu: its glass grows directly into the menu -->
+        <GlassMenu
+          align="end"
+          :label="isEn ? 'More' : '更多操作'"
+          :items="moreItems"
+          @select="onMoreSelect"
         >
-          <GlassButtonGroupItem
-            :label="isEn ? 'Zoom out' : '缩小'"
-            icon="minus"
-            icon-only
-            @click="zoom = Math.max(50, zoom - 25)"
-          />
-          <GlassButtonGroupSeparator />
-          <GlassButtonGroupText :text="`${zoom}%`" />
-          <GlassButtonGroupSeparator />
-          <GlassButtonGroupItem
-            :label="isEn ? 'Zoom in' : '放大'"
-            icon="plus"
-            icon-only
-            @click="zoom = Math.min(200, zoom + 25)"
-          />
-        </GlassButtonGroup>
-      </div>
+          <template #anchor>
+            <GlassButtonGroup :size="size" :label="isEn ? 'More' : '更多'">
+              <GlassButtonGroupItem
+                icon="ellipsis"
+                :label="isEn ? 'More' : '更多'"
+                icon-only
+                popup-trigger
+              />
+            </GlassButtonGroup>
+          </template>
+        </GlassMenu>
+      </GlassButtonGroup>
     </div>
 
     <template #controls>
@@ -87,48 +88,6 @@
           </button>
         </div>
       </div>
-      <div class="lg-ctrl-item">
-        <label>{{ isEn ? 'Material' : '材质' }}</label>
-        <div class="lg-segmented" role="group">
-          <button
-            v-for="m in (['tinted', 'clear'] as const)"
-            :key="m"
-            type="button"
-            class="lg-segmented__btn"
-            :class="{ 'lg-segmented__btn--active': material === m }"
-            @click="material = m"
-          >
-            {{ m }}
-          </button>
-        </div>
-      </div>
-      <div class="lg-ctrl-item">
-        <label>{{ isEn ? 'Orientation' : '方向' }}</label>
-        <div class="lg-segmented" role="group">
-          <button
-            v-for="o in (['horizontal', 'vertical'] as const)"
-            :key="o"
-            type="button"
-            class="lg-segmented__btn"
-            :class="{ 'lg-segmented__btn--active': orientation === o }"
-            @click="orientation = o"
-          >
-            {{ o === 'horizontal' ? (isEn ? 'row' : '横向') : isEn ? 'col' : '纵向' }}
-          </button>
-        </div>
-      </div>
-      <div class="lg-ctrl-item">
-        <label>
-          <input v-model="iconOnly" type="checkbox" />
-          {{ isEn ? 'Icon only' : '仅图标' }}
-        </label>
-      </div>
-      <div class="lg-ctrl-item">
-        <label>
-          <input v-model="selectable" type="checkbox" />
-          {{ isEn ? 'Selectable' : '保持选中' }}
-        </label>
-      </div>
     </template>
   </DemoStage>
 </template>
@@ -139,147 +98,141 @@ import { useData } from 'vitepress'
 import {
   GlassButtonGroup,
   GlassButtonGroupItem,
-  GlassButtonGroupSeparator,
-  GlassButtonGroupText,
+  GlassMenu,
+  toast,
+  type GlassMenuEntry,
 } from 'liquid-glass-uni/web'
 import DemoStage from '../components/DemoStage.vue'
 
 const { lang } = useData()
 const isEn = computed(() => lang.value.startsWith('en'))
-
-const mode = ref('sun')
-const zoom = ref(100)
 const size = ref<'sm' | 'md' | 'lg'>('md')
-const material = ref<'tinted' | 'clear'>('tinted')
-const orientation = ref<'horizontal' | 'vertical'>('horizontal')
-const iconOnly = ref(false)
-const selectable = ref(true)
 
-const items = computed(() =>
+const COLS = 13
+const ROWS = 7
+const gridCells = Array.from({ length: COLS * ROWS }, (_, i) => {
+  const col = i % COLS
+  const row = Math.floor(i / COLS)
+  const distance = Math.hypot((col - (COLS - 1) / 2) / (COLS / 2), (row - (ROWS - 1) / 2) / (ROWS / 2))
+  return Number(Math.min(1, Math.max(0, (1 - distance) / 0.45)).toFixed(3))
+})
+
+const moreItems = computed<GlassMenuEntry[]>(() =>
   isEn.value
     ? [
-        { value: 'sun', label: 'Daylight', icon: 'sun' as const },
-        { value: 'moon', label: 'Night', icon: 'moon' as const },
-        { value: 'bell', label: 'Alerts', icon: 'bell' as const },
-        { value: 'settings', label: 'Inspect', icon: 'settings' as const },
+        { value: 'read', label: 'Mark as read', icon: 'mail-open' },
+        { value: 'tag', label: 'Add label', icon: 'tag' },
+        { value: 'mute', label: 'Mute thread', icon: 'bell-off' },
+        { value: 'sep', type: 'separator' },
+        { value: 'delete', label: 'Delete', icon: 'trash', destructive: true },
       ]
     : [
-        { value: 'sun', label: '日光', icon: 'sun' as const },
-        { value: 'moon', label: '暗夜', icon: 'moon' as const },
-        { value: 'bell', label: '提醒', icon: 'bell' as const },
-        { value: 'settings', label: '检查器', icon: 'settings' as const },
+        { value: 'read', label: '标为已读', icon: 'mail-open' },
+        { value: 'tag', label: '添加标签', icon: 'tag' },
+        { value: 'mute', label: '静音会话', icon: 'bell-off' },
+        { value: 'sep', type: 'separator' },
+        { value: 'delete', label: '删除', icon: 'trash', destructive: true },
       ],
 )
 
-const activeLabel = computed(() => {
-  const found = items.value.find((i) => i.value === mode.value)
-  return found ? found.label : mode.value
-})
+function notify(msg: string) {
+  toast.show(msg)
+}
 
-const snippet = computed(
-  () => `<GlassButtonGroup label="${isEn.value ? 'Workspace Toolbar' : '工作区工具栏'}" orientation="${orientation.value}">
-  <GlassButtonGroup size="${size.value}" material="${material.value}">
-    <GlassButtonGroupItem icon="arrow-right" reveal="${isEn.value ? 'Next' : '下一步'}" />
+function onMoreSelect(item: GlassMenuEntry) {
+  if (item.destructive) {
+    toast.error(isEn.value ? 'Deleted message' : '已删除该消息')
+  } else {
+    toast.show(`${item.label}`)
+  }
+}
+
+const snippet = computed(() => {
+  const sizeAttr = size.value === 'md' ? '' : ` size="${size.value}"`
+  return `<GlassButtonGroup label="${isEn.value ? 'Message' : '消息操作'}">
+  <GlassButtonGroup color="#171717"${sizeAttr}>
+    <GlassButtonGroupItem icon="arrow-left" reveal="${isEn.value ? 'Back' : '返回'}" />
   </GlassButtonGroup>
-  <GlassButtonGroup
-    v-model="mode"
-    :items="items"
-    size="${size.value}"
-    material="${material.value}"
-    :icon-only="${iconOnly.value}"
-    :selectable="${selectable.value}"
-  />
-</GlassButtonGroup>`,
-)
+  <GlassButtonGroup${sizeAttr}>
+    <GlassButtonGroupItem icon="archive" reveal="${isEn.value ? 'Archive' : '归档'}" class="bg-hero-open" />
+    <GlassButtonGroupItem icon="flag" reveal="${isEn.value ? 'Report' : '举报'}" class="bg-hero-open" />
+  </GlassButtonGroup>
+  <GlassButtonGroup material="clear"${sizeAttr}>
+    <GlassButtonGroupItem icon="clock" reveal="${isEn.value ? 'Snooze' : '稍后'}" />
+  </GlassButtonGroup>
+  <GlassMenu align="end" label="${isEn.value ? 'More' : '更多'}" :items="moreItems">
+    <template #anchor>
+      <GlassButtonGroup${sizeAttr}>
+        <GlassButtonGroupItem icon="ellipsis" label="${isEn.value ? 'More' : '更多'}" icon-only popup-trigger />
+      </GlassButtonGroup>
+    </template>
+  </GlassMenu>
+</GlassButtonGroup>`
+})
 </script>
 
 <style scoped>
-.bg-studio {
-  width: 100%;
-  max-width: 560px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-}
-
-.bg-canvas-card {
+.bg-hero {
+  container-type: inline-size;
   position: relative;
   isolation: isolate;
   width: 100%;
-  padding: 20px 22px;
-  border-radius: 20px;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  background: rgba(255, 255, 255, 0.8);
-  color: #0f172a;
-  overflow: hidden;
-  transition:
-    background 0.28s ease,
-    color 0.28s ease,
-    border-color 0.28s ease;
-}
-
-.bg-canvas-card--night {
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #f8fafc;
-}
-
-.bg-canvas-card__grid {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image: radial-gradient(currentColor 1px, transparent 1px);
-  background-size: 16px 16px;
-  opacity: 0.08;
-}
-
-.bg-canvas-card__info {
+  max-width: 576px;
+  min-height: 248px;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.bg-canvas-card__tag {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: rgba(37, 99, 235, 0.12);
-  color: #2563eb;
-}
-
-.bg-canvas-card--night .bg-canvas-card__tag {
-  background: rgba(96, 165, 250, 0.18);
-  color: #93c5fd;
-}
-
-.bg-canvas-card__info strong {
-  font-family: var(--vp-font-family-mono);
-  font-size: 24px;
-  font-variant-numeric: tabular-nums;
-}
-
-.bg-canvas-card__sub {
-  margin: 8px 0 0;
-  font-size: 12px;
-  opacity: 0.72;
-}
-
-.bg-bars {
-  display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  width: 100%;
 }
 
-:global(.lg-theme-dark .bg-canvas-card:not(.bg-canvas-card--night)),
-:global(.dark .bg-canvas-card:not(.bg-canvas-card--night)) {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.1);
-  color: #f8fafc;
+.bg-hero-grid {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  grid-template-columns: repeat(13, 40px);
+  pointer-events: none;
+}
+
+.bg-hero-grid__cell {
+  position: relative;
+  width: 40px;
+  height: 40px;
+}
+
+.bg-hero-grid__cell::before,
+.bg-hero-grid__cell::after {
+  content: '';
+  position: absolute;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.bg-hero-grid__cell::before {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.bg-hero-grid__cell::after {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+}
+
+:global(.dark .bg-hero-grid__cell::before),
+:global(.dark .bg-hero-grid__cell::after),
+:global(.lg-theme-dark .bg-hero-grid__cell::before),
+:global(.lg-theme-dark .bg-hero-grid__cell::after) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Keep Archive & Report labels open when there is room (>= 440px), collapse to hover-reveal icons on phones */
+@container (min-width: 440px) {
+  .bg-hero-open {
+    --glass-open: 1;
+  }
 }
 </style>

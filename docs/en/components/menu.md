@@ -4,6 +4,8 @@
 
 Unlike `GlassDropdownMenu`, `GlassMenu` uses `opening="grow"` so the trigger's own glass pours down into the menu and supports nested submenus (`GlassMenuSub`), checkboxes (`GlassMenuCheckboxItem`), radio groups (`GlassMenuRadioGroup`), and `destructive` actions.
 
+<MenuBasicDemo />
+
 <MenuDemo />
 
 ### Props & Sub-components

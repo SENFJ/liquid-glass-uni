@@ -159,6 +159,12 @@
     box-shadow 0.25s ease;
 }
 
+/* Keep an open GlassMenu / GlassDropdownMenu / GlassSelect / GlassPopover above following doc headings and controls */
+.lg-demo-stage:has(.lg-popup--open),
+.lg-demo-canvas:has(.lg-popup--open) {
+  z-index: 25;
+}
+
 /* ── Single-Row Modern Toolbar ────────────────────────────────────────────── */
 
 .lg-demo-toolbar {
@@ -555,9 +561,9 @@
 }
 
 /* Hide synthetic studio grid/glow helpers when an Apple wallpaper photo is active */
-.lg-demo-canvas--ventura :is(.crystal-glow, .crystal-prism, .crystal-lines, .corner-glow, .corner-lines, .pull-glow, .pull-dots, .dlg-glow, .dlg-grid, .ab-glow, .ab-grid, .inp-grid, .sub-grid),
-.lg-demo-canvas--sonoma :is(.crystal-glow, .crystal-prism, .crystal-lines, .corner-glow, .corner-lines, .pull-glow, .pull-dots, .dlg-glow, .dlg-grid, .ab-glow, .ab-grid, .inp-grid, .sub-grid),
-.lg-demo-canvas--prism :is(.crystal-glow, .crystal-prism, .crystal-lines, .corner-glow, .corner-lines, .pull-glow, .pull-dots, .dlg-glow, .dlg-grid, .ab-glow, .ab-grid, .inp-grid, .sub-grid) {
+.lg-demo-canvas--ventura :is(.crystal-glow, .crystal-prism, .crystal-lines, .corner-glow, .corner-lines, .pull-glow, .pull-dots, .dlg-glow, .dlg-grid, .ab-glow, .ab-grid, .inp-grid, .sub-grid, .bg-hero-grid, .mn-basic-grid),
+.lg-demo-canvas--sonoma :is(.crystal-glow, .crystal-prism, .crystal-lines, .corner-glow, .corner-lines, .pull-glow, .pull-dots, .dlg-glow, .dlg-grid, .ab-glow, .ab-grid, .inp-grid, .sub-grid, .bg-hero-grid, .mn-basic-grid),
+.lg-demo-canvas--prism :is(.crystal-glow, .crystal-prism, .crystal-lines, .corner-glow, .corner-lines, .pull-glow, .pull-dots, .dlg-glow, .dlg-grid, .ab-glow, .ab-grid, .inp-grid, .sub-grid, .bg-hero-grid, .mn-basic-grid) {
   display: none !important;
 }
 

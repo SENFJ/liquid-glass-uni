@@ -9,11 +9,16 @@
     :tempo="tempo"
     :align="align"
     :width="width"
+    :chevron="chevron"
+    :round="round"
   >
     <template v-if="$slots.anchor" #anchor><slot name="anchor" /></template>
     <template v-if="$slots.surface" #surface><slot name="surface" /></template>
     <template #trigger>
-      <slot name="trigger"><GlassPopupText :text="label" /></slot>
+      <slot name="trigger">
+        <GlassIcon v-if="icon" :name="icon" :size="round ? 20 : 16" />
+        <GlassPopupText v-if="!round" :text="label" />
+      </slot>
     </template>
     <slot :choose="choose">
       <GlassMenuRows :items="items" :checks="checks" @choose="choose" />
@@ -31,12 +36,17 @@ import { menuParts, subGroup } from '../logic/parts'
 import GlassPopup from './GlassPopup.vue'
 import GlassPopupText from './GlassPopupText.vue'
 import GlassMenuRows from './GlassMenuRows.vue'
+import GlassIcon from './GlassIcon.vue'
 import { useValue } from '../logic/model'
 import type { GlassMenuEntry } from '../logic/items'
+import type { IconName } from '../render/controls/icons'
 const p = withDefaults(
   defineProps<{
     items?: GlassMenuEntry[]
     label: string
+    icon?: IconName
+    round?: boolean
+    chevron?: boolean
     modelValue?: boolean
     defaultOpen?: boolean
     disabled?: boolean
@@ -44,7 +54,7 @@ const p = withDefaults(
     align?: 'start' | 'end' | 'center'
     width?: number
   }>(),
-  { items: () => [], modelValue: undefined, align: 'start', width: 235 },
+  { items: () => [], modelValue: undefined, align: 'start', width: 235, chevron: true, round: false },
 )
 const emit = defineEmits<{
   'update:modelValue': [boolean]

@@ -4,6 +4,7 @@
     managed
     :value="sub?.id || label"
     :label="label"
+    :icon="icon"
     branch
     :disabled="disabled"
     aria-haspopup="menu"
@@ -22,7 +23,8 @@ defineOptions({ options: { virtualHost: true, styleIsolation: 'shared' } })
 import { inject, nextTick } from 'vue'
 import GlassMenuItem from './GlassMenuItem.vue'
 import { subParts } from '../logic/parts'
-const p = defineProps<{ label: string; disabled?: boolean }>()
+import type { IconName } from '../render/controls/icons'
+const p = defineProps<{ label: string; icon?: IconName; disabled?: boolean }>()
 const sub = inject(subParts, undefined)
 function toggle() {
   if (sub && !p.disabled) sub.open.value = true

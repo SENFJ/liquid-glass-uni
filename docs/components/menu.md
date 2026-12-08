@@ -6,6 +6,12 @@
 
 ## 在线演示
 
+点击正中的纯图标圆形玻璃按钮（`round` + `icon="ellipsis"`），按钮本身的液态玻璃会直接向下生长为居中菜单，并支持多级子菜单与危险操作项：
+
+<MenuBasicDemo />
+
+## 复选、单选组与画布联动
+
 <MenuDemo />
 
 ## 组合式用法
@@ -41,6 +47,9 @@
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `label` | `string` | 必填 | 触发按钮文案与无障碍名称 |
+| `icon` | `IconName` | — | 触发按钮内置矢量图标（搭配 `round` 即可实现纯圆图标触发） |
+| `round` | `boolean` | `false` | 渲染为 `48px × 48px` 纯图标圆形触发按钮（自动隐藏下箭头） |
+| `chevron` | `boolean` | `true` | 是否在触发按钮右侧显示下箭头图标 |
 | `items` | `GlassMenuEntry[]` | `[]` | 快捷菜单数组（留空则使用默认插槽组合） |
 | `modelValue` / `defaultOpen` | `boolean` | `false` | 展开状态（受控 `v-model` / 非受控默认值） |
 | `align` | `'start' \| 'center' \| 'end'` | `'start'` | 水平对齐方式 |
@@ -61,7 +70,7 @@
 | `GlassMenuRadioGroup` | `modelValue?` (`string`), `defaultValue?` (`''`), `label?`, `name?` | `@update:modelValue(value)`；`#default` | 单选菜单分组容器 |
 | `GlassMenuRadioItem` | `value`* (`string`), `label`* (`string`), `disabled?` | `#default` | 单选菜单项 |
 | `GlassMenuSub` | `modelValue?` (`boolean`), `defaultOpen?`, `disabled?` | `@update:modelValue(open)`；`#default` | 多级嵌套子菜单根容器 |
-| `GlassMenuSubTrigger` | `label`* (`string`), `disabled?` | `#default` | 子菜单触发项（悬停或方向键展开） |
+| `GlassMenuSubTrigger` | `label`* (`string`), `icon?` (`IconName`), `disabled?` | `#default` | 子菜单触发项（悬停或方向键展开） |
 | `GlassMenuSubContent` | `label?`, `width?` (`216`), `sideOffset?` (`14`), `alignOffset?` (`-6`) | `#default` | 侧边玻璃子菜单面板（自动屏幕边缘避让） |
 | `GlassMenuGroup` / `GlassMenuLabel` | `text?` (`string`) | `#default` | 语义化分组与分组小标题 |
 | `GlassMenuSeparator` | — | — | 分割线 |

@@ -1,7 +1,7 @@
 <template>
   <view class="lg-reveal" :class="{ 'lg-reveal--keep': keep, 'lg-reveal--shown': shown }" :style="style">
     <view v-if="keep" ref="icon" class="lg-reveal__icon"><slot /></view>
-    <view class="lg-reveal__frame" :aria-hidden="!shown">
+    <view class="lg-reveal__frame" :style="frameStyle" :aria-hidden="!shown">
       <text ref="wordNode" class="lg-reveal__word">{{ word }}</text>
     </view>
     <view v-if="!keep" ref="icon" class="lg-reveal__icon" :aria-hidden="shown"><slot /></view>
@@ -19,16 +19,36 @@ const wordNode = ref(),
   icon = ref(),
   wordWidth = ref(0),
   iconWidth = ref(0)
+
 const style = computed(() => ({
   '--word-width': wordWidth.value ? wordWidth.value + 'px' : 'max-content',
   '--icon-width': iconWidth.value ? iconWidth.value + 'px' : 'max-content',
 }))
+
+/**
+ * In `keep` mode (ButtonGroupItem `reveal`), `--glass-open: 1` on the item or an ancestor keeps
+ * the word permanently open (e.g. responsive breakpoint via CSS container/media query), while
+ * `shown` opens it on pointer hover / keyboard focus.
+ */
+const frameStyle = computed(() => {
+  if (!p.keep) return undefined
+  const open = `max(var(--glass-open, 0), ${p.shown ? 1 : 0})`
+  return wordWidth.value > 0
+    ? { width: `calc(${wordWidth.value}px * ${open})`, opacity: open }
+    : { maxWidth: `calc(999px * ${open})`, opacity: open }
+})
+
 // #ifdef H5
 let observer: ResizeObserver | undefined
 const dom = (r: any): HTMLElement | undefined => r?.$el ?? r
 function measure() {
-  wordWidth.value = dom(wordNode.value)?.offsetWidth ?? 0
-  iconWidth.value = dom(icon.value)?.offsetWidth ?? 0
+  const wEl = dom(wordNode.value)
+  const iEl = dom(icon.value)
+  // Read computed layout width rather than bounding box so hover/press CSS scale never distorts measurement.
+  const w = wEl ? parseFloat(getComputedStyle(wEl).width) || wEl.offsetWidth : 0
+  const i = iEl ? parseFloat(getComputedStyle(iEl).width) || iEl.offsetWidth : 0
+  if (w > 0) wordWidth.value = w
+  if (i > 0) iconWidth.value = i
 }
 onMounted(() => {
   measure()
@@ -90,7 +110,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   width: max-content;
   white-space: nowrap;
-  transition: opacity 0.32s;
+  transition: opacity 0.32s cubic-bezier(0.4, 0, 0.6, 1);
 }
 .lg-reveal__frame {
   opacity: 0;
@@ -109,7 +129,9 @@ onBeforeUnmount(() => {
 }
 .lg-reveal--keep {
   display: inline-flex;
+  align-items: center;
   width: auto;
+  overflow: visible;
 }
 .lg-reveal--keep .lg-reveal__icon {
   flex-shrink: 0;
@@ -117,18 +139,17 @@ onBeforeUnmount(() => {
 }
 .lg-reveal--keep .lg-reveal__frame {
   flex-shrink: 0;
-  width: 0;
-  justify-content: flex-start;
+  display: block;
+  visibility: visible;
   overflow: hidden;
   transition:
-    width 0.32s,
-    opacity 0.32s;
-}
-.lg-reveal--keep.lg-reveal--shown .lg-reveal__frame {
-  width: var(--word-width);
+    width 0.32s cubic-bezier(0.4, 0, 0.6, 1),
+    opacity 0.32s cubic-bezier(0.4, 0, 0.6, 1);
 }
 .lg-reveal--keep .lg-reveal__word {
+  display: block;
   padding-left: var(--glass-gap, 0.5em);
+  white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
   .lg-reveal,

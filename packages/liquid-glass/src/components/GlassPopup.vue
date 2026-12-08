@@ -42,6 +42,7 @@ const p = withDefaults(
     tempo?: 'quick' | 'default'
     matchWidth?: boolean
     chevron?: boolean
+    round?: boolean
     align?: 'start' | 'end' | 'center'
     width?: number
     over?: 'center' | 'edge'
@@ -101,7 +102,8 @@ provide(popupParts, {
     from: p.from,
     tempo: pace.value,
     matchWidth: !!p.matchWidth,
-    chevron: p.chevron,
+    chevron: p.round ? false : p.chevron,
+    round: !!p.round,
     disabled: !!p.disabled,
     align: p.align,
     over: p.over,
@@ -274,6 +276,9 @@ defineExpose({ open, close })
   width: 100%;
 }
 .lg-popup--open {
+  z-index: 45;
+}
+:is(.lg-card, [data-glass-host]):has(.lg-popup--open) {
   z-index: 45;
 }
 .lg-popup__outside {

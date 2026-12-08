@@ -1370,6 +1370,7 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
     io.observe(el)
     const ro = new ResizeObserver(dirty)
     ro.observe(el)
+    el.addEventListener('glass-measure', dirty)
     // A scroll changes what lies behind, never the glass: colours and sizes are not read again.
     // (When it is the page that scrolls, the glass and what is behind it go by together.)
     const onScroll = (ev: Event) => {
@@ -1400,6 +1401,7 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       io.disconnect()
       ro.disconnect()
+      el.removeEventListener('glass-measure', dirty)
       removeEventListener('scroll', onScroll, { capture: true })
       for (const p of pages) clearTimeout(p.timer)
       delete el.dataset.glassReady
@@ -1547,6 +1549,7 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
     mo.observe(el, { attributes: true, attributeOldValue: true, attributeFilter: ['data-open', 'data-closed', 'data-ending-style', 'data-side', 'style'] })
     const ro = new ResizeObserver(dirty)
     ro.observe(el)
+    el.addEventListener('glass-measure', dirty)
     const io = new IntersectionObserver(([entry]) => {
       view.visible = entry.isIntersecting
       dirty()

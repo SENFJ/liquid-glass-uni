@@ -15,7 +15,7 @@
     @keydown="activateWithKey"
     @click="select"
   >
-    <GlassIcon v-if="icon" :name="icon" :size="16" :color="destructive ? '#dc2626' : '#343b48'" />
+    <GlassIcon v-if="icon" :name="icon" :size="16" :color="destructive ? '#dc2626' : undefined" />
     <view class="lg-menu-copy">
       <slot>
         <text>{{ label }}</text>

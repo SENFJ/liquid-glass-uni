@@ -9,6 +9,7 @@
         'lg-group__item--picked': selected,
         'lg-group__item--reveal': hasReveal,
         'lg-group__item--icon-only': iconOnly && !hasReveal,
+        'lg-group__item--disabled': isDisabled,
       },
     ]"
     :style="itemStyle"
@@ -16,11 +17,14 @@
     role="button"
     :aria-label="accessibleLabel"
     :aria-pressed="selected"
-    :disabled="disabled"
-    :tabindex="disabled ? -1 : tabindex"
+    :aria-disabled="isDisabled ? 'true' : undefined"
+    :aria-expanded="isPopupTrigger ? popupState?.open : undefined"
+    :aria-haspopup="isPopupTrigger ? popupState?.role : undefined"
+    :aria-controls="isPopupTrigger ? popupState?.pair : undefined"
+    :tabindex="tabindex"
     hover-class="none"
-    @keydown="activateWithKey"
-    @click="!disabled && emit('click', $event)"
+    @keydown="onKeydown"
+    @click="onClick"
     @pointerenter="onPointerEnter"
     @pointerleave="onPointerLeave"
     @focus="onFocus"
@@ -45,9 +49,9 @@
 defineOptions({ options: { virtualHost: true, styleIsolation: 'shared' } })
 // #endif
 
-import { computed, inject, onBeforeUnmount, ref } from 'vue'
+import { computed, getCurrentInstance, inject, onBeforeUnmount, ref } from 'vue'
 import { activateWithKey } from '../logic/interaction'
-import { buttonGroupContext } from '../logic/parts'
+import { buttonGroupContext, popupParts } from '../logic/parts'
 import GlassIcon from './GlassIcon.vue'
 import GlassReveal from './GlassReveal.vue'
 import GlassSwap from './GlassSwap.vue'
@@ -69,22 +73,35 @@ const p = withDefaults(
     iconOnly?: boolean
     /** Reveal word beside icon on hover/focus. Accepts boolean (uses `label`) or custom string. */
     reveal?: boolean | string
+    /** Keep the revealed word open (`--glass-open: 1`). Alternatively set `--glass-open: 1` via CSS breakpoints. */
+    open?: boolean
+    /** When inside a GlassMenu / GlassDropdownMenu anchor group, mark this item as the popup trigger. */
+    popupTrigger?: boolean
     selected?: boolean
     tabindex?: number
     disabled?: boolean
   }>(),
-  { selected: undefined, tabindex: 0 },
+  { selected: undefined, popupTrigger: undefined, tabindex: 0 },
 )
 
 const emit = defineEmits<{ click: [any]; focus: [] }>()
 
+const instance = getCurrentInstance()
 const groupCtx = inject(buttonGroupContext, undefined)
+const popup = inject(popupParts, undefined)
+const popupState = popup?.state
 const size = computed(() => groupCtx?.size.value ?? 'md')
 const iconSize = computed(() => ICON_SIZES[size.value])
+const isDisabled = computed(() => Boolean(p.disabled || groupCtx?.disabled?.value))
+
+const hasClickListener = computed(() => Boolean(instance?.vnode.props?.onClick))
+const isPopupTrigger = computed(
+  () => Boolean(popup && (p.popupTrigger === true || (p.popupTrigger !== false && !hasClickListener.value))),
+)
 
 const hasReveal = computed(() => Boolean(p.reveal))
 const revealWord = computed(() => (typeof p.reveal === 'string' ? p.reveal : p.label || ''))
-const accessibleLabel = computed(() => (hasReveal.value ? revealWord.value : p.label || undefined))
+const accessibleLabel = computed(() => p.label || (hasReveal.value ? revealWord.value : undefined))
 
 const btnEl = ref<any>(null)
 const over = ref(false)
@@ -106,7 +123,7 @@ function turn(next: boolean, after = 0) {
 }
 
 function onPointerEnter() {
-  if (hasReveal.value) turn(true)
+  if (hasReveal.value && !isDisabled.value) turn(true)
 }
 
 function onPointerLeave(e: PointerEvent) {
@@ -117,7 +134,7 @@ function onPointerLeave(e: PointerEvent) {
 
 function onFocus(e: FocusEvent) {
   emit('focus')
-  if (hasReveal.value) {
+  if (hasReveal.value && !isDisabled.value) {
     const target = e.currentTarget as HTMLElement | null
     if (!target?.matches || target.matches(':focus-visible')) {
       turn(true)
@@ -129,12 +146,33 @@ function onBlur() {
   if (hasReveal.value) turn(false)
 }
 
+function onClick(e: any) {
+  if (isDisabled.value) return
+  if (isPopupTrigger.value) {
+    popup?.toggle()
+  }
+  emit('click', e)
+}
+
+function onKeydown(e: KeyboardEvent) {
+  if (isDisabled.value) {
+    if (e.key === 'Enter' || e.key === ' ') e.preventDefault()
+    return
+  }
+  if (isPopupTrigger.value) {
+    popup?.triggerKey(e)
+    return
+  }
+  activateWithKey(e)
+}
+
 const itemStyle = computed(() => {
   if (!hasReveal.value) return undefined
   const pad = PADS[size.value]
   const gap = GAPS[size.value]
   return {
     '--glass-gap': `${gap}px`,
+    ...(p.open ? { '--glass-open': '1' } : {}),
     paddingInline: `calc(${pad}px * max(var(--glass-open, 0), ${over.value ? 1 : 0}))`,
   }
 })
@@ -230,7 +268,8 @@ onBeforeUnmount(() => clearTimeout(closeTimer))
   outline-offset: -2px;
 }
 
-.lg-group__item[disabled] {
+.lg-group__item[disabled],
+.lg-group__item[aria-disabled='true'] {
   pointer-events: none;
   opacity: 0.4;
 }

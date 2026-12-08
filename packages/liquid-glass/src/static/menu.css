@@ -48,15 +48,16 @@
 [data-glass-tone='light'] .lg-menu-row--destructive {
   color: #dc2626;
 }
-.lg-menu-row--destructive:hover,
-.lg-menu-row--destructive.lg-menu-row--hover {
-  background: rgba(220, 38, 38, 0.12);
-}
 .lg-menu-row--hover,
 .lg-menu-row:hover,
 .lg-menu-row:focus-visible {
   background: color-mix(in srgb, currentColor 10%, transparent);
   outline: none;
+}
+.lg-menu-row--destructive:hover,
+.lg-menu-row--destructive.lg-menu-row--hover,
+.lg-menu-row--destructive:focus-visible {
+  background: rgba(220, 38, 38, 0.12);
 }
 .lg-menu-row[disabled] {
   opacity: 0.45;
