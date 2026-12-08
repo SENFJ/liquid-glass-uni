@@ -283,14 +283,14 @@ const ShikiMagicMove = defineAsyncComponent(() =>
 
 const props = withDefaults(
   defineProps<{
-    defaultWallpaper?: 'studio' | 'aurora' | 'ocean' | 'midnight' | 'minimal'
+    defaultWallpaper?: 'studio' | 'ventura' | 'sonoma' | 'prism'
     minHeight?: number
     showTempo?: boolean
     bleed?: boolean
     filename?: string
     code?: string
   }>(),
-  { defaultWallpaper: 'aurora', showTempo: false, bleed: false },
+  { defaultWallpaper: 'ventura', showTempo: false, bleed: false },
 )
 
 const slots = useSlots()
@@ -299,14 +299,13 @@ const { isDark, lang: siteLang } = useData()
 const isEn = computed(() => siteLang.value.startsWith('en'))
 
 const wallpapers = [
-  { value: 'studio', zh: '清透瓷白', en: 'Porcelain' },
-  { value: 'minimal', zh: '极简细格', en: 'Grid' },
-  { value: 'aurora', zh: '晴空冰蓝', en: 'Glacier' },
-  { value: 'ocean', zh: '静海暮蓝', en: 'Deep Blue' },
-  { value: 'midnight', zh: '墨夜纯黑', en: 'Obsidian' },
+  { value: 'studio', zh: '斑点格子', en: 'Dot Grid' },
+  { value: 'ventura', zh: '炽霞流韵', en: 'Ventura' },
+  { value: 'sonoma', zh: '森蓝叠浪', en: 'Sonoma' },
+  { value: 'prism', zh: '冰曜棱纹', en: 'Prism' },
 ] as const
 
-const wallpaper = ref<'studio' | 'aurora' | 'ocean' | 'midnight' | 'minimal'>(props.defaultWallpaper)
+const wallpaper = ref<'studio' | 'ventura' | 'sonoma' | 'prism'>(props.defaultWallpaper)
 const manualWallpaper = ref(false)
 const tempo = useGlassTempo()
 const lang = ref<'zh-CN' | 'en-US'>(siteLang.value.startsWith('en') ? 'en-US' : 'zh-CN')
@@ -329,15 +328,16 @@ const magicMoveOptions = {
 
 const isDarkCanvas = computed(
   () =>
-    wallpaper.value === 'midnight' ||
-    wallpaper.value === 'ocean' ||
+    wallpaper.value === 'ventura' ||
+    wallpaper.value === 'sonoma' ||
+    wallpaper.value === 'prism' ||
     (wallpaper.value === 'studio' && isDark.value),
 )
 
 function syncDarkWallpaper(dark: boolean) {
   if (manualWallpaper.value) return
   if (props.defaultWallpaper === 'studio') return
-  const next = dark ? 'midnight' : props.defaultWallpaper
+  const next = dark ? 'prism' : props.defaultWallpaper
   if (wallpaper.value !== next) {
     wallpaper.value = next
     void nextTick(() => {
@@ -380,7 +380,7 @@ onBeforeUnmount(() => {
   if (copyTimer) clearTimeout(copyTimer)
 })
 
-function selectWallpaper(next: 'studio' | 'aurora' | 'ocean' | 'midnight' | 'minimal') {
+function selectWallpaper(next: 'studio' | 'ventura' | 'sonoma' | 'prism') {
   manualWallpaper.value = true
   wallpaper.value = next
   void nextTick(() => {

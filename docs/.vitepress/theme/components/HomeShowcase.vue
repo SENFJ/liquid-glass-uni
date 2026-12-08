@@ -1,6 +1,6 @@
 <template>
   <div class="home-showcase">
-    <DemoStage default-wallpaper="aurora" :min-height="340" show-tempo>
+    <DemoStage default-wallpaper="ventura" :min-height="340" show-tempo>
       <template #default="{ dark }">
         <div class="showcase-grid">
           <GlassCard :tint="dark ? 0.54 : 0.72" :blur="6" class="showcase-card">

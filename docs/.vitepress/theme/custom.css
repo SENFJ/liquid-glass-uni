@@ -210,8 +210,8 @@
 .lg-swatch-group {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 7px;
+  gap: 7px;
+  padding: 4px 8px;
   border-radius: 999px;
   background: var(--lg-stage-tray);
   flex-shrink: 0;
@@ -219,14 +219,17 @@
 
 .lg-swatch {
   position: relative;
-  width: 12px;
-  height: 12px;
+  width: 15px;
+  height: 15px;
   padding: 0;
   border: 0;
   border-radius: 999px;
   cursor: pointer;
   flex-shrink: 0;
-  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.13);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.14);
   transition:
     transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.18s ease;
@@ -260,30 +263,40 @@
 }
 
 .lg-swatch--studio {
-  background: linear-gradient(145deg, #ffffff 0%, #eef2f7 100%);
+  background-color: #f8fafd;
+  background-image:
+    radial-gradient(rgba(15, 23, 42, 0.34) 0.9px, transparent 0.9px),
+    linear-gradient(to right, rgba(15, 23, 42, 0.08) 0.5px, transparent 0.5px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.08) 0.5px, transparent 0.5px);
+  background-size: 5px 5px;
+  background-position: 1px 1px;
+  background-repeat: repeat;
 }
 
 .dark .lg-swatch--studio {
-  background: linear-gradient(145deg, #2a3140 0%, #141821 100%);
+  background-color: #141923;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.42) 0.9px, transparent 0.9px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.1) 0.5px, transparent 0.5px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 0.5px, transparent 0.5px);
+  background-size: 5px 5px;
+  background-position: 1px 1px;
+  background-repeat: repeat;
 }
 
-.lg-swatch--minimal {
-  background:
-    linear-gradient(to right, rgba(15, 23, 42, 0.14) 1px, transparent 1px) 3px 0 / 5px 5px,
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.14) 1px, transparent 1px) 0 3px / 5px 5px,
-    #f8fafc;
+.lg-swatch--ventura {
+  background-color: #2a1216;
+  background-image: url('./assets/wallpapers/ventura.jpg');
 }
 
-.lg-swatch--aurora {
-  background: linear-gradient(145deg, #f0f9ff 0%, #bae6fd 100%);
+.lg-swatch--sonoma {
+  background-color: #122c2a;
+  background-image: url('./assets/wallpapers/sonoma.jpg');
 }
 
-.lg-swatch--ocean {
-  background: linear-gradient(145deg, #3b6ea5 0%, #16304f 100%);
-}
-
-.lg-swatch--midnight {
-  background: linear-gradient(145deg, #2b313d 0%, #0b0e14 100%);
+.lg-swatch--prism {
+  background-color: #0b1824;
+  background-image: url('./assets/wallpapers/prism.jpg');
 }
 
 /* Crisp floating swatch tooltip */
@@ -486,17 +499,25 @@
 }
 
 .lg-demo-canvas--studio {
-  background:
-    radial-gradient(ellipse 88% 78% at 50% 0%, #ffffff 0%, #f6f9fd 58%, #edf2f8 100%),
-    #f5f8fc;
+  background-color: #f7f9fc;
+  background-image:
+    radial-gradient(rgba(15, 23, 42, 0.15) 1px, transparent 1px),
+    linear-gradient(to right, rgba(15, 23, 42, 0.036) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.036) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -0.5px -0.5px;
   color: #171717;
 }
 
 .lg-demo-canvas--studio.lg-theme-dark,
 .dark .lg-demo-canvas--studio {
-  background:
-    radial-gradient(ellipse 88% 78% at 50% 0%, #1c2230 0%, #131721 62%, #0e1118 100%),
-    #131721;
+  background-color: #121620;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -0.5px -0.5px;
   color: #f8fafc;
 }
 
@@ -506,43 +527,45 @@
   overflow: hidden;
 }
 
-.lg-demo-canvas--aurora {
-  background:
-    radial-gradient(ellipse 76% 68% at 50% 8%, rgba(255, 255, 255, 0.9) 0%, transparent 66%),
-    radial-gradient(ellipse 68% 64% at 24% 84%, rgba(186, 230, 253, 0.56) 0%, transparent 70%),
-    linear-gradient(180deg, #f3f9ff 0%, #e4f2fe 100%),
-    #ebf5fe;
-  color: #0f172a;
-}
-
-.lg-demo-canvas--ocean {
-  background:
-    radial-gradient(ellipse 78% 62% at 50% 0%, rgba(147, 197, 253, 0.22) 0%, transparent 70%),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255, 255, 255, 0.045) 0px,
-      rgba(255, 255, 255, 0.045) 1px,
-      transparent 1px,
-      transparent 20px
-    ),
-    linear-gradient(160deg, #1b3658 0%, #142a46 54%, #0f2036 100%),
-    #142a46;
+.lg-demo-canvas--ventura {
+  background-color: #2a1216;
+  background-image: url('./assets/wallpapers/ventura.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   color: #f8fafc;
 }
 
-.lg-demo-canvas--midnight {
-  background:
-    radial-gradient(ellipse 84% 72% at 50% 0%, #202530 0%, #131720 56%, #0b0e14 100%),
-    #0f131a;
+.lg-demo-canvas--sonoma {
+  background-color: #122c2a;
+  background-image: url('./assets/wallpapers/sonoma.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   color: #f8fafc;
 }
 
-.lg-demo-canvas--minimal {
-  background:
-    linear-gradient(to right, rgba(15, 23, 42, 0.048) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.048) 1px, transparent 1px) 0 0 / 24px 24px,
-    #fafcfe;
-  color: #0f172a;
+.lg-demo-canvas--prism {
+  background-color: #0b1824;
+  background-image: url('./assets/wallpapers/prism.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: #f8fafc;
+}
+
+/* Hide synthetic studio grid/glow helpers when an Apple wallpaper photo is active */
+.lg-demo-canvas--ventura :is(.crystal-glow, .crystal-prism, .crystal-lines, .corner-glow, .corner-lines, .pull-glow, .pull-dots, .dlg-glow, .dlg-grid, .ab-glow, .ab-grid, .inp-grid, .sub-grid),
+.lg-demo-canvas--sonoma :is(.crystal-glow, .crystal-prism, .crystal-lines, .corner-glow, .corner-lines, .pull-glow, .pull-dots, .dlg-glow, .dlg-grid, .ab-glow, .ab-grid, .inp-grid, .sub-grid),
+.lg-demo-canvas--prism :is(.crystal-glow, .crystal-prism, .crystal-lines, .corner-glow, .corner-lines, .pull-glow, .pull-dots, .dlg-glow, .dlg-grid, .ab-glow, .ab-grid, .inp-grid, .sub-grid) {
+  display: none !important;
+}
+
+.lg-demo-canvas--ventura .lg-demo-note,
+.lg-demo-canvas--sonoma .lg-demo-note,
+.lg-demo-canvas--prism .lg-demo-note {
+  color: rgba(241, 245, 249, 0.88);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
 
 .lg-demo-row {
