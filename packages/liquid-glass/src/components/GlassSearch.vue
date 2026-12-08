@@ -26,6 +26,7 @@
           'lg-wx-painted': painted,
           'lg-search__box--results': open || leaving,
           'lg-search__box--apart': apart,
+          'lg-search__box--no-shadow': !shadow,
         },
       ]"
       :data-state="open ? 'open' : 'closed'"
@@ -389,6 +390,7 @@ const p = withDefaults(
     material?: 'tinted' | 'clear'
     tint?: number
     blur?: number
+    shadow?: boolean
     optics?: GlassOptics
     arrive?: boolean
     tempo?: 'quick' | 'default'
@@ -399,6 +401,7 @@ const p = withDefaults(
     material: 'clear',
     tint: 0.74,
     blur: 3.5,
+    shadow: true,
   },
 )
 
@@ -408,6 +411,7 @@ const timing = computed(() => (pace.value === 'quick' ? SEARCH_QUICK : SEARCH))
 const mergedOptics = computed<GlassOptics>(() => ({
   ...SEARCH_OPTICS,
   ...p.optics,
+  ...(p.shadow ? {} : { shadow: 0 }),
   dark: { ...SEARCH_OPTICS.dark, ...p.optics?.dark },
 }))
 
@@ -1027,6 +1031,10 @@ defineExpose({ focus, clear, close, setLayer })
   border-color: rgba(255, 255, 255, 0.15);
   background: rgba(23, 23, 23, 0.7);
   color: #ffffff;
+}
+
+.lg-search__box--no-shadow {
+  box-shadow: none;
 }
 
 .lg-search__box[data-glass-ready] {

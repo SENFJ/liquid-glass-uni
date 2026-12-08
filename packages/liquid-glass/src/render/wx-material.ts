@@ -36,13 +36,14 @@ function rgb(color: string): Rgb {
 }
 function insets(h: number, opts: Optic): Insets {
   const o = opts.optics
+  const cast = (o?.shadow ?? 1) > 0
   const soft = 34 * (opts.swell === false ? 0.6 : 1) * Math.max(0.05, o?.shadowSoftness ?? 1) * 1.5
   const below = 22 * (opts.swell === false ? 0.5 : 1) * Math.max(0, o?.shadowOffset ?? 1) * 1.6 + soft
-  const wide = (o?.shadowSoftness ?? 1) > 1 ? Math.ceil((h * soft) / DESIGN_HEIGHT) + 8 : 0
+  const wide = cast && (o?.shadowSoftness ?? 1) > 1 ? Math.ceil((h * soft) / DESIGN_HEIGHT) + 8 : 0
   return {
     x: Math.max(8, wide),
     top: Math.max(10, Math.ceil(wide / 3)),
-    bottom: o?.shadow === 0 ? 10 : Math.round(h * Math.max(0.8, below / DESIGN_HEIGHT + 0.08)) + 4,
+    bottom: !cast ? 10 : Math.round(h * Math.max(0.8, below / DESIGN_HEIGHT + 0.08)) + 4,
   }
 }
 export function searchBudPoses(buds: Spring[], pitch: number): SearchBudPose[] {

@@ -44,6 +44,7 @@ const onSelect = (item: any) => console.log(item)
 | `action` / `onAction` | `(item: GlassSearchItem, layer: GlassSearchLayer) => unknown` | — | 选中某条结果时执行的同步或异步回调（抛错时触发 `@error`） |
 | `arrive` | `boolean` | `false` | 挂载时播放由模糊缩放浮现的入场动效（适合快捷键唤起搜索） |
 | `tempo` | `'default' \| 'quick'` | 全局节奏 | 展开与水滴过渡节奏 |
+| `shadow` | `boolean` | `true` | 是否显示搜索输入框下方的柔和投影（关闭后同时移除玻璃引擎与 CSS 回退阴影） |
 | `material` / `tint` / `blur` / `optics` | `'clear' \| 'tinted'` / `number` / `GlassOptics` | `'clear'` / `0.74` / `3.5` | 磨砂玻璃材质与光学覆盖参数 |
 
 - **Events**: `@update:modelValue(query: string)`、`@layer-change(layer: string | null)`、`@select(item, layer)`、`@error(error)`

@@ -31,6 +31,7 @@
           :material="material"
           :clearable="clearable"
           :password="password"
+          :shadow="shadow"
           :check="validateDomain"
           @confirm="(v) => toast.success(isEn ? `Bound https://${v}.dev` : `已绑定域名：https://${v}.dev`)"
         />
@@ -89,6 +90,13 @@
           {{ isEn ? 'Password' : '密码模式' }}
         </label>
       </div>
+
+      <div class="lg-ctrl-item">
+        <label>
+          <input v-model="shadow" type="checkbox" />
+          {{ isEn ? 'Shadow' : '底部阴影' }}
+        </label>
+      </div>
     </template>
   </DemoStage>
 </template>
@@ -109,6 +117,7 @@ const size = ref<(typeof sizes)[number]>('lg')
 const material = ref<'clear' | 'tinted'>('clear')
 const clearable = ref(true)
 const password = ref(false)
+const shadow = ref(true)
 
 const hasSpace = computed(() => domain.value.includes(' '))
 
@@ -134,7 +143,7 @@ const snippet = computed(
   end=".dev"
   size="${size.value}"
   material="${material.value}"
-  :clearable="${clearable.value}"${password.value ? '\n  password' : ''}
+  :clearable="${clearable.value}"${password.value ? '\n  password' : ''}${shadow.value ? '' : '\n  :shadow="false"'}
   :check="(v) => (v.includes(' ') ? '${isEn.value ? 'No spaces allowed' : '域名中不能包含空格'}' : undefined)"
 />`,
 )

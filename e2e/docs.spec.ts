@@ -197,14 +197,22 @@ test('GlassDialog, GlassInput error pill, GlassSearch completion/chips, and Glas
   await page.keyboard.press('Escape')
   await expect(page.locator('.lg-dialog__surface')).toHaveCount(0)
 
-  // GlassInput: Lué Studio floating error pill + droplet clear button
+  // GlassInput: Lué Studio floating error pill + droplet clear button + shadow toggle
   await page.goto('/components/input', { waitUntil: 'domcontentloaded' })
+  const firstInputShell = page.locator('.lg-field__shell').first()
+  await expect(firstInputShell).not.toHaveClass(/lg-field--no-shadow/)
+  await page.getByLabel('底部阴影').first().uncheck()
+  await expect(firstInputShell).toHaveClass(/lg-field--no-shadow/)
   await page.getByRole('button', { name: '触发抖动校验' }).click()
   await expect(page.locator('.lg-field-error__pill').first()).toContainText('域名中不能包含空格')
   await expect(page.locator('.lg-field__clear--shown').first()).toBeVisible()
 
-  // GlassSearch: inline ghost completion + matching-layer filter chips
+  // GlassSearch: shadow toggle + inline ghost completion + matching-layer filter chips
   await page.goto('/components/search', { waitUntil: 'domcontentloaded' })
+  const searchBox = page.locator('.lg-search__box').first()
+  await expect(searchBox).not.toHaveClass(/lg-search__box--no-shadow/)
+  await page.getByLabel('底部阴影').first().uncheck()
+  await expect(searchBox).toHaveClass(/lg-search__box--no-shadow/)
   const searchInput = page.locator('.lg-search__input').first()
   await searchInput.click()
   await searchInput.fill('gl')

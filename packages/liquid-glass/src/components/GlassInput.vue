@@ -13,6 +13,7 @@
           'lg-field--split': showClear,
           'lg-field--tinted': material === 'tinted',
           'lg-field--disabled': disabled,
+          'lg-field--no-shadow': !shadow,
         },
       ]"
       data-glass-host=""
@@ -182,6 +183,7 @@ const p = withDefaults(
     size?: 'sm' | 'md' | 'lg'
     tint?: number
     blur?: number
+    shadow?: boolean
     optics?: GlassOptics
     shake?: boolean
     hideErrorAfter?: number
@@ -194,6 +196,7 @@ const p = withDefaults(
     maxlength: -1,
     tint: 0.74,
     blur: 3.5,
+    shadow: true,
     material: 'clear',
     shake: true,
     hideErrorAfter: 2000,
@@ -204,6 +207,7 @@ const dim = computed(() => SIZES[p.size])
 const mergedOptics = computed<GlassOptics>(() => ({
   ...INPUT_OPTICS,
   ...p.optics,
+  ...(p.shadow ? {} : { shadow: 0 }),
   dark: { ...INPUT_OPTICS.dark, ...p.optics?.dark },
 }))
 
@@ -411,6 +415,10 @@ defineExpose({ focus, validate, clear })
 .lg-field--disabled {
   cursor: not-allowed;
   opacity: 0.4;
+}
+
+.lg-field--no-shadow {
+  box-shadow: none;
 }
 
 .lg-field__affix {

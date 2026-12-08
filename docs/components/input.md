@@ -60,6 +60,7 @@ const email = ref('')
 | `shake` | `boolean` | `true` | 校验失败时是否触发横向轻抖反馈 |
 | `hideErrorAfter` | `number` | `2000` | Lué 风格错误提示胶囊自动隐藏毫秒数（`0` 为常驻） |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 尺寸规格 |
+| `shadow` | `boolean` | `true` | 是否显示输入框下方的柔和投影（关闭后同时移除玻璃引擎与 CSS 回退阴影） |
 | `material` / `tint` / `blur` / `optics` | `'clear' \| 'tinted'` / `number` / `GlassOptics` | `'clear'` / `0.74` / `3.5` | 磨砂玻璃材质（默认与 `GlassSearch` 保持一致） |
 
 - **Events**: `@update:modelValue(value: string)`、`@clear`、`@confirm(value: string)`、`@blur(value: string)`、`@error-shown-change(shown: boolean)`

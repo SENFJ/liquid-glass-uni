@@ -175,6 +175,7 @@ watch([
   () => p.config.wxBounds?.height,
   () => p.config.wxBounds?.left,
   () => p.config.wxBounds?.top,
+  () => (p.config.optics?.shadow ?? 1) > 0,
 ], refresh, { flush: 'post' })
 watch(
   () => p.config,

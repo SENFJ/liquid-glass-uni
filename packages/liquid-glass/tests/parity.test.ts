@@ -117,6 +117,46 @@ describe('upstream parity components, props, and exports', () => {
 
     const affixes = Array.from(el.querySelectorAll('.lg-field__affix')).map((n) => n.textContent)
     expect(affixes).toEqual(['https://', '.dev'])
+    expect(el.querySelector('.lg-field__shell')?.classList.contains('lg-field--no-shadow')).toBe(false)
+    app.unmount()
+  })
+
+  it('toggles bottom shadow via shadow prop on GlassInput and GlassSearch', async () => {
+    const shadow = ref(true)
+    const App = defineComponent({
+      setup() {
+        return () =>
+          h('div', [
+            h(GlassInput, { label: '邮箱', shadow: shadow.value }),
+            h(GlassSearch, {
+              label: '全局搜索',
+              shadow: shadow.value,
+              layers: [{ value: 'all', label: '全部', items: [{ value: 'a', label: '演示' }] }],
+            }),
+          ])
+      },
+    })
+
+    const el = document.createElement('div')
+    document.body.appendChild(el)
+    const app = createApp(App)
+    app.mount(el)
+    await nextTick()
+
+    const shell = el.querySelector('.lg-field__shell')
+    const box = el.querySelector('.lg-search__box')
+    expect(shell?.classList.contains('lg-field--no-shadow')).toBe(false)
+    expect(box?.classList.contains('lg-search__box--no-shadow')).toBe(false)
+
+    shadow.value = false
+    await nextTick()
+    expect(shell?.classList.contains('lg-field--no-shadow')).toBe(true)
+    expect(box?.classList.contains('lg-search__box--no-shadow')).toBe(true)
+
+    shadow.value = true
+    await nextTick()
+    expect(shell?.classList.contains('lg-field--no-shadow')).toBe(false)
+    expect(box?.classList.contains('lg-search__box--no-shadow')).toBe(false)
     app.unmount()
   })
 

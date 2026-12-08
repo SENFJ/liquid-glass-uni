@@ -23,9 +23,9 @@
 | `GlassSwitch` (alias `Switch`) | `modelValue`, `defaultChecked`, `label`, `description`, `size`, `color`, `labelSide`, `disabled` | `@update:modelValue`, `@change` |
 | `GlassCheckbox` (alias `Checkbox`) | `modelValue`, `defaultChecked` (`false`), `label`, `description`, `shape` (`rounded`/`circle`), `size`, `color`, `disabled` | `@update:modelValue`, `@change` |
 | `GlassRangeSlider` (alias `RangeSlider`) | `modelValue`, `defaultValue` (`50`), `min` (`0`), `max` (`100`), `step` (`1`), `label`, `showValue`, `size`, `color`, `disabled` | `@update:modelValue`, `@change` |
-| `GlassInput` | `modelValue`, `label`, `placeholder`, `start`, `end`, `type`, `password`, `clearable` (`true`), `error`, `check`, `shake` (`true`), `size`, `material`, `tint` (`0.74`), `blur` (`3.5`), `optics`, `disabled` | `@update:modelValue`, `@clear`, `@confirm`, `@blur`; expose `{ focus, validate, clear }` |
+| `GlassInput` | `modelValue`, `label`, `placeholder`, `start`, `end`, `type`, `password`, `clearable` (`true`), `error`, `check`, `shake` (`true`), `size`, `shadow` (`true`), `material`, `tint` (`0.74`), `blur` (`3.5`), `optics`, `disabled` | `@update:modelValue`, `@clear`, `@confirm`, `@blur`; expose `{ focus, validate, clear }` |
 | `GlassSelect` | `options`*, `modelValue`, `label`, `placeholder`, `disabled`, `tempo`, `name` | `@update:modelValue`, `@change` |
-| `GlassSearch` | `layers`*, `label`*, `modelValue`, `placeholder`, `layersAfter` (`2000`), `arrive`, `tempo`, `limit` (`50`), `empty`, `action`, `material`, `tint`, `blur` | `@update:modelValue`, `@layer-change`, `@select`, `@error` |
+| `GlassSearch` | `layers`*, `label`*, `modelValue`, `placeholder`, `layersAfter` (`2000`), `arrive`, `tempo`, `limit` (`50`), `empty`, `action`, `shadow` (`true`), `material`, `tint`, `blur`, `optics` | `@update:modelValue`, `@layer-change`, `@select`, `@error` |
 
 ## Overlays, Accordion, Toast & Sweep
 

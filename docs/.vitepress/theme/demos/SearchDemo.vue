@@ -28,6 +28,7 @@
           :tempo="tempo"
           :tint="tint"
           :blur="blur"
+          :shadow="shadow"
           @select="onSelect"
         />
       </div>
@@ -72,6 +73,12 @@
         <input v-model.number="blur" type="range" min="0" max="14" step="1" />
         <span class="lg-ctrl-val">{{ blur }}px</span>
       </div>
+      <div class="lg-ctrl-item">
+        <label>
+          <input v-model="shadow" type="checkbox" />
+          {{ isEn ? 'Shadow' : '底部阴影' }}
+        </label>
+      </div>
     </template>
   </DemoStage>
 </template>
@@ -90,6 +97,7 @@ const tempo = ref<'default' | 'quick'>('default')
 const layersAfter = ref(400)
 const tint = ref(0.74)
 const blur = ref(3.5)
+const shadow = ref(true)
 const lastPicked = ref('')
 
 const layers = computed<GlassSearchLayer[]>(() =>
@@ -172,7 +180,7 @@ const snippet = computed(
   :layers="layers"
   :layers-after="${layersAfter.value}"
   :tint="${tint.value}"
-  :blur="${blur.value}"
+  :blur="${blur.value}"${shadow.value ? '' : '\n  :shadow="false"'}
 />`,
 )
 </script>

@@ -17,6 +17,7 @@
             type="email"
             size="lg"
             :clearable="false"
+            :shadow="shadow"
             :label="isEn ? 'Email' : '订阅邮箱'"
             placeholder="you@example.com"
             :check="validateEmail"
@@ -51,6 +52,15 @@
         />
       </form>
     </div>
+
+    <template #controls>
+      <div class="lg-ctrl-item">
+        <label>
+          <input v-model="shadow" type="checkbox" />
+          {{ isEn ? 'Shadow' : '底部阴影' }}
+        </label>
+      </div>
+    </template>
   </DemoStage>
 </template>
 
@@ -66,6 +76,7 @@ const isEn = computed(() => lang.value.startsWith('en'))
 const emailRef = ref<{ validate: () => boolean } | null>(null)
 const email = ref('')
 const subscribed = ref(false)
+const shadow = ref(true)
 
 function validateEmail(v: string) {
   if (!v.trim()) return isEn.value ? 'Enter an email address' : '请输入邮箱地址'
@@ -81,13 +92,14 @@ function submit() {
   toast.success(isEn.value ? `Subscribed ${email.value}` : `已订阅更新：${email.value}`)
 }
 
-const snippet = `<div class="subscribe-row">
+const snippet = computed(
+  () => `<div class="subscribe-row">
   <GlassInput
     v-model="email"
     type="email"
     size="lg"
-    :clearable="false"
-    label="订阅邮箱"
+    :clearable="false"${shadow.value ? '' : '\n    :shadow="false"'}
+    label="${isEn.value ? 'Email' : '订阅邮箱'}"
     placeholder="you@example.com"
     :check="validateEmail"
   />
@@ -95,10 +107,11 @@ const snippet = `<div class="subscribe-row">
     size="lg"
     material="tinted"
     color="#0071e3"
-    :label="subscribed ? '已订阅' : '立即订阅'"
+    :label="subscribed ? '${isEn.value ? 'Subscribed' : '已订阅'}' : '${isEn.value ? 'Subscribe' : '立即订阅'}'"
     @click="submit"
   />
-</div>`
+</div>`,
+)
 </script>
 
 <style scoped>
